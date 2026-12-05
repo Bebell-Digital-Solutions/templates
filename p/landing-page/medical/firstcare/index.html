@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FirstCare | Tu Médico General Privado de Confianza</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Custom Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#000863',
+              dark: '#000547',
+              light: '#0D1785',
+            },
+            crimson: {
+              DEFAULT: '#E21D24',
+              dark: '#C4141B',
+              soft: '#FDE8E9',
+            },
+            softbg: '#F3F5FA',
+            slatehead: '#1E293B',
+            slatebody: '#64748B',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 10px 30px -5px rgba(0, 8, 99, 0.07)',
+            cardhover: '0 20px 35px -8px rgba(0, 8, 99, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #64748B;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Custom curved right edge for the Hero navy panel matching screenshot */
+    @media (min-width: 1024px) {
+      .hero-navy-curve {
+        border-top-right-radius: 340px;
+        border-bottom-right-radius: 340px;
+      }
+    }
+    /* Smooth carousel track transitions */
+    .slider-track {
+      transition: transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+  </style>
+
+  <!-- Helper script to generate crisp local-path demo placeholders when ./assets/*.jpg files aren't added yet -->
+  <script>
+    function handleDemoImage(imgEl, label, bgHex = 'DCE3F2', fgHex = '000863') {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = 'true';
+      const w = imgEl.getAttribute('data-w') || 600;
+      const h = imgEl.getAttribute('data-h') || 450;
+      const encodedText = encodeURIComponent(label);
+      imgEl.src = `https://placehold.co/${w}x${h}/${bgHex}/${fgHex}?text=${encodedText}`;
+    }
+  </script>
+</head>
+<body class="bg-white antialiased selection:bg-crimson selection:text-white">
+
+  <!-- ===================================================================== -->
+  <!-- 1. TOP UTILITY BAR                                                    -->
+  <!-- ===================================================================== -->
+  <div class="bg-navy text-white text-xs sm:text-sm py-2.5 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <!-- Contact Info -->
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 sm:gap-6">
+        <a href="mailto:info@firstcare.com" class="flex items-center gap-2 hover:text-crimson transition-colors">
+          <i class="fa-solid fa-envelope text-crimson"></i>
+          <span>info@firstcare.com</span>
+        </a>
+        <a href="tel:+18005550199" class="flex items-center gap-2 hover:text-crimson transition-colors">
+          <i class="fa-solid fa-phone text-crimson"></i>
+          <span>+1 (800) 555-0199</span>
+        </a>
+      </div>
+
+      <!-- Social Links -->
+      <div class="flex items-center gap-3.5">
+        <a href="#contacto" aria-label="Facebook" class="w-6 h-6 rounded-full bg-white/10 hover:bg-crimson flex items-center justify-center transition-colors">
+          <i class="fa-brands fa-facebook-f text-[11px]"></i>
+        </a>
+        <a href="#contacto" aria-label="Twitter" class="w-6 h-6 rounded-full bg-white/10 hover:bg-crimson flex items-center justify-center transition-colors">
+          <i class="fa-brands fa-x-twitter text-[11px]"></i>
+        </a>
+        <a href="#contacto" aria-label="LinkedIn" class="w-6 h-6 rounded-full bg-white/10 hover:bg-crimson flex items-center justify-center transition-colors">
+          <i class="fa-brands fa-linkedin-in text-[11px]"></i>
+        </a>
+        <a href="#contacto" aria-label="Instagram" class="w-6 h-6 rounded-full bg-white/10 hover:bg-crimson flex items-center justify-center transition-colors">
+          <i class="fa-brands fa-instagram text-[11px]"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN NAVIGATION BAR                                                -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#inicio" class="flex items-center gap-2.5 group">
+        <div class="relative w-10 h-10 rounded-xl bg-navy flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <i class="fa-solid fa-heart-pulse text-crimson text-xl"></i>
+        </div>
+        <span class="font-heading font-extrabold text-2xl tracking-tight text-navy">
+          First<span class="text-crimson">Care</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden lg:flex items-center gap-7 text-[15px] font-medium text-slatehead">
+        <a href="#inicio" class="text-crimson font-semibold">Inicio</a>
+        <a href="#servicios" class="hover:text-crimson transition-colors">Servicios</a>
+        <a href="#nosotros" class="hover:text-crimson transition-colors">Nosotros</a>
+        <a href="#equipo" class="hover:text-crimson transition-colors">Equipo</a>
+        <a href="#testimonios" class="hover:text-crimson transition-colors">Testimonios</a>
+        <a href="#blog" class="hover:text-crimson transition-colors">Blog</a>
+        <a href="#contacto" class="hover:text-crimson transition-colors">Contacto</a>
+      </nav>
+
+      <!-- Desktop CTA & Mobile Menu Toggle -->
+      <div class="flex items-center gap-3">
+        <button onclick="openBookingModal()" class="bg-crimson hover:bg-crimson-dark text-white font-semibold text-sm px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all cursor-pointer">
+          Reservar Cita
+        </button>
+        <button id="mobileMenuBtn" aria-label="Abrir menú" class="lg:hidden w-11 h-11 rounded-xl border border-slate-200 text-navy flex items-center justify-center hover:bg-softbg transition-colors">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-6 space-y-2 shadow-lg">
+      <a href="#inicio" class="mobile-nav-link block py-2.5 px-3 rounded-lg text-crimson font-semibold bg-crimson-soft/40">Inicio</a>
+      <a href="#servicios" class="mobile-nav-link block py-2.5 px-3 rounded-lg text-slatehead hover:bg-softbg">Servicios</a>
+      <a href="#nosotros" class="mobile-nav-link block py-2.5 px-3 rounded-lg text-slatehead hover:bg-softbg">Nosotros</a>
+      <a href="#equipo" class="mobile-nav-link block py-2.5 px-3 rounded-lg text-slatehead hover:bg-softbg">Equipo</a>
+      <a href="#testimonios" class="mobile-nav-link block py-2.5 px-3 rounded-lg text-slatehead hover:bg-softbg">Testimonios</a>
+      <a href="#blog" class="mobile-nav-link block py-2.5 px-3 rounded-lg text-slatehead hover:bg-softbg">Blog</a>
+      <a href="#contacto" class="mobile-nav-link block py-2.5 px-3 rounded-lg text-slatehead hover:bg-softbg">Contacto</a>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 3. HERO SECTION (SPLIT CURVED BANNER)                                 -->
+  <!-- ===================================================================== -->
+  <section id="inicio" class="relative bg-[#B7C2CE] overflow-hidden">
+    <!-- Left Curved Navy Shape with Crimson Accent Border -->
+    <div class="relative lg:grid lg:grid-cols-12 min-h-[540px] lg:min-h-[600px] items-center">
+      
+      <!-- Deep Navy Curved Container -->
+      <div class="relative z-10 lg:col-span-7 bg-navy hero-navy-curve lg:border-r-[6px] lg:border-crimson py-16 sm:py-20 lg:py-24 px-6 sm:px-12 lg:pl-20 lg:pr-28 flex items-center min-h-[480px] lg:min-h-[600px] shadow-2xl">
+        
+        <!-- Subtle Concentric Ring Pattern in Bottom-Left Corner -->
+        <svg class="absolute bottom-0 left-0 w-44 h-44 text-white/10 pointer-events-none" viewBox="0 0 200 200" fill="none">
+          <circle cx="20" cy="180" r="45" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="20" cy="180" r="75" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="20" cy="180" r="105" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <circle cx="20" cy="180" r="135" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+
+        <div class="max-w-xl relative z-10">
+          <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/90 bg-white/10 px-3.5 py-1.5 rounded-full mb-5">
+            <span class="w-2 h-2 rounded-full bg-crimson"></span> Atención Médica Privada
+          </span>
+          <h1 class="text-3xl sm:text-4xl lg:text-[46px] font-extrabold text-white leading-[1.15] mb-5">
+            Tu Médico General Privado de Confianza
+          </h1>
+          <p class="text-slate-200 text-base sm:text-lg leading-relaxed mb-8">
+            Brindamos atención médica integral, personalizada y oportuna para ti y tu familia con los más altos estándares clínicos y tecnología moderna.
+          </p>
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="#nosotros" class="bg-crimson hover:bg-crimson-dark text-white font-semibold px-8 py-3.5 rounded-full shadow-lg hover:shadow-xl transition-all inline-flex items-center gap-2">
+              <span>Saber Más</span>
+              <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+            <button onclick="openBookingModal()" class="bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold px-7 py-3.5 rounded-full transition-all cursor-pointer">
+              Agendar Consulta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side Doctors Image -->
+      <div class="lg:col-span-5 relative h-[380px] sm:h-[460px] lg:h-[600px] flex items-end justify-center lg:-ml-16">
+        <!-- Replace ./assets/hero-doctors.jpg with your own image -->
+        <img
+          src="./assets/hero-doctors.jpg"
+          data-w="720"
+          data-h="650"
+          onerror="handleDemoImage(this, 'assets/hero-doctors.jpg\n(Equipo Médico Principal)', 'B7C2CE', '000863')"
+          alt="Equipo médico de FirstCare con mascarillas y batas blancas"
+          class="w-full h-full object-cover object-top"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. ABOUT US SECTION ("Servicios Privados de Medicina General")        -->
+  <!-- ===================================================================== -->
+  <section id="nosotros" class="py-20 lg:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        
+        <!-- Left Column: Two-Photo Collage + Overlapping Navy Card -->
+        <div class="lg:col-span-6 relative">
+          <div class="grid grid-cols-12 gap-4 items-start">
+            <!-- Tall Left Clinical Photo -->
+            <div class="col-span-7">
+              <div class="rounded-2xl overflow-hidden shadow-card aspect-[3/4] bg-softbg">
+                <img
+                  src="./assets/about-1.jpg"
+                  data-w="450"
+                  data-h="600"
+                  onerror="handleDemoImage(this, 'assets/about-1.jpg\n(Consulta Pediátrica)', 'E2E8F0', '000863')"
+                  alt="Médico atendiendo paciente en consulta"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            <!-- Top-Right Clinical Photo + Overlapping Navy Badge Card -->
+            <div class="col-span-5 space-y-4">
+              <div class="rounded-2xl overflow-hidden shadow-card aspect-[4/3] bg-softbg">
+                <img
+                  src="./assets/about-2.jpg"
+                  data-w="360"
+                  data-h="280"
+                  onerror="handleDemoImage(this, 'assets/about-2.jpg\n(Diagnóstico Clínico)', 'CBD5E1', '000863')"
+                  alt="Especialista revisando historial médico"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+
+              <!-- Overlapping Deep Navy 24/7 Card -->
+              <div class="relative -ml-10 sm:-ml-14 mt-4 bg-navy text-white p-6 rounded-2xl shadow-xl border-b-4 border-crimson">
+                <p class="font-heading font-bold text-base sm:text-lg leading-snug mb-4">
+                  Atención Médica las 24 Horas
+                </p>
+                <div class="flex items-center justify-between pt-2 border-t border-white/15">
+                  <span class="text-xs text-slate-300 font-medium">Urgencias y Citas</span>
+                  <button onclick="openBookingModal()" aria-label="Solicitar atención" class="w-8 h-8 rounded-full bg-crimson hover:bg-crimson-dark text-white flex items-center justify-center transition-transform hover:scale-110 cursor-pointer">
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Text, Checklist & Navy Button -->
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2 text-crimson font-semibold text-sm mb-3">
+            <i class="fa-solid fa-heart-pulse"></i>
+            <span>Sobre Nosotros</span>
+          </div>
+
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slatehead leading-tight mb-5">
+            Servicios Privados de Medicina General FirstCare
+          </h2>
+
+          <p class="text-slatebody leading-relaxed mb-4">
+            En FirstCare nos dedicamos a ofrecer medicina primaria de excelencia centrada en cada paciente. Combinamos el trato humano cercano con protocolos clínicos modernos para cuidar de tu salud en cada etapa de la vida.
+          </p>
+
+          <p class="text-slatebody leading-relaxed mb-7">
+            Sin largas listas de espera y con horarios flexibles, nuestros médicos generales te acompañan desde chequeos preventivos de rutina hasta el manejo integral de condiciones crónicas.
+          </p>
+
+          <!-- Checklist -->
+          <ul class="space-y-3.5 mb-8">
+            <li class="flex items-center gap-3.5 text-slatehead font-semibold text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-md bg-crimson text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fa-solid fa-check text-xs"></i>
+              </span>
+              <span>Consultas Médicas Integrales y Preventivas</span>
+            </li>
+            <li class="flex items-center gap-3.5 text-slatehead font-semibold text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-md bg-crimson text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fa-solid fa-check text-xs"></i>
+              </span>
+              <span>Equipo de Especialistas Altamente Calificados</span>
+            </li>
+            <li class="flex items-center gap-3.5 text-slatehead font-semibold text-sm sm:text-base">
+              <span class="w-6 h-6 rounded-md bg-crimson text-white flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fa-solid fa-check text-xs"></i>
+              </span>
+              <span>Diagnósticos Rápidos y Atención Personalizada</span>
+            </li>
+          </ul>
+
+          <a href="#servicios" class="inline-flex items-center gap-2.5 bg-navy hover:bg-navy-light text-white font-semibold px-8 py-3.5 rounded-full shadow-md hover:shadow-lg transition-all">
+            <span>Conocer Más</span>
+            <i class="fa-solid fa-arrow-right text-xs"></i>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. OUR MEDICAL SERVICES SLIDER ("Nuestros Servicios Médicos")         -->
+  <!-- ===================================================================== -->
+  <section id="servicios" class="py-20 lg:py-24 bg-softbg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="inline-flex items-center justify-center gap-2 text-crimson font-semibold text-sm mb-2">
+          <i class="fa-solid fa-stethoscope"></i>
+          <span>Nuestros Servicios</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slatehead">
+          Nuestros Servicios Médicos
+        </h2>
+      </div>
+
+      <!-- Slider Viewport -->
+      <div class="relative overflow-hidden py-2" id="servicesSliderContainer">
+        <div id="servicesTrack" class="slider-track flex -mx-3">
+          
+          <!-- Service Card 1 -->
+          <div class="service-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 h-full flex flex-col group">
+              <div class="h-56 overflow-hidden bg-slate-200">
+                <img
+                  src="./assets/service-1.jpg"
+                  data-w="480"
+                  data-h="320"
+                  onerror="handleDemoImage(this, 'assets/service-1.jpg\n(Salud Personalizada)', 'DCE3F2', '000863')"
+                  alt="Salud Personalizada"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xl font-bold text-slatehead mb-3 group-hover:text-navy transition-colors">
+                    Salud Personalizada
+                  </h3>
+                  <p class="text-slatebody text-sm leading-relaxed mb-6">
+                    Planes de cuidado médico diseñados a la medida de tu historial clínico, factores hereditarios y estilo de vida diario.
+                  </p>
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="openServiceDetail('Salud Personalizada')" class="inline-flex items-center gap-1.5 text-crimson font-bold text-sm hover:gap-2.5 transition-all cursor-pointer">
+                    <span>Leer Más</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Service Card 2 -->
+          <div class="service-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 h-full flex flex-col group">
+              <div class="h-56 overflow-hidden bg-slate-200">
+                <img
+                  src="./assets/service-2.jpg"
+                  data-w="480"
+                  data-h="320"
+                  onerror="handleDemoImage(this, 'assets/service-2.jpg\n(Chequeos Médicos)', 'D5DFEE', '000863')"
+                  alt="Chequeos Médicos"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xl font-bold text-slatehead mb-3 group-hover:text-navy transition-colors">
+                    Chequeos Médicos
+                  </h3>
+                  <p class="text-slatebody text-sm leading-relaxed mb-6">
+                    Evaluaciones preventivas completas con exámenes físicos y pruebas diagnósticas para detectar a tiempo cualquier condición.
+                  </p>
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="openServiceDetail('Chequeos Médicos')" class="inline-flex items-center gap-1.5 text-crimson font-bold text-sm hover:gap-2.5 transition-all cursor-pointer">
+                    <span>Leer Más</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Service Card 3 -->
+          <div class="service-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 h-full flex flex-col group">
+              <div class="h-56 overflow-hidden bg-slate-200">
+                <img
+                  src="./assets/service-3.jpg"
+                  data-w="480"
+                  data-h="320"
+                  onerror="handleDemoImage(this, 'assets/service-3.jpg\n(Salud Mental)', 'CBD5E1', '000863')"
+                  alt="Salud Mental"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xl font-bold text-slatehead mb-3 group-hover:text-navy transition-colors">
+                    Salud Mental
+                  </h3>
+                  <p class="text-slatebody text-sm leading-relaxed mb-6">
+                    Acompañamiento psicológico y apoyo clínico confidencial para manejar el estrés, la ansiedad y fortalecer tu bienestar emocional.
+                  </p>
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="openServiceDetail('Salud Mental')" class="inline-flex items-center gap-1.5 text-crimson font-bold text-sm hover:gap-2.5 transition-all cursor-pointer">
+                    <span>Leer Más</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Service Card 4 (Slide 2) -->
+          <div class="service-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 h-full flex flex-col group">
+              <div class="h-56 overflow-hidden bg-slate-200">
+                <img
+                  src="./assets/service-4.jpg"
+                  data-w="480"
+                  data-h="320"
+                  onerror="handleDemoImage(this, 'assets/service-4.jpg\n(Pediatría General)', 'DCE3F2', '000863')"
+                  alt="Pediatría General"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xl font-bold text-slatehead mb-3 group-hover:text-navy transition-colors">
+                    Pediatría General
+                  </h3>
+                  <p class="text-slatebody text-sm leading-relaxed mb-6">
+                    Control de crecimiento, esquemas de vacunación y atención médica cálida y especializada para bebés, niños y adolescentes.
+                  </p>
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="openServiceDetail('Pediatría General')" class="inline-flex items-center gap-1.5 text-crimson font-bold text-sm hover:gap-2.5 transition-all cursor-pointer">
+                    <span>Leer Más</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Service Card 5 (Slide 2) -->
+          <div class="service-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 h-full flex flex-col group">
+              <div class="h-56 overflow-hidden bg-slate-200">
+                <img
+                  src="./assets/service-5.jpg"
+                  data-w="480"
+                  data-h="320"
+                  onerror="handleDemoImage(this, 'assets/service-5.jpg\n(Cardiología Preventiva)', 'D5DFEE', '000863')"
+                  alt="Cardiología Preventiva"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xl font-bold text-slatehead mb-3 group-hover:text-navy transition-colors">
+                    Cardiología Preventiva
+                  </h3>
+                  <p class="text-slatebody text-sm leading-relaxed mb-6">
+                    Monitoreo cardiovascular avanzado, electrocardiogramas y control de presión arterial con tecnología diagnóstica de vanguardia.
+                  </p>
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="openServiceDetail('Cardiología Preventiva')" class="inline-flex items-center gap-1.5 text-crimson font-bold text-sm hover:gap-2.5 transition-all cursor-pointer">
+                    <span>Leer Más</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Service Card 6 (Slide 2) -->
+          <div class="service-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="bg-white rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 h-full flex flex-col group">
+              <div class="h-56 overflow-hidden bg-slate-200">
+                <img
+                  src="./assets/service-6.jpg"
+                  data-w="480"
+                  data-h="320"
+                  onerror="handleDemoImage(this, 'assets/service-6.jpg\n(Análisis Clínicos)', 'CBD5E1', '000863')"
+                  alt="Análisis Clínicos"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="p-7 flex-1 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xl font-bold text-slatehead mb-3 group-hover:text-navy transition-colors">
+                    Análisis Clínicos
+                  </h3>
+                  <p class="text-slatebody text-sm leading-relaxed mb-6">
+                    Toma de muestras en clínica y resultados de laboratorio rápidos y precisos para respaldar cada decisión terapéutica.
+                  </p>
+                </div>
+                <div class="flex justify-end">
+                  <button onclick="openServiceDetail('Análisis Clínicos')" class="inline-flex items-center gap-1.5 text-crimson font-bold text-sm hover:gap-2.5 transition-all cursor-pointer">
+                    <span>Leer Más</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Slider Pagination Dots -->
+      <div id="servicesDots" class="flex items-center justify-center gap-2.5 mt-9"></div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. TELEMEDICINE BANNER CTA                                            -->
+  <!-- ===================================================================== -->
+  <section class="relative bg-navy py-20 overflow-hidden">
+    <!-- Subtle Decorative Medical Cross & Circle Watermarks -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none">
+      <div class="absolute -top-20 -left-20 w-80 h-80 rounded-full border-[24px] border-white"></div>
+      <div class="absolute -bottom-24 -right-16 w-96 h-96 rounded-full border-[30px] border-crimson"></div>
+    </div>
+
+    <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-2xl sm:text-4xl font-extrabold text-white mb-4">
+        ¡Consultas de Telemedicina Disponibles!
+      </h2>
+      <p class="text-slate-200 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-8">
+        Conéctate con nuestros médicos generales desde la comodidad y seguridad de tu hogar mediante videollamadas privadas, recetas digitales al instante y seguimiento clínico continuo.
+      </p>
+      <button onclick="openBookingModal('Consulta de Telemedicina')" class="bg-crimson hover:bg-crimson-dark text-white font-semibold px-9 py-3.5 rounded-full shadow-lg hover:shadow-xl transition-all cursor-pointer">
+        Agendar Consulta
+      </button>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 7. OUR COMMITMENT SECTION ("Nuestro Compromiso")                      -->
+  <!-- ===================================================================== -->
+  <section class="py-20 lg:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Column: Header + Two Feature Cards -->
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2 text-crimson font-semibold text-sm mb-2">
+            <i class="fa-solid fa-shield-heart"></i>
+            <span>Por Qué Elegirnos</span>
+          </div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slatehead mb-4">
+            Nuestro Compromiso
+          </h2>
+          <p class="text-slatebody text-sm sm:text-base leading-relaxed mb-8">
+            Trabajamos cada día para garantizar una atención médica ética, transparente y enfocada en resultados reales para tu bienestar a largo plazo.
+          </p>
+
+          <div class="space-y-5">
+            <!-- Commitment Card 1 -->
+            <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-card hover:shadow-cardhover transition-shadow border-l-4 border-l-navy">
+              <div class="flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-softbg text-navy flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid fa-user-doctor text-lg"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slatehead mb-2">
+                    Experiencia Confiable
+                  </h3>
+                  <p class="text-slatebody text-sm leading-relaxed">
+                    Contamos con décadas de trayectoria clínica brindando diagnósticos certeros, prevención oportuna y tratamientos respaldados por la evidencia médica internacional.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Commitment Card 2 -->
+            <div class="bg-white border border-slate-100 rounded-2xl p-6 shadow-card hover:shadow-cardhover transition-shadow border-l-4 border-l-crimson">
+              <div class="flex items-start gap-4">
+                <div class="w-11 h-11 rounded-xl bg-crimson-soft text-crimson flex items-center justify-center shrink-0 mt-0.5">
+                  <i class="fa-solid fa-hand-holding-medical text-lg"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slatehead mb-2">
+                    Atención Personalizada
+                  </h3>
+                  <p class="text-slatebody text-sm leading-relaxed">
+                    Escuchamos cada detalle de tus síntomas y preocupaciones para ofrecerte soluciones médicas claras, empáticas y totalmente adaptadas a tus necesidades.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Large Consultation Room Photo -->
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl overflow-hidden shadow-cardhover aspect-[4/4.3] bg-softbg">
+            <img
+              src="./assets/commitment-doctors.jpg"
+              data-w="600"
+              data-h="640"
+              onerror="handleDemoImage(this, 'assets/commitment-doctors.jpg\n(Doctores en Consultorio)', 'DCE3F2', '000863')"
+              alt="Doctores sonrientes en consultorio moderno de FirstCare"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 8. MEET OUR TEAM SLIDER ("Conoce a Nuestro Equipo")                   -->
+  <!-- ===================================================================== -->
+  <section id="equipo" class="py-20 lg:py-24 bg-white border-t border-slate-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="inline-flex items-center justify-center gap-2 text-crimson font-semibold text-sm mb-2">
+          <i class="fa-solid fa-user-nurse"></i>
+          <span>Nuestro Equipo</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slatehead">
+          Conoce a Nuestro Equipo
+        </h2>
+      </div>
+
+      <!-- Team Slider Viewport -->
+      <div class="relative overflow-hidden py-2" id="teamSliderContainer">
+        <div id="teamTrack" class="slider-track flex -mx-3">
+          
+          <!-- Doctor 1 -->
+          <div class="team-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 bg-[#CBD2DC] group">
+              <div class="h-80 overflow-hidden">
+                <img
+                  src="./assets/doctor-1.jpg"
+                  data-w="420"
+                  data-h="450"
+                  onerror="handleDemoImage(this, 'assets/doctor-1.jpg\n(Dr. Carlos Mendoza)', 'CBD2DC', '000863')"
+                  alt="Dr. Carlos Mendoza"
+                  class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <!-- Solid Red Name Banner -->
+              <div class="bg-crimson text-white text-center py-3.5 px-4">
+                <h3 class="font-heading font-bold text-lg leading-tight">Dr. Carlos Mendoza</h3>
+                <p class="text-xs text-white/90 mt-0.5">Director Médico · Medicina General</p>
+              </div>
+              <!-- Deep Navy Social Bar -->
+              <div class="bg-navy text-white py-3 flex items-center justify-center gap-5">
+                <a href="#equipo" aria-label="Facebook" class="hover:text-crimson transition-colors"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                <a href="#equipo" aria-label="Twitter" class="hover:text-crimson transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+                <a href="#equipo" aria-label="LinkedIn" class="hover:text-crimson transition-colors"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                <a href="#equipo" aria-label="Instagram" class="hover:text-crimson transition-colors"><i class="fa-brands fa-instagram text-xs"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doctor 2 -->
+          <div class="team-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 bg-[#CBD2DC] group">
+              <div class="h-80 overflow-hidden">
+                <img
+                  src="./assets/doctor-2.jpg"
+                  data-w="420"
+                  data-h="450"
+                  onerror="handleDemoImage(this, 'assets/doctor-2.jpg\n(Dra. Elena Rodríguez)', 'CBD2DC', '000863')"
+                  alt="Dra. Elena Rodríguez"
+                  class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="bg-crimson text-white text-center py-3.5 px-4">
+                <h3 class="font-heading font-bold text-lg leading-tight">Dra. Elena Rodríguez</h3>
+                <p class="text-xs text-white/90 mt-0.5">Medicina Familiar y Preventiva</p>
+              </div>
+              <div class="bg-navy text-white py-3 flex items-center justify-center gap-5">
+                <a href="#equipo" aria-label="Facebook" class="hover:text-crimson transition-colors"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                <a href="#equipo" aria-label="Twitter" class="hover:text-crimson transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+                <a href="#equipo" aria-label="LinkedIn" class="hover:text-crimson transition-colors"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                <a href="#equipo" aria-label="Instagram" class="hover:text-crimson transition-colors"><i class="fa-brands fa-instagram text-xs"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doctor 3 -->
+          <div class="team-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 bg-[#CBD2DC] group">
+              <div class="h-80 overflow-hidden">
+                <img
+                  src="./assets/doctor-3.jpg"
+                  data-w="420"
+                  data-h="450"
+                  onerror="handleDemoImage(this, 'assets/doctor-3.jpg\n(Dr. Javier Morales)', 'CBD2DC', '000863')"
+                  alt="Dr. Javier Morales"
+                  class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="bg-crimson text-white text-center py-3.5 px-4">
+                <h3 class="font-heading font-bold text-lg leading-tight">Dr. Javier Morales</h3>
+                <p class="text-xs text-white/90 mt-0.5">Medicina Interna y Diagnóstico</p>
+              </div>
+              <div class="bg-navy text-white py-3 flex items-center justify-center gap-5">
+                <a href="#equipo" aria-label="Facebook" class="hover:text-crimson transition-colors"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                <a href="#equipo" aria-label="Twitter" class="hover:text-crimson transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+                <a href="#equipo" aria-label="LinkedIn" class="hover:text-crimson transition-colors"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                <a href="#equipo" aria-label="Instagram" class="hover:text-crimson transition-colors"><i class="fa-brands fa-instagram text-xs"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doctor 4 (Slide 2) -->
+          <div class="team-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 bg-[#CBD2DC] group">
+              <div class="h-80 overflow-hidden">
+                <img
+                  src="./assets/doctor-4.jpg"
+                  data-w="420"
+                  data-h="450"
+                  onerror="handleDemoImage(this, 'assets/doctor-4.jpg\n(Dra. Sofía Vargas)', 'CBD2DC', '000863')"
+                  alt="Dra. Sofía Vargas"
+                  class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="bg-crimson text-white text-center py-3.5 px-4">
+                <h3 class="font-heading font-bold text-lg leading-tight">Dra. Sofía Vargas</h3>
+                <p class="text-xs text-white/90 mt-0.5">Pediatría y Salud Infantil</p>
+              </div>
+              <div class="bg-navy text-white py-3 flex items-center justify-center gap-5">
+                <a href="#equipo" aria-label="Facebook" class="hover:text-crimson transition-colors"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                <a href="#equipo" aria-label="Twitter" class="hover:text-crimson transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+                <a href="#equipo" aria-label="LinkedIn" class="hover:text-crimson transition-colors"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                <a href="#equipo" aria-label="Instagram" class="hover:text-crimson transition-colors"><i class="fa-brands fa-instagram text-xs"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doctor 5 (Slide 2) -->
+          <div class="team-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 bg-[#CBD2DC] group">
+              <div class="h-80 overflow-hidden">
+                <img
+                  src="./assets/doctor-5.jpg"
+                  data-w="420"
+                  data-h="450"
+                  onerror="handleDemoImage(this, 'assets/doctor-5.jpg\n(Dr. Andrés Castro)', 'CBD2DC', '000863')"
+                  alt="Dr. Andrés Castro"
+                  class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="bg-crimson text-white text-center py-3.5 px-4">
+                <h3 class="font-heading font-bold text-lg leading-tight">Dr. Andrés Castro</h3>
+                <p class="text-xs text-white/90 mt-0.5">Cardiología Clínica</p>
+              </div>
+              <div class="bg-navy text-white py-3 flex items-center justify-center gap-5">
+                <a href="#equipo" aria-label="Facebook" class="hover:text-crimson transition-colors"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                <a href="#equipo" aria-label="Twitter" class="hover:text-crimson transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+                <a href="#equipo" aria-label="LinkedIn" class="hover:text-crimson transition-colors"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                <a href="#equipo" aria-label="Instagram" class="hover:text-crimson transition-colors"><i class="fa-brands fa-instagram text-xs"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doctor 6 (Slide 2) -->
+          <div class="team-slide w-full md:w-1/2 lg:w-1/3 shrink-0 px-3">
+            <div class="rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 bg-[#CBD2DC] group">
+              <div class="h-80 overflow-hidden">
+                <img
+                  src="./assets/doctor-6.jpg"
+                  data-w="420"
+                  data-h="450"
+                  onerror="handleDemoImage(this, 'assets/doctor-6.jpg\n(Dra. Laura Gómez)', 'CBD2DC', '000863')"
+                  alt="Dra. Laura Gómez"
+                  class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+              <div class="bg-crimson text-white text-center py-3.5 px-4">
+                <h3 class="font-heading font-bold text-lg leading-tight">Dra. Laura Gómez</h3>
+                <p class="text-xs text-white/90 mt-0.5">Psicología y Bienestar</p>
+              </div>
+              <div class="bg-navy text-white py-3 flex items-center justify-center gap-5">
+                <a href="#equipo" aria-label="Facebook" class="hover:text-crimson transition-colors"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                <a href="#equipo" aria-label="Twitter" class="hover:text-crimson transition-colors"><i class="fa-brands fa-x-twitter text-xs"></i></a>
+                <a href="#equipo" aria-label="LinkedIn" class="hover:text-crimson transition-colors"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                <a href="#equipo" aria-label="Instagram" class="hover:text-crimson transition-colors"><i class="fa-brands fa-instagram text-xs"></i></a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Team Slider Pagination Dots -->
+      <div id="teamDots" class="flex items-center justify-center gap-2.5 mt-9"></div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 9. TESTIMONIALS SLIDER ("Nuestros Pacientes Satisfechos")             -->
+  <!-- ===================================================================== -->
+  <section id="testimonios" class="py-20 lg:py-24 bg-softbg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="inline-flex items-center justify-center gap-2 text-crimson font-semibold text-sm mb-2">
+          <i class="fa-solid fa-comment-medical"></i>
+          <span>Testimonios</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slatehead">
+          Nuestros Pacientes Satisfechos
+        </h2>
+      </div>
+
+      <!-- Testimonials Slider Viewport -->
+      <div class="relative overflow-hidden py-2" id="testimonialsSliderContainer">
+        <div id="testimonialsTrack" class="slider-track flex -mx-3">
+          
+          <!-- Testimonial 1 -->
+          <div class="testimonial-slide w-full lg:w-1/2 shrink-0 px-3">
+            <div class="bg-white rounded-2xl p-8 shadow-card h-full flex flex-col justify-between relative">
+              <p class="text-slatebody text-sm sm:text-base leading-relaxed mb-7">
+                "Excelente atención desde el primer momento. Pude agendar mi cita el mismo día y el Dr. Mendoza se tomó el tiempo necesario para explicarme cada resultado con total claridad y calidez humana."
+              </p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                  <img
+                    src="./assets/client-1.jpg"
+                    data-w="100"
+                    data-h="100"
+                    onerror="handleDemoImage(this, 'AM', 'E21D24', 'FFFFFF')"
+                    alt="Ana Martínez"
+                    class="w-12 h-12 rounded-full object-cover border-2 border-crimson/20"
+                  />
+                  <div>
+                    <h4 class="font-heading font-bold text-crimson text-base">Ana Martínez</h4>
+                    <span class="text-xs text-slatebody">Paciente de Medicina General</span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-quote-right text-3xl text-crimson/25"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 2 -->
+          <div class="testimonial-slide w-full lg:w-1/2 shrink-0 px-3">
+            <div class="bg-white rounded-2xl p-8 shadow-card h-full flex flex-col justify-between relative">
+              <p class="text-slatebody text-sm sm:text-base leading-relaxed mb-7">
+                "El servicio de telemedicina me salvó durante un viaje de trabajo. En menos de una hora tuve mi videoconsulta con la Dra. Rodríguez y recibí mi receta digital sin complicaciones."
+              </p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                  <img
+                    src="./assets/client-2.jpg"
+                    data-w="100"
+                    data-h="100"
+                    onerror="handleDemoImage(this, 'RS', '000863', 'FFFFFF')"
+                    alt="Roberto Sánchez"
+                    class="w-12 h-12 rounded-full object-cover border-2 border-navy/20"
+                  />
+                  <div>
+                    <h4 class="font-heading font-bold text-crimson text-base">Roberto Sánchez</h4>
+                    <span class="text-xs text-slatebody">Paciente de Telemedicina</span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-quote-right text-3xl text-crimson/25"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 3 (Slide 2) -->
+          <div class="testimonial-slide w-full lg:w-1/2 shrink-0 px-3">
+            <div class="bg-white rounded-2xl p-8 shadow-card h-full flex flex-col justify-between relative">
+              <p class="text-slatebody text-sm sm:text-base leading-relaxed mb-7">
+                "Llevo a mis dos hijos a sus controles pediátricos en FirstCare. Las instalaciones son impecables, modernas y el trato con los niños hace que vayan tranquilos a cada consulta."
+              </p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                  <img
+                    src="./assets/client-3.jpg"
+                    data-w="100"
+                    data-h="100"
+                    onerror="handleDemoImage(this, 'CL', 'E21D24', 'FFFFFF')"
+                    alt="Carolina López"
+                    class="w-12 h-12 rounded-full object-cover border-2 border-crimson/20"
+                  />
+                  <div>
+                    <h4 class="font-heading font-bold text-crimson text-base">Carolina López</h4>
+                    <span class="text-xs text-slatebody">Madre de Familia</span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-quote-right text-3xl text-crimson/25"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Testimonial 4 (Slide 2) -->
+          <div class="testimonial-slide w-full lg:w-1/2 shrink-0 px-3">
+            <div class="bg-white rounded-2xl p-8 shadow-card h-full flex flex-col justify-between relative">
+              <p class="text-slatebody text-sm sm:text-base leading-relaxed mb-7">
+                "Realicé mi chequeo preventivo anual completo y en un par de días ya tenía todos mis análisis revisados por el especialista. Un nivel de puntualidad y profesionalismo insuperable."
+              </p>
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3.5">
+                  <img
+                    src="./assets/client-4.jpg"
+                    data-w="100"
+                    data-h="100"
+                    onerror="handleDemoImage(this, 'MF', '000863', 'FFFFFF')"
+                    alt="Miguel Fernández"
+                    class="w-12 h-12 rounded-full object-cover border-2 border-navy/20"
+                  />
+                  <div>
+                    <h4 class="font-heading font-bold text-crimson text-base">Miguel Fernández</h4>
+                    <span class="text-xs text-slatebody">Paciente Ejecutivo</span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-quote-right text-3xl text-crimson/25"></i>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Testimonials Pagination Dots -->
+      <div id="testimonialsDots" class="flex items-center justify-center gap-2.5 mt-9"></div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 10. LATEST NEWS & BLOGS ("Últimas Noticias y Blog")                   -->
+  <!-- ===================================================================== -->
+  <section id="blog" class="py-20 lg:py-24 bg-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="inline-flex items-center justify-center gap-2 text-crimson font-semibold text-sm mb-2">
+          <i class="fa-solid fa-newspaper"></i>
+          <span>Noticias y Artículos</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-slatehead">
+          Últimas Noticias y Blog
+        </h2>
+      </div>
+
+      <!-- 3-Column Blog Grid -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-7">
+        
+        <!-- Blog Card 1 -->
+        <article class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 flex flex-col group">
+          <div class="h-52 overflow-hidden bg-softbg">
+            <img
+              src="./assets/blog-1.jpg"
+              data-w="480"
+              data-h="310"
+              onerror="handleDemoImage(this, 'assets/blog-1.jpg\n(Chequeos Preventivos)', 'DCE3F2', '000863')"
+              alt="Importancia de los Chequeos Preventivos Anuales"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-4 text-xs text-slatebody mb-3">
+                <span class="inline-flex items-center gap-1.5 text-crimson font-medium">
+                  <i class="fa-regular fa-calendar"></i> 15 Nov, 2026
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="fa-regular fa-folder-open text-crimson"></i> Prevención
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-slatehead mb-2.5 group-hover:text-crimson transition-colors">
+                Importancia de los Chequeos Preventivos Anuales
+              </h3>
+              <p class="text-slatebody text-sm leading-relaxed mb-5">
+                Descubre cómo una revisión médica anual permite identificar factores de riesgo silenciosos y mantener tu salud óptima.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <img
+                  src="./assets/doctor-1.jpg"
+                  data-w="60"
+                  data-h="60"
+                  onerror="handleDemoImage(this, 'CM', '000863', 'FFFFFF')"
+                  alt="Dr. Carlos Mendoza"
+                  class="w-8 h-8 rounded-full object-cover"
+                />
+                <span class="text-xs font-semibold text-slatehead">Dr. Carlos Mendoza</span>
+              </div>
+              <button onclick="openServiceDetail('Importancia de los Chequeos Preventivos Anuales')" class="text-xs font-bold text-crimson hover:underline cursor-pointer">
+                Leer artículo →
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Blog Card 2 -->
+        <article class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 flex flex-col group">
+          <div class="h-52 overflow-hidden bg-softbg">
+            <img
+              src="./assets/blog-2.jpg"
+              data-w="480"
+              data-h="310"
+              onerror="handleDemoImage(this, 'assets/blog-2.jpg\n(Manejo del Estrés)', 'D5DFEE', '000863')"
+              alt="Cómo Manejar el Estrés en la Vida Diaria"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-4 text-xs text-slatebody mb-3">
+                <span class="inline-flex items-center gap-1.5 text-crimson font-medium">
+                  <i class="fa-regular fa-calendar"></i> 08 Nov, 2026
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="fa-regular fa-folder-open text-crimson"></i> Bienestar
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-slatehead mb-2.5 group-hover:text-crimson transition-colors">
+                Cómo Manejar el Estrés en la Vida Diaria
+              </h3>
+              <p class="text-slatebody text-sm leading-relaxed mb-5">
+                Estrategias clínicas y hábitos sencillos para reducir la carga emocional, mejorar la calidad del sueño y proteger tu corazón.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <img
+                  src="./assets/doctor-2.jpg"
+                  data-w="60"
+                  data-h="60"
+                  onerror="handleDemoImage(this, 'ER', 'E21D24', 'FFFFFF')"
+                  alt="Dra. Elena Rodríguez"
+                  class="w-8 h-8 rounded-full object-cover"
+                />
+                <span class="text-xs font-semibold text-slatehead">Dra. Elena Rodríguez</span>
+              </div>
+              <button onclick="openServiceDetail('Cómo Manejar el Estrés en la Vida Diaria')" class="text-xs font-bold text-crimson hover:underline cursor-pointer">
+                Leer artículo →
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Blog Card 3 -->
+        <article class="bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-card hover:shadow-cardhover transition-all duration-300 flex flex-col group">
+          <div class="h-52 overflow-hidden bg-softbg">
+            <img
+              src="./assets/blog-3.jpg"
+              data-w="480"
+              data-h="310"
+              onerror="handleDemoImage(this, 'assets/blog-3.jpg\n(Nutrición y Bienestar)', 'CBD5E1', '000863')"
+              alt="Nutrición y Bienestar para Toda la Familia"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center gap-4 text-xs text-slatebody mb-3">
+                <span class="inline-flex items-center gap-1.5 text-crimson font-medium">
+                  <i class="fa-regular fa-calendar"></i> 02 Nov, 2026
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <i class="fa-regular fa-folder-open text-crimson"></i> Nutrición
+                </span>
+              </div>
+              <h3 class="text-lg font-bold text-slatehead mb-2.5 group-hover:text-crimson transition-colors">
+                Nutrición y Bienestar para Toda la Familia
+              </h3>
+              <p class="text-slatebody text-sm leading-relaxed mb-5">
+                Guía práctica de alimentación equilibrada para fortalecer el sistema inmunológico de niños, adultos y personas mayores.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <img
+                  src="./assets/doctor-3.jpg"
+                  data-w="60"
+                  data-h="60"
+                  onerror="handleDemoImage(this, 'JM', '000863', 'FFFFFF')"
+                  alt="Dr. Javier Morales"
+                  class="w-8 h-8 rounded-full object-cover"
+                />
+                <span class="text-xs font-semibold text-slatehead">Dr. Javier Morales</span>
+              </div>
+              <button onclick="openServiceDetail('Nutrición y Bienestar para Toda la Familia')" class="text-xs font-bold text-crimson hover:underline cursor-pointer">
+                Leer artículo →
+              </button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 11. NEWSLETTER SUBSCRIPTION BANNER (CRIMSON RED)                      -->
+  <!-- ===================================================================== -->
+  <section class="bg-crimson py-16 sm:py-20 text-white">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-2xl sm:text-4xl font-extrabold mb-3.5">
+        Suscríbete a Nuestro Boletín
+      </h2>
+      <p class="text-white/90 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-8">
+        Recibe consejos de salud preventiva, novedades de nuestros especialistas y recordatorios médicos directamente en tu correo electrónico.
+      </p>
+
+      <!-- Pill Subscription Form -->
+      <form id="newsletterForm" class="max-w-xl mx-auto bg-white rounded-full p-1.5 flex items-center shadow-xl">
+        <input
+          type="email"
+          id="newsletterEmail"
+          required
+          placeholder="Ingresa tu correo electrónico"
+          class="flex-1 bg-transparent text-slatehead placeholder-slate-400 text-sm sm:text-base px-5 py-2.5 focus:outline-none"
+        />
+        <button
+          type="submit"
+          class="bg-navy hover:bg-navy-light text-white font-semibold text-sm sm:text-base px-6 sm:px-8 py-3 rounded-full transition-colors shrink-0 cursor-pointer"
+        >
+          Suscribirse
+        </button>
+      </form>
+      <p id="newsletterFeedback" class="hidden mt-3 text-sm font-medium text-white bg-navy/40 inline-block px-4 py-1.5 rounded-full"></p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 12. FOOTER (DEEP NAVY)                                                -->
+  <!-- ===================================================================== -->
+  <footer id="contacto" class="bg-navy text-slate-300 pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+        
+        <!-- Column 1: Brand & Contact Info -->
+        <div>
+          <a href="#inicio" class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center">
+              <i class="fa-solid fa-heart-pulse text-crimson text-lg"></i>
+            </div>
+            <span class="font-heading font-extrabold text-2xl text-white">
+              First<span class="text-crimson">Care</span>
+            </span>
+          </a>
+          <p class="text-sm text-slate-300/90 leading-relaxed mb-5">
+            Tu clínica privada de medicina general enfocada en el bienestar integral, diagnósticos precisos y calidez humana.
+          </p>
+          <ul class="space-y-2.5 text-sm">
+            <li class="flex items-start gap-2.5">
+              <i class="fa-solid fa-location-dot text-crimson mt-1"></i>
+              <span>Av. Principal 123, Torre Médica, Ciudad</span>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-phone text-crimson"></i>
+              <a href="tel:+18005550199" class="hover:text-white transition-colors">+1 (800) 555-0199</a>
+            </li>
+            <li class="flex items-center gap-2.5">
+              <i class="fa-solid fa-envelope text-crimson"></i>
+              <a href="mailto:info@firstcare.com" class="hover:text-white transition-colors">info@firstcare.com</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Quick Links -->
+        <div>
+          <h3 class="font-heading font-bold text-white text-lg mb-5">Enlaces Rápidos</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="#inicio" class="hover:text-crimson transition-colors">Inicio</a></li>
+            <li><a href="#nosotros" class="hover:text-crimson transition-colors">Sobre Nosotros</a></li>
+            <li><a href="#servicios" class="hover:text-crimson transition-colors">Servicios</a></li>
+            <li><a href="#equipo" class="hover:text-crimson transition-colors">Nuestro Equipo</a></li>
+            <li><a href="#blog" class="hover:text-crimson transition-colors">Blog y Noticias</a></li>
+            <li><button onclick="openBookingModal()" class="hover:text-crimson transition-colors cursor-pointer">Contacto y Citas</button></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Services -->
+        <div>
+          <h3 class="font-heading font-bold text-white text-lg mb-5">Servicios</h3>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="#servicios" class="hover:text-crimson transition-colors">Salud Personalizada</a></li>
+            <li><a href="#servicios" class="hover:text-crimson transition-colors">Chequeos Médicos</a></li>
+            <li><a href="#servicios" class="hover:text-crimson transition-colors">Salud Mental</a></li>
+            <li><a href="#servicios" class="hover:text-crimson transition-colors">Telemedicina 24/7</a></li>
+            <li><a href="#servicios" class="hover:text-crimson transition-colors">Pediatría General</a></li>
+            <li><a href="#servicios" class="hover:text-crimson transition-colors">Cardiología Preventiva</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: 3x2 Gallery Grid -->
+        <div>
+          <h3 class="font-heading font-bold text-white text-lg mb-5">Galería</h3>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="aspect-square rounded-lg overflow-hidden bg-navy-light">
+              <img src="./assets/gallery-1.jpg" data-w="140" data-h="140" onerror="handleDemoImage(this, '1', '1E298A', 'FFFFFF')" alt="Galería clínica 1" class="w-full h-full object-cover hover:scale-110 transition-transform" />
+            </div>
+            <div class="aspect-square rounded-lg overflow-hidden bg-navy-light">
+              <img src="./assets/gallery-2.jpg" data-w="140" data-h="140" onerror="handleDemoImage(this, '2', 'E21D24', 'FFFFFF')" alt="Galería clínica 2" class="w-full h-full object-cover hover:scale-110 transition-transform" />
+            </div>
+            <div class="aspect-square rounded-lg overflow-hidden bg-navy-light">
+              <img src="./assets/gallery-3.jpg" data-w="140" data-h="140" onerror="handleDemoImage(this, '3', '1E298A', 'FFFFFF')" alt="Galería clínica 3" class="w-full h-full object-cover hover:scale-110 transition-transform" />
+            </div>
+            <div class="aspect-square rounded-lg overflow-hidden bg-navy-light">
+              <img src="./assets/gallery-4.jpg" data-w="140" data-h="140" onerror="handleDemoImage(this, '4', 'E21D24', 'FFFFFF')" alt="Galería clínica 4" class="w-full h-full object-cover hover:scale-110 transition-transform" />
+            </div>
+            <div class="aspect-square rounded-lg overflow-hidden bg-navy-light">
+              <img src="./assets/gallery-5.jpg" data-w="140" data-h="140" onerror="handleDemoImage(this, '5', '1E298A', 'FFFFFF')" alt="Galería clínica 5" class="w-full h-full object-cover hover:scale-110 transition-transform" />
+            </div>
+            <div class="aspect-square rounded-lg overflow-hidden bg-navy-light">
+              <img src="./assets/gallery-6.jpg" data-w="140" data-h="140" onerror="handleDemoImage(this, '6', 'E21D24', 'FFFFFF')" alt="Galería clínica 6" class="w-full h-full object-cover hover:scale-110 transition-transform" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Copyright Bar -->
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <p>© 2026 FirstCare. Todos los derechos reservados.</p>
+        <div class="flex items-center gap-4">
+          <a href="#contacto" class="hover:text-white transition-colors">Política de Privacidad</a>
+          <span>|</span>
+          <a href="#contacto" class="hover:text-white transition-colors">Términos y Condiciones</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE APPOINTMENT & INFO MODAL (NO alert() USED)                -->
+  <!-- ===================================================================== -->
+  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy/70 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-fadeIn">
+      <button onclick="closeBookingModal()" aria-label="Cerrar ventana" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-softbg text-slatehead hover:bg-crimson hover:text-white flex items-center justify-center transition-colors cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2 text-crimson text-xs font-bold uppercase tracking-wider mb-1">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span>Agendar en Línea</span>
+      </div>
+      <h3 id="modalTitle" class="text-2xl font-extrabold text-slatehead mb-2">Reservar Cita Médica</h3>
+      <p class="text-slatebody text-sm mb-5">Completa tus datos y nuestro equipo confirmará tu horario de inmediato.</p>
+
+      <form id="appointmentForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slatehead mb-1">Nombre Completo</label>
+          <input type="text" required placeholder="Ej. María González" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slatehead focus:outline-none focus:border-navy" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slatehead mb-1">Teléfono</label>
+            <input type="tel" required placeholder="+1 (800) 000-0000" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slatehead focus:outline-none focus:border-navy" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slatehead mb-1">Fecha Preferida</label>
+            <input type="date" required class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slatehead focus:outline-none focus:border-navy" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slatehead mb-1">Especialidad o Servicio</label>
+          <select id="modalServiceSelect" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm text-slatehead focus:outline-none focus:border-navy">
+            <option value="Medicina General">Medicina General</option>
+            <option value="Salud Personalizada">Salud Personalizada</option>
+            <option value="Chequeos Médicos">Chequeos Médicos</option>
+            <option value="Salud Mental">Salud Mental</option>
+            <option value="Consulta de Telemedicina">Consulta de Telemedicina</option>
+            <option value="Pediatría General">Pediatría General</option>
+            <option value="Cardiología Preventiva">Cardiología Preventiva</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full bg-crimson hover:bg-crimson-dark text-white font-semibold py-3 rounded-full shadow-md transition-all cursor-pointer">
+          Confirmar Solicitud de Cita
+        </button>
+      </form>
+
+      <div id="appointmentSuccess" class="hidden text-center py-6">
+        <div class="w-14 h-14 rounded-full bg-green-100 text-green-600 flex items-center justify-center mx-auto mb-3 text-2xl">
+          <i class="fa-solid fa-check"></i>
+        </div>
+        <h4 class="font-heading font-bold text-xl text-slatehead mb-1">¡Solicitud Recibida!</h4>
+        <p class="text-sm text-slatebody mb-5">Nos comunicaremos contigo en breve para confirmar los detalles de tu consulta en FirstCare.</p>
+        <button onclick="closeBookingModal()" class="bg-navy text-white text-sm font-semibold px-6 py-2.5 rounded-full cursor-pointer">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VANILLA JAVASCRIPT: RESPONSIVE SLIDERS, TOUCH SWIPE & INTERACTIONS    -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Reusable Responsive Carousel Controller
+     * Supports desktop/tablet/mobile column counts, pagination dots, and touch swipe gestures.
+     */
+    class ResponsiveCarousel {
+      constructor({ containerId, trackId, slideSelector, dotsId, responsiveConfig }) {
+        this.container = document.getElementById(containerId);
+        this.track = document.getElementById(trackId);
+        this.slides = Array.from(this.track.querySelectorAll(slideSelector));
+        this.dotsContainer = document.getElementById(dotsId);
+        this.responsiveConfig = responsiveConfig; // e.g., { desktop: 3, tablet: 2, mobile: 1 }
+        this.currentPage = 0;
+        this.itemsPerPage = this.getItemsPerPage();
+        this.totalPages = Math.ceil(this.slides.length / this.itemsPerPage);
+
+        this.init();
+      }
+
+      getItemsPerPage() {
+        const w = window.innerWidth;
+        if (w >= 1024) return this.responsiveConfig.desktop;
+        if (w >= 768) return this.responsiveConfig.tablet;
+        return this.responsiveConfig.mobile;
+      }
+
+      init() {
+        this.renderDots();
+        this.updatePosition();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+          const newPerPage = this.getItemsPerPage();
+          if (newPerPage !== this.itemsPerPage) {
+            this.itemsPerPage = newPerPage;
+            this.totalPages = Math.ceil(this.slides.length / this.itemsPerPage);
+            this.currentPage = Math.min(this.currentPage, this.totalPages - 1);
+            this.renderDots();
+            this.updatePosition();
+          }
+        });
+
+        // Touch swipe support for mobile/tablet users
+        let startX = 0;
+        let isDragging = false;
+
+        this.container.addEventListener('touchstart', (e) => {
+          startX = e.touches[0].clientX;
+          isDragging = true;
+        }, { passive: true });
+
+        this.container.addEventListener('touchend', (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          const endX = e.changedTouches[0].clientX;
+          const diff = startX - endX;
+          if (Math.abs(diff) > 45) {
+            if (diff > 0) {
+              this.goToPage((this.currentPage + 1) % this.totalPages);
+            } else {
+              this.goToPage((this.currentPage - 1 + this.totalPages) % this.totalPages);
+            }
+          }
+        }, { passive: true });
+      }
+
+      renderDots() {
+        this.dotsContainer.innerHTML = '';
+        for (let i = 0; i < this.totalPages; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `Ir a página ${i + 1}`);
+          btn.className = `h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+            i === this.currentPage
+              ? 'w-7 bg-crimson'
+              : 'w-2.5 bg-navy/35 hover:bg-navy'
+          }`;
+          btn.addEventListener('click', () => this.goToPage(i));
+          this.dotsContainer.appendChild(btn);
+        }
+      }
+
+      goToPage(pageIndex) {
+        this.currentPage = pageIndex;
+        this.updatePosition();
+        this.renderDots();
+      }
+
+      updatePosition() {
+        const translatePercent = this.currentPage * 100;
+        this.track.style.transform = `translateX(-${translatePercent}%)`;
+      }
+    }
+
+    // Initialize all 3 Interactive Sliders on DOM Load
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Medical Services Carousel (3 desktop, 2 tablet, 1 mobile)
+      new ResponsiveCarousel({
+        containerId: 'servicesSliderContainer',
+        trackId: 'servicesTrack',
+        slideSelector: '.service-slide',
+        dotsId: 'servicesDots',
+        responsiveConfig: { desktop: 3, tablet: 2, mobile: 1 }
+      });
+
+      // 2. Meet Our Team Carousel (3 desktop, 2 tablet, 1 mobile)
+      new ResponsiveCarousel({
+        containerId: 'teamSliderContainer',
+        trackId: 'teamTrack',
+        slideSelector: '.team-slide',
+        dotsId: 'teamDots',
+        responsiveConfig: { desktop: 3, tablet: 2, mobile: 1 }
+      });
+
+      // 3. Happy Clients Testimonials Carousel (2 desktop, 1 tablet, 1 mobile)
+      new ResponsiveCarousel({
+        containerId: 'testimonialsSliderContainer',
+        trackId: 'testimonialsTrack',
+        slideSelector: '.testimonial-slide',
+        dotsId: 'testimonialsDots',
+        responsiveConfig: { desktop: 2, tablet: 1, mobile: 1 }
+      });
+
+      // Mobile Navigation Toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // Newsletter Subscription Feedback
+      const newsletterForm = document.getElementById('newsletterForm');
+      const newsletterFeedback = document.getElementById('newsletterFeedback');
+      newsletterForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emailVal = document.getElementById('newsletterEmail').value.trim();
+        if (emailVal) {
+          newsletterFeedback.textContent = `¡Gracias por suscribirte! Enviaremos novedades a ${emailVal}.`;
+          newsletterFeedback.classList.remove('hidden');
+          newsletterForm.reset();
+        }
+      });
+
+      // Appointment Form Submission
+      const appointmentForm = document.getElementById('appointmentForm');
+      const appointmentSuccess = document.getElementById('appointmentSuccess');
+      appointmentForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        appointmentForm.classList.add('hidden');
+        appointmentSuccess.classList.remove('hidden');
+      });
+    });
+
+    // Modal Helpers
+    function openBookingModal(preselectedService = 'Medicina General') {
+      const modal = document.getElementById('bookingModal');
+      const form = document.getElementById('appointmentForm');
+      const success = document.getElementById('appointmentSuccess');
+      const select = document.getElementById('modalServiceSelect');
+      const title = document.getElementById('modalTitle');
+
+      form.reset();
+      form.classList.remove('hidden');
+      success.classList.add('hidden');
+      title.textContent = 'Reservar Cita Médica';
+
+      if (select) {
+        for (let opt of select.options) {
+          if (opt.value === preselectedService) {
+            select.value = preselectedService;
+            break;
+          }
+        }
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openServiceDetail(topicTitle) {
+      openBookingModal(topicTitle);
+      document.getElementById('modalTitle').textContent = `Consultar: ${topicTitle}`;
+    }
+
+    function closeBookingModal() {
+      const modal = document.getElementById('bookingModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('bookingModal').addEventListener('click', (e) => {
+      if (e.target.id === 'bookingModal') closeBookingModal();
+    });
+  </script>
+</body>
+</html>
