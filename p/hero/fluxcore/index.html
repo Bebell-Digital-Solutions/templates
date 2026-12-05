@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluxcore — Transform Your Business</title>
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  
+  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  
+  <style>
+    :root {
+      --bg-black: #000000;
+      --text-white: #ffffff;
+      --text-secondary: #d1d5db;
+      --text-muted: #9ca3af;
+      --pill-bg: #141416;
+      --pill-border: rgba(255, 255, 255, 0.08);
+      --blue-top: #2659d8;
+      --blue-bottom: #173ba3;
+      --blue-border: rgba(96, 165, 250, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-white);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .page-wrapper {
+      position: relative;
+      min-height: 100vh;
+      background-color: var(--bg-black);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 32px;
+      position: relative;
+      z-index: 3;
+    }
+
+    /* ==================== NAVBAR ==================== */
+    .navbar {
+      position: relative;
+      z-index: 10;
+      padding: 22px 0;
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #e5e7eb;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: #ffffff;
+    }
+
+    .nav-link svg {
+      width: 12px;
+      height: 12px;
+      opacity: 0.75;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-item:hover .nav-link svg {
+      transform: rotate(180deg);
+    }
+
+    /* ==================== BUTTONS & EXACT HOVER EFFECTS ==================== */
+    .btn-primary {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 24px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, var(--blue-top) 0%, var(--blue-bottom) 100%);
+      border: 1px solid var(--blue-border);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 4px 18px rgba(23, 59, 163, 0.4);
+      transition: filter 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn-primary--nav {
+      padding: 10px 20px;
+      font-size: 13.5px;
+    }
+
+    /* Diagonal light sweep effect from the video */
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -75%;
+      width: 50%;
+      height: 200%;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.28) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(25deg);
+      pointer-events: none;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.12);
+      border-color: rgba(147, 197, 253, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        0 6px 24px rgba(38, 89, 216, 0.55);
+    }
+
+    .btn-primary:hover::before {
+      animation: sheen-sweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sheen-sweep {
+      0% {
+        left: -75%;
+      }
+      100% {
+        left: 135%;
+      }
+    }
+
+    /* Secondary text link (stays in place, subtle opacity/brightness shift on hover) */
+    .btn-specialist {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      padding: 8px 2px;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-specialist:hover {
+      color: #cbd5e1;
+      opacity: 0.85;
+    }
+
+    /* ==================== 3D ISOMETRIC SCULPTURE ==================== */
+    .sculpture-stage {
+      position: absolute;
+      top: 56px;
+      right: max(-40px, calc((100vw - 1280px) / 2 - 40px));
+      width: 580px;
+      max-width: 56vw;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .sculpture-glow {
+      position: absolute;
+      inset: 12% 10% 18% 18%;
+      background: radial-gradient(
+        circle at 52% 48%,
+        rgba(37, 99, 235, 0.32) 0%,
+        rgba(29, 78, 216, 0.14) 45%,
+        rgba(0, 0, 0, 0) 75%
+      );
+      filter: blur(22px);
+      z-index: 0;
+    }
+
+    .sculpture-stage svg {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ==================== HERO CONTENT ==================== */
+    .hero-main {
+      position: relative;
+      z-index: 3;
+      padding-top: 235px;
+      padding-bottom: 40px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background-color: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      color: #b4bcc8;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin-bottom: 24px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      align-items: end;
+      gap: 48px;
+    }
+
+    .hero-heading {
+      font-size: clamp(46px, 5.4vw, 72px);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding-bottom: 6px;
+    }
+
+    .hero-description {
+      font-size: clamp(18px, 1.5vw, 21px);
+      font-weight: 500;
+      line-height: 1.42;
+      letter-spacing: -0.015em;
+      color: #f3f4f6;
+      max-width: 430px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== LOGO MARQUEE ==================== */
+    .marquee-section {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 1200px;
+      margin: 44px auto 52px;
+      padding: 0 32px;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000000 8%,
+        #000000 92%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000000 8%,
+        #000000 92%,
+        transparent 100%
+      );
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-scroll 24s linear infinite;
+      will-change: transform;
+    }
+
+    .marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 72px;
+      padding-right: 72px;
+    }
+
+    .partner-logo {
+      display: inline-flex;
+      align-items: center;
+      color: #e5e7eb;
+      opacity: 0.92;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .partner-logo svg {
+      height: 26px;
+      width: auto;
+      display: block;
+    }
+
+    @keyframes marquee-scroll {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    @media (max-width: 960px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero-main {
+        padding-top: 180px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .sculpture-stage {
+        width: 380px;
+        max-width: 80vw;
+        opacity: 0.75;
+      }
+
+      .marquee-group {
+        gap: 48px;
+        padding-right: 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+  
+  
+  
+    <!-- Top Navigation -->
+    <header class="navbar">
+      <div class="container nav-inner">
+        <a href="#" class="brand">
+          <!-- Fluxcore Emblem -->
+          <svg width="26" height="24" viewBox="0 0 26 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 5.5L8.5 2V18.5L2 22V5.5Z" fill="#FFFFFF" />
+            <path d="M10.5 7.5C10.5 4.73858 12.7386 2.5 15.5 2.5H18.5C21.2614 2.5 23.5 4.73858 23.5 7.5V14.5C23.5 17.2614 21.2614 19.5 18.5 19.5H15.5C12.7386 19.5 10.5 17.2614 10.5 14.5V7.5Z" fill="#FFFFFF" />
+          </svg>
+          <span>Fluxcore</span>
+        </a>
+
+        <nav aria-label="Primary Navigation">
+          <ul class="nav-links">
+            <li class="nav-item">
+              <a href="#solutions" class="nav-link">
+                Solutions
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.5 4.5L6 8L9.5 4.5" />
+                </svg>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#services" class="nav-link">
+                Services
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.5 4.5L6 8L9.5 4.5" />
+                </svg>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#company" class="nav-link">
+                Company
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.5 4.5L6 8L9.5 4.5" />
+                </svg>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#resources" class="nav-link">
+                Resources
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.5 4.5L6 8L9.5 4.5" />
+                </svg>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <a href="#consultation" class="btn-primary btn-primary--nav">Free Consultation</a>
+      </div>
+    </header>
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <!-- 3D Isometric Cube with Floating Interlocking Plates -->
+    <div class="sculpture-stage" aria-hidden="true">
+      <div class="sculpture-glow"></div>
+      <svg viewBox="0 0 640 580" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Core Cube Gradients -->
+          <linearGradient id="cubeTop" x1="250" y1="185" x2="430" y2="295" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#3b5998" stop-opacity="0.55" />
+            <stop offset="55%" stop-color="#141d33" />
+            <stop offset="100%" stop-color="#090d16" />
+          </linearGradient>
+          <linearGradient id="cubeLeft" x1="230" y1="240" x2="365" y2="435" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.5" />
+            <stop offset="50%" stop-color="#0b1120" />
+            <stop offset="100%" stop-color="#05070c" />
+          </linearGradient>
+          <linearGradient id="cubeRight" x1="365" y1="285" x2="495" y2="425" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#172554" stop-opacity="0.65" />
+            <stop offset="100%" stop-color="#04060a" />
+          </linearGradient>
+
+          <!-- Floating Tile Metallic / Glass Gradients -->
+          <linearGradient id="tileTopMetallic" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#8b95a5" />
+            <stop offset="45%" stop-color="#4b5563" />
+            <stop offset="100%" stop-color="#1f2937" />
+          </linearGradient>
+          <linearGradient id="tileGlassBlue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#64748b" stop-opacity="0.85" />
+            <stop offset="50%" stop-color="#1e293b" stop-opacity="0.9" />
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.95" />
+          </linearGradient>
+          <linearGradient id="tileSideDark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#334155" />
+            <stop offset="100%" stop-color="#090d16" />
+          </linearGradient>
+          <linearGradient id="edgeHighlight" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.7" />
+            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.1" />
+          </linearGradient>
+
+          <filter id="tileShadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="16" stdDeviation="14" flood-color="#000000" flood-opacity="0.75" />
+          </filter>
+        </defs>
+
+        <!-- Back-Right Vertical Floating Plate -->
+        <g filter="url(#tileShadow)">
+          <path d="M475 130 L555 176 C563 181 568 190 568 200 L568 295 C568 303 560 307 553 303 L525 287 L525 255 L495 238 L495 270 L475 258 Z" fill="url(#tileSideDark)" stroke="url(#edgeHighlight)" stroke-width="1" />
+          <path d="M475 130 L486 124 L566 170 C574 175 579 184 579 194 L579 289 L568 295 L568 200 C568 190 563 181 555 176 Z" fill="#475569" />
+        </g>
+
+        <!-- Back-Left Vertical Notched Plate -->
+        <g filter="url(#tileShadow)">
+          <path d="M188 188 C188 178 195 173 204 178 L242 200 L242 232 L268 247 L268 215 L292 229 L292 332 L204 281 C195 276 188 265 188 255 Z" fill="url(#tileSideDark)" stroke="url(#edgeHighlight)" stroke-width="1" />
+          <path d="M196 177 L207 171 L248 195 L248 226 L242 232 L242 200 L204 178 Z" fill="#64748b" />
+        </g>
+
+        <!-- Central Dark Isometric Cube -->
+        <g>
+          <!-- Top Face -->
+          <polygon points="365,180 492,253 365,326 238,253" fill="url(#cubeTop)" stroke="rgba(147,197,253,0.35)" stroke-width="1.2" />
+          <!-- Left Face -->
+          <polygon points="238,253 365,326 365,472 238,399" fill="url(#cubeLeft)" stroke="rgba(96,165,250,0.22)" stroke-width="1" />
+          <!-- Right Face -->
+          <polygon points="365,326 492,253 492,399 365,472" fill="url(#cubeRight)" stroke="rgba(59,130,246,0.18)" stroke-width="1" />
+          <!-- Subtle inner glow line along front vertical edge -->
+          <line x1="365" y1="326" x2="365" y2="472" stroke="rgba(147,197,253,0.45)" stroke-width="1.4" />
+        </g>
+
+        <!-- Top-Left Floating Puzzle Piece (Metallic Silver-Slate) -->
+        <g filter="url(#tileShadow)">
+          <!-- Extrusion depth -->
+          <path d="M312 108 L374 72 C384 66 398 66 408 72 L456 100 C464 105 464 113 456 118 L434 131 L410 117 L384 132 L408 146 L372 167 C362 173 348 173 338 167 L312 152 C304 147 304 139 312 134 L334 121 L312 108 Z" transform="translate(0, 12)" fill="#1e293b" />
+          <!-- Top surface -->
+          <path d="M312 108 L374 72 C384 66 398 66 408 72 L456 100 C464 105 464 113 456 118 L434 131 L410 117 L384 132 L408 146 L372 167 C362 173 348 173 338 167 L312 152 C304 147 304 139 312 134 L334 121 L312 108 Z" fill="url(#tileTopMetallic)" stroke="rgba(255,255,255,0.45)" stroke-width="1.1" />
+        </g>
+
+        <!-- Top-Right Floating Glass-Slate Rounded Tile -->
+        <g filter="url(#tileShadow)">
+          <!-- Extrusion depth -->
+          <path d="M396 184 L468 142 C478 136 492 136 502 142 L536 162 C546 168 546 177 536 183 L464 225 C454 231 440 231 430 225 L396 205 C386 199 386 190 396 184 Z" transform="translate(0, 11)" fill="#0f172a" />
+          <!-- Top translucent surface -->
+          <path d="M396 184 L468 142 C478 136 492 136 502 142 L536 162 C546 168 546 177 536 183 L464 225 C454 231 440 231 430 225 L396 205 C386 199 386 190 396 184 Z" fill="url(#tileGlassBlue)" stroke="rgba(191,219,254,0.45)" stroke-width="1.1" />
+        </g>
+
+        <!-- Front-Left Floating Vertical Interlocking Plate -->
+        <g filter="url(#tileShadow)">
+          <path d="M222 315 C222 305 230 300 239 305 L312 347 C321 352 328 364 328 374 L328 456 C328 466 321 470 312 465 L282 448 L282 414 L256 399 L256 433 L239 423 C230 418 222 406 222 396 Z" fill="url(#tileSideDark)" stroke="url(#edgeHighlight)" stroke-width="1.1" />
+          <!-- Top beveled rim -->
+          <path d="M226 304 L236 298 L320 346 C329 351 336 363 336 373 L336 455 L328 460 L328 374 C328 364 321 352 312 347 L239 305 Z" fill="#475569" />
+        </g>
+
+        <!-- Front-Right Floating Vertical Interlocking Plate -->
+        <g filter="url(#tileShadow)">
+          <path d="M402 362 C402 352 409 340 418 335 L496 290 C505 285 512 290 512 300 L512 384 C512 394 505 406 496 411 L468 427 L468 394 L442 409 L442 442 L418 456 C409 461 402 456 402 446 Z" fill="#0b101b" stroke="rgba(96,165,250,0.35)" stroke-width="1.1" />
+          <!-- Top/Left edge thickness -->
+          <path d="M393 357 C393 347 400 335 409 330 L487 285 L496 290 L418 335 C409 340 402 352 402 362 L402 446 L393 441 Z" fill="#334155" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- Main Hero Section -->
+    <main class="hero-main">
+      <div class="container">
+        <div class="pill-badge">Unlocking Potential with Innovation</div>
+
+        <div class="hero-grid">
+          <h1 class="hero-heading">
+            Transform<br />
+            Your Business
+          </h1>
+
+          <div class="hero-right">
+            <p class="hero-description">
+              Driving your success with IT solutions that enhance flexibility.
+            </p>
+
+            <div class="hero-actions">
+              <a href="#consultation" class="btn-primary">Free Consultation</a>
+              <a href="#specialist" class="btn-specialist">
+                <span>Talk to a Specialist</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Logo Marquee -->
+    <section class="marquee-section" aria-label="Trusted Partners">
+      <div class="marquee-track" id="logoTrack">
+        <div class="marquee-group">
+          <!-- 1. LOOO (linked double-O rings) -->
+          <div class="partner-logo">
+            <svg viewBox="0 0 112 28" fill="none">
+              <text x="0" y="21" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="800" letter-spacing="0.5">LO</text>
+              <circle cx="43" cy="14.5" r="6.2" stroke="currentColor" stroke-width="3" />
+              <circle cx="54" cy="14.5" r="6.2" stroke="currentColor" stroke-width="3" />
+              <circle cx="63" cy="9" r="1.4" fill="currentColor" />
+            </svg>
+          </div>
+
+          <!-- 2. IPSUM (with diagonal slash through S) -->
+          <div class="partner-logo">
+            <svg viewBox="0 0 110 28" fill="none">
+              <text x="0" y="21" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="800" letter-spacing="1.2">IPSUM</text>
+              <line x1="25" y1="24" x2="36" y2="4" stroke="#000000" stroke-width="3.2" />
+              <line x1="27" y1="24" x2="38" y2="4" stroke="currentColor" stroke-width="1.6" />
+              <circle cx="71" cy="8.5" r="1.4" fill="currentColor" />
+            </svg>
+          </div>
+
+          <!-- 3. Shield + Logoipsum -->
+          <div class="partner-logo">
+            <svg viewBox="0 0 144 28" fill="none">
+              <path d="M12 4L21 7.5V14.5C21 19.8 17.1 23.4 12 25C6.9 23.4 3 19.8 3 14.5V7.5L12 4Z" fill="currentColor" />
+              <path d="M12 8.5V19.5M7.5 14H16.5" stroke="#000000" stroke-width="2.2" stroke-linecap="round" />
+              <text x="28" y="19.5" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="15.5" font-weight="700" letter-spacing="-0.02em">Logoipsum</text>
+            </svg>
+          </div>
+
+          <!-- 4. Slanted Bars + LOGO -->
+          <div class="partner-logo">
+            <svg viewBox="0 0 112 30" fill="none">
+              <rect x="4" y="6" width="4.5" height="12" transform="skewX(-14)" fill="currentColor" />
+              <rect x="13" y="6" width="4.5" height="12" transform="skewX(-14)" fill="currentColor" />
+              <rect x="22" y="6" width="4.5" height="12" transform="skewX(-14)" fill="currentColor" />
+              <rect x="31" y="6" width="4.5" height="18" transform="skewX(-14)" fill="currentColor" />
+              <rect x="40" y="6" width="4.5" height="18" transform="skewX(-14)" fill="currentColor" />
+              <rect x="49" y="6" width="4.5" height="12" transform="skewX(-14)" fill="currentColor" />
+              <text x="46" y="25" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif" font-size="6.5" font-weight="800" letter-spacing="0.8">LOGO</text>
+              <circle cx="62" cy="7.5" r="1.3" fill="currentColor" />
+            </svg>
+          </div>
+
+          <!-- 5. Emblem + Logoipsum Brand Standard -->
+          <div class="partner-logo">
+            <svg viewBox="0 0 165 30" fill="none">
+              <circle cx="15" cy="15" r="10.5" stroke="currentColor" stroke-width="2" />
+              <path d="M9 12H21M9 15H21M9 18H21" stroke="currentColor" stroke-width="1.8" />
+              <text x="32" y="15" fill="currentColor" font-family="Georgia, serif" font-size="14.5" font-weight="700">Logoipsum</text>
+              <text x="32" y="24.5" fill="currentColor" font-family="Georgia, serif" font-style="italic" font-size="8.5" opacity="0.85">Brand Standard</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Duplicate marquee items once for a seamless infinite loop
+    const logoTrack = document.getElementById("logoTrack");
+    const initialGroup = logoTrack.querySelector(".marquee-group");
+    if (initialGroup) {
+      const clone = initialGroup.cloneNode(true);
+      clone.setAttribute("aria-hidden", "true");
+      logoTrack.appendChild(clone);
+    }
+  </script>
+</body>
+</html>
