@@ -1,0 +1,63 @@
+@media only screen and (max-width:991px) { 
+	.counter{
+		text-align: center;
+		margin-bottom: 40px;
+	}
+	.counter_feature{
+		padding-bottom: 60px;
+	}
+	.home_single_blog,
+	.pricing-table{
+		margin-bottom: 30px;
+	}
+	.buy_now .btn {
+		margin-left: 0px;
+		margin-top: 20px;
+	}
+	.project_details .btn-light-bg{
+		margin-bottom: 30px;
+	}	
+}
+
+@media only screen and (max-width:768px) { 
+	.menu-top li a{
+		padding: 5px 0px 5px 12px
+	}
+	.single_team img{
+		width: 100%;
+	}
+	.feature_img{
+		text-align: center;
+	}
+	.feature_img img{
+		display: inline-block;
+	}
+
+}
+@media only screen and (max-width:480px) { 
+	.menu-top {
+	  background: #fff none repeat scroll 0 0;
+	}
+	.menu-top li a {
+	  color: #333 !important;
+	}
+	.carousel-control.right {
+	  display: none;
+	  margin-right: 0;
+	}
+	.carousel-control.left {
+	  margin-left: 0;
+	  display: none;
+	}
+	.btn-home-border {
+		margin: 20px 0;
+	}
+}
+@media only screen and (max-width:320px) { 
+	.single-slide-item .btn-home-border {
+	  margin-right: 0px;
+	}
+.btn-home-border {
+	margin: 20px 0;
+	}
+}
