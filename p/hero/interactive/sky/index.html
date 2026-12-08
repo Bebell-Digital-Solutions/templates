@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balloons Festival</title>
+
+<link href="https://fonts.googleapis.com/css?family=Lobster|Montserrat:400,600,700&display=swap" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-2.2.4.min.js"></script>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    color: navy;
+  }
+
+  /* ============================================================
+     NAVBAR
+     ============================================================ */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 70px;
+    background: navy;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+    transition: background 0.3s ease, box-shadow 0.3s ease, padding 0.3s ease;
+  }
+
+  .navbar.scrolled {
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 10px 70px;
+  }
+
+  .navbar .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .navbar .logo img {
+    height: 42px;
+    width: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .navbar .logo span {
+    font-family: 'Lobster', cursive;
+    font-size: 26px;
+    color: #fff;
+    transition: color 0.3s ease;
+  }
+
+  .navbar.scrolled .logo span {
+    color: navy;
+  }
+
+  .navbar .nav-links {
+    list-style: none;
+    display: flex;
+    gap: 34px;
+  }
+
+  .navbar .nav-links a {
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.4px;
+    color: #fff;
+    position: relative;
+    transition: color 0.3s ease;
+  }
+
+  .navbar.scrolled .nav-links a {
+    color: navy;
+  }
+
+  .navbar .nav-links a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    height: 2px;
+    width: 0;
+    background: navy;
+    transition: width 0.3s ease;
+  }
+
+  .navbar .nav-links a:hover::after {
+    width: 100%;
+  }
+
+  /* ============================================================
+     HERO (parallax background + everything overlay)
+     ============================================================ */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+
+
+
+
+
+  .hero .bg {
+    position: absolute;
+    top: -25px;
+    left: -25px;
+    height: calc(100% + 50px);
+    width: calc(100% + 50px);
+    background: url('https://ik.imagekit.io/nfctechnology/banners-backgrounds/sky.webp') no-repeat center center;
+    background-size: cover;
+    z-index: 0;
+    transition: background-position 0.08s linear;
+    will-change: background-position;
+  }
+
+
+
+
+
+
+  /* subtle dark veil so white/navy text reads over any sky */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(0, 0, 64, 0.10) 0%,
+      rgba(0, 0, 64, 0.25) 60%,
+      rgba(0, 0, 64, 0.55) 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+
+
+
+
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 280px 70px 40px;
+    gap: 0;
+  }
+
+
+
+
+
+
+  /* ---------- Centered hero copy ---------- */
+  .hero-copy {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .hero-copy .title {
+    font-family: 'Lobster', cursive;
+    color: #fff;
+    font-size: 72px;
+    line-height: 1.05;
+    text-shadow: 1px 2px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero-copy .subtitle {
+    margin: 18px auto 0;
+    max-width: 620px;
+    color: #fff;
+    font-size: 20px;
+    line-height: 30px;
+    text-shadow: 1px 2px 10px rgba(0, 0, 0, 0.4);
+  }
+  
+  
+  
+  
+  
+  
+  
+
+  /* ---------- CTA buttons ---------- */
+  .cta-group {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 32px;
+  }
+
+  .btn {
+    cursor: pointer;
+    min-width: 170px;
+    padding: 15px 26px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    border-radius: 50px;
+    border: 1px solid transparent;
+    transition: all 0.2s linear;
+    outline: none;
+  }
+
+  .btn-primary {
+    background: navy;
+    color: #fff;
+    border-color: navy;
+    box-shadow: 0 0 30px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-primary:hover {
+    background: rgba(255, 255, 255, 0.9);
+    color: navy;
+    box-shadow: none;
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: #fff;
+    border-color: #fff;
+  }
+
+  .btn-outline:hover {
+    background: #fff;
+    color: navy;
+  }
+
+
+
+
+
+
+
+
+
+  /* ---------- Social banner (avatars + stars) ---------- */
+  .social-banner {
+    margin-top: 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .avatars {
+    display: flex;
+    align-items: center;
+  }
+
+  .avatars img {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    margin-left: -14px;
+    background: #fff;
+  }
+
+  .avatars img:first-child {
+    margin-left: 0;
+  }
+
+  .avatars .more {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    margin-left: -14px;
+    background: navy;
+    color: #fff;
+    border: 3px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .rating {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-size: 14px;
+    text-shadow: 1px 2px 8px rgba(0, 0, 0, 0.4);
+  }
+
+  .stars {
+    display: inline-flex;
+    gap: 2px;
+    color: #ffd54a;
+    font-size: 18px;
+    letter-spacing: 1px;
+  }
+
+
+
+
+
+
+  /* ============================================================
+     COUNTER SECTION  (now INSIDE / OVER the banner)
+     ============================================================ */
+  .counters {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 0 70px 60px;
+    margin-top: auto;
+  }
+
+  .counters-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .counter-item {
+    flex: 1 1 200px;
+    max-width: 250px;
+    text-align: center;
+    color: #fff;
+    padding: 26px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  .counter-item:hover {
+    transform: translateY(-6px);
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .counter-value {
+    font-family: 'Lobster', cursive;
+    font-size: 48px;
+    line-height: 1;
+    color: #fff;
+    display: block;
+  }
+
+  .counter-value .suffix {
+    font-size: 30px;
+    margin-left: 2px;
+  }
+
+  .counter-label {
+    margin-top: 10px;
+    font-size: 14px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+
+
+
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (max-width: 991.98px) {
+    .navbar { padding: 14px 30px; }
+    .navbar.scrolled { padding: 10px 30px; }
+    .navbar .nav-links { gap: 22px; }
+
+    .hero-copy .title { font-size: 56px; }
+    .hero-inner { padding: 110px 30px 40px; }
+    .counters { padding: 0 30px 50px; }
+  }
+
+  @media (max-width: 767.98px) {
+    .navbar { flex-wrap: wrap; gap: 12px; }
+    .navbar .nav-links {
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: 100%;
+    }
+    .hero-copy .title { font-size: 46px; }
+    .hero-copy .subtitle { font-size: 17px; line-height: 26px; }
+  }
+
+  @media (max-width: 575.98px) {
+    .hero-copy .title { font-size: 38px; }
+    .cta-group { flex-direction: column; align-items: center; }
+    .btn { width: 100%; max-width: 280px; }
+    .avatars img, .avatars .more { width: 44px; height: 44px; }
+    .counter-value { font-size: 40px; }
+    .rating { flex-direction: column; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+
+
+
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar" id="navbar">
+  <a href="#" class="logo">
+    <img src="https://picsum.photos/seed/balloonlogo/80/80" alt="Balloons Festival logo">
+    <span>Balloons</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#stats">Stats</a></li>
+    <li><a href="#">Schedule</a></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+</nav>
+
+
+
+
+
+
+
+<!-- ================= HERO ================= -->
+<header class="hero" id="hero">
+  <div class="bg"></div>
+
+  <div class="hero-inner">
+
+    <!-- Centered title / subtitle / CTAs -->
+    <div class="hero-copy">
+      <h1 class="title">Balloons Festival</h1>
+      <p class="subtitle">
+        Venture into a magnificent mountain scenery by flying silently in a hot air balloon —
+        it’s an experience not to be missed!
+      </p>
+
+      <div class="cta-group">
+        <button type="button" class="btn btn-primary">Get Tickets</button>
+        <button type="button" class="btn btn-outline">Learn More</button>
+      </div>
+
+      <!-- Social banner -->
+      <div class="social-banner">
+        <div class="avatars">
+          <img src="https://i.pravatar.cc/100?img=12" alt="Attendee">
+          <img src="https://i.pravatar.cc/100?img=32" alt="Attendee">
+          <img src="https://i.pravatar.cc/100?img=45" alt="Attendee">
+          <img src="https://i.pravatar.cc/100?img=5"  alt="Attendee">
+          <div class="more">+2k</div>
+        </div>
+        <div class="rating">
+          <span class="stars" aria-label="5 out of 5 stars">★★★★★</span>
+          <span>4.9/5 from 2,000+ visitors</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Counters overlay the banner at the bottom -->
+    <section class="counters" id="stats">
+      <div class="counters-grid">
+        <div class="counter-item">
+          <span class="counter-value" data-target="42">0</span>
+          <span class="counter-label">Balloons</span>
+        </div>
+        <div class="counter-item">
+          <span class="counter-value" data-target="12500" data-suffix="+">0</span>
+          <span class="counter-label">Visitors</span>
+        </div>
+        <div class="counter-item">
+          <span class="counter-value" data-target="18">0</span>
+          <span class="counter-label">Years Running</span>
+        </div>
+        <div class="counter-item">
+          <span class="counter-value" data-target="96" data-suffix="%">0</span>
+          <span class="counter-label">Would Return</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+  $(function () {
+    /* ---------- Parallax hero ---------- */
+    const $hero = $('#hero');
+    const $bg = $hero.find('.bg');
+    const moveFactor = 40;
+
+    $hero.on('mousemove', function (e) {
+      const rect = this.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width;
+      const relY = (e.clientY - rect.top) / rect.height;
+      const offsetX = (relX - 0.5) * moveFactor;
+      const offsetY = (relY - 0.5) * moveFactor;
+
+      $bg.css('background-position',
+        `calc(50% - ${offsetX}px) calc(50% - ${offsetY}px)`);
+    });
+
+    $hero.on('mouseleave', function () {
+      $bg.css('background-position', '50% 50%');
+    });
+
+    /* ---------- Navbar shrink on scroll ---------- */
+    const $navbar = $('#navbar');
+    $(window).on('scroll', function () {
+      $navbar.toggleClass('scrolled', $(this).scrollTop() > 40);
+    });
+
+    /* ---------- Animated counters ---------- */
+    function animateCounter($el) {
+      const target = parseInt($el.data('target'), 10);
+      const suffix = $el.data('suffix') || '';
+      const duration = 1800;
+      const start = performance.now();
+
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const value = Math.floor(eased * target);
+        $el.text(value.toLocaleString() + suffix);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          $el.html(value.toLocaleString() +
+            (suffix ? `<span class="suffix">${suffix}</span>` : ''));
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    let countersStarted = false;
+
+    function checkCounters() {
+      if (countersStarted) return;
+      const el = document.getElementById('stats');
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top < window.innerHeight - 80) {
+        countersStarted = true;
+        $('.counter-value').each(function () {
+          animateCounter($(this));
+        });
+      }
+    }
+
+    $(window).on('scroll resize', checkCounters);
+    checkCounters();
+  });
+</script>
+</body>
+</html>
