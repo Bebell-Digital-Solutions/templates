@@ -1,0 +1,2585 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premium Button Interactions — 14 Micro-Interaction Patterns</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       CORE STUDIO DESIGN SYSTEM & GALLERY LAYOUT
+       ========================================================================== */
+    :root {
+      --bg-page: #090a0f;
+      --bg-card: #11131a;
+      --bg-stage: #0d0f14;
+      --bg-elevated: #191c26;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f4f5f8;
+      --text-secondary: #98a0b3;
+      --text-muted: #646c80;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px rgba(0, 0, 0, 0.25);
+      --stage-grid: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+      --radius-card: 18px;
+      --radius-stage: 12px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f5f6f8;
+      --bg-card: #ffffff;
+      --bg-stage: #f8f9fb;
+      --bg-elevated: #eef0f4;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.15);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --stage-grid: radial-gradient(rgba(15, 23, 42, 0.06) 1px, transparent 1px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Header */
+    .studio-header {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 40px 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-title-group h1 {
+      font-size: clamp(1.6rem, 2.5vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    .header-title-group p {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 560px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      padding: 9px 14px 9px 36px;
+      border-radius: 10px;
+      width: 220px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.15s;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .theme-toggle:active {
+      transform: scale(0.97);
+    }
+
+    /* Gallery Grid */
+    .gallery-grid {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 720px) {
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1120px) {
+      .gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Pattern Card */
+    .pattern-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .pattern-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .pattern-card.hidden-card {
+      display: none;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px 14px;
+      gap: 12px;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .pattern-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 7px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .pattern-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Card Copy Code Button */
+    .copy-code-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .copy-code-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .copy-code-btn.copied {
+      color: var(--success);
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .copy-code-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Interactive Stage */
+    .card-stage {
+      position: relative;
+      margin: 0 14px;
+      min-height: 184px;
+      background-color: var(--bg-stage);
+      background-image: var(--stage-grid);
+      background-size: 16px 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-stage);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      overflow: hidden;
+    }
+
+    .stage-reset-link {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .stage-reset-link.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .stage-reset-link:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    /* Footer Note */
+    .card-note {
+      padding: 14px 18px 16px;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .card-note strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Toast Notification */
+    .studio-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-primary);
+      color: var(--bg-page);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .studio-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       === 01. SPINNER THEN CHECK ===
+       ========================================================================== */
+    .p01-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 152px;
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 11px;
+      border: none;
+      background: #6366f1;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      transition: min-width 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.25s ease,
+                  transform 0.15s ease,
+                  box-shadow 0.25s ease;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .p01-btn:hover:not(:disabled) {
+      background: #4f46e5;
+    }
+
+    .p01-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .p01-btn.is-loading {
+      min-width: 52px;
+      padding: 0;
+      cursor: default;
+    }
+
+    .p01-btn.is-success {
+      min-width: 132px;
+      background: #10b981;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      cursor: default;
+    }
+
+    .p01-spinner {
+      width: 20px;
+      height: 20px;
+      animation: p01-spin 0.75s linear infinite;
+      display: none;
+    }
+
+    .p01-btn.is-loading .p01-spinner {
+      display: block;
+    }
+
+    .p01-btn.is-loading .p01-label,
+    .p01-btn.is-loading .p01-check {
+      display: none;
+    }
+
+    .p01-check {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .p01-btn.is-success .p01-label {
+      display: none;
+    }
+
+    .p01-btn.is-success .p01-check {
+      display: inline-flex;
+      animation: p01-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes p01-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes p01-pop {
+      0% { opacity: 0; transform: scale(0.7); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       === 02. HOLD TO FILL ===
+       ========================================================================== */
+    .p02-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 210px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s;
+    }
+
+    .p02-btn.is-holding {
+      transform: scale(0.97);
+      border-color: rgba(99, 102, 241, 0.6);
+    }
+
+    .p02-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #6366f1);
+      pointer-events: none;
+      transition: width 0.2s ease-out;
+    }
+
+    .p02-btn.is-holding .p02-fill {
+      width: 100%;
+      transition: width 1.4s linear;
+    }
+
+    .p02-btn.is-done {
+      border-color: #10b981;
+      animation: p02-pulse 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .p02-btn.is-done .p02-fill {
+      width: 100%;
+      background: #10b981;
+      transition: background 0.25s ease;
+    }
+
+    .p02-content {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .p02-btn.is-holding .p02-content,
+    .p02-btn.is-done .p02-content {
+      color: #ffffff;
+    }
+
+    @keyframes p02-pulse {
+      0% { transform: scale(0.96); }
+      55% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       === 03. SLIDE TO CONFIRM ===
+       ========================================================================== */
+    .p03-track {
+      position: relative;
+      width: 264px;
+      height: 52px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      padding: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .p03-track.is-confirmed {
+      background: #10b981;
+      border-color: #10b981;
+    }
+
+    .p03-progress {
+      position: absolute;
+      inset: 0;
+      width: 0;
+      background: rgba(16, 185, 129, 0.22);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .p03-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: 34px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      pointer-events: none;
+      transition: opacity 0.15s ease, color 0.25s ease;
+    }
+
+    .p03-track.is-confirmed .p03-label {
+      padding-left: 0;
+      color: #ffffff;
+      opacity: 1 !important;
+    }
+
+    .p03-thumb {
+      position: relative;
+      z-index: 2;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      will-change: transform;
+    }
+
+    .p03-thumb:active {
+      cursor: grabbing;
+    }
+
+    .p03-thumb.spring-back {
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .p03-track.is-confirmed .p03-thumb {
+      color: #10b981;
+      cursor: default;
+    }
+
+    /* ==========================================================================
+       === 04. SHAKE ON ERROR ===
+       ========================================================================== */
+    .p04-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .p04-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .p04-input {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      letter-spacing: 0.2em;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .p04-input:focus {
+      border-color: var(--accent);
+    }
+
+    .p04-btn {
+      height: 42px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--text-primary);
+      color: var(--bg-page);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.12s;
+    }
+
+    .p04-btn:active {
+      transform: scale(0.96);
+    }
+
+    .p04-error-msg {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #ef4444;
+      height: 18px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .p04-wrapper.has-error .p04-input {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+    }
+
+    .p04-wrapper.has-error .p04-error-msg {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .p04-shake {
+      animation: p04-shake-kf 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes p04-shake-kf {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-9px); }
+      30% { transform: translateX(8px); }
+      45% { transform: translateX(-6px); }
+      60% { transform: translateX(5px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    /* ==========================================================================
+       === 05. HEART POP ===
+       ========================================================================== */
+    .p05-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.12s;
+    }
+
+    .p05-btn:active {
+      transform: scale(0.94);
+    }
+
+    .p05-btn.is-liked {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.08);
+      color: #f43f5e;
+    }
+
+    .p05-heart-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+    }
+
+    .p05-heart {
+      width: 20px;
+      height: 20px;
+      fill: transparent;
+      stroke: currentColor;
+      stroke-width: 2;
+      transition: fill 0.2s ease, stroke 0.2s ease;
+    }
+
+    .p05-btn.is-liked .p05-heart {
+      fill: #f43f5e;
+      stroke: #f43f5e;
+      animation: p05-heart-pop 0.46s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .p05-particle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    @keyframes p05-heart-pop {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.75); }
+      65% { transform: scale(1.32); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes p05-burst {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) scale(0);
+      }
+    }
+
+    /* ==========================================================================
+       === 06. GROWS TO SCREEN (FLIP) ===
+       ========================================================================== */
+    .p06-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 236px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .p06-trigger:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .p06-trigger-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: block;
+    }
+
+    .p06-trigger-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .p06-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .p06-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .p06-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(92vw, 480px);
+      transform: translate(-50%, -50%);
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 28px;
+      z-index: 1001;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      transform-origin: top left;
+    }
+
+    .p06-modal.open {
+      display: flex;
+    }
+
+    .p06-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .p06-close-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .p06-detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+    }
+
+    /* ==========================================================================
+       === 07. SAYS "COPIED" ===
+       ========================================================================== */
+    .p07-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 158px;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.2s, background-color 0.2s, transform 0.12s;
+    }
+
+    .p07-btn:active {
+      transform: scale(0.97);
+    }
+
+    .p07-btn.is-copied {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+    }
+
+    .p07-state {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+
+    .p07-state--copied {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    .p07-btn.is-copied .p07-state--default {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    .p07-btn.is-copied .p07-state--copied {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       === 08. SAYS WHY IT'S GRAY ===
+       ========================================================================== */
+    .p08-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .p08-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 224px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 11px;
+      border: none;
+      background: #6366f1;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+    }
+
+    .p08-btn:disabled {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .p08-sim-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .p08-sim-toggle input {
+      accent-color: #6366f1;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       === 09. PLUS MENU ===
+       ========================================================================== */
+    .p09-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 130px;
+      width: 100%;
+    }
+
+    .p09-fab {
+      position: relative;
+      z-index: 3;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: #6366f1;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s;
+    }
+
+    .p09-container.is-open .p09-fab {
+      transform: rotate(45deg);
+      background: var(--text-primary);
+      color: var(--bg-page);
+    }
+
+    .p09-items {
+      position: absolute;
+      display: flex;
+      gap: 10px;
+      bottom: 82px;
+      pointer-events: none;
+    }
+
+    .p09-container.is-open .p09-items {
+      pointer-events: auto;
+    }
+
+    .p09-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(18px) scale(0.8);
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.22s ease,
+                  border-color 0.2s;
+    }
+
+    .p09-item:hover {
+      border-color: var(--accent);
+    }
+
+    .p09-container.is-open .p09-item {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .p09-container.is-open .p09-item:nth-child(1) { transition-delay: 0.03s; }
+    .p09-container.is-open .p09-item:nth-child(2) { transition-delay: 0.08s; }
+    .p09-container.is-open .p09-item:nth-child(3) { transition-delay: 0.13s; }
+
+    /* ==========================================================================
+       === 10. BOUNCY SWITCH ===
+       ========================================================================== */
+    .p10-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .p10-switch {
+      position: relative;
+      width: 62px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: var(--bg-elevated);
+      box-shadow: inset 0 0 0 1.5px var(--border-strong);
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .p10-switch[aria-checked="true"] {
+      background: #10b981;
+      box-shadow: inset 0 0 0 1.5px #10b981;
+    }
+
+    .p10-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  width 0.18s ease;
+    }
+
+    .p10-switch:active .p10-thumb {
+      width: 35px;
+    }
+
+    .p10-switch[aria-checked="true"] .p10-thumb {
+      transform: translateX(26px);
+    }
+
+    .p10-switch[aria-checked="true"]:active .p10-thumb {
+      transform: translateX(19px);
+    }
+
+    .p10-state-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-width: 72px;
+    }
+
+    /* ==========================================================================
+       === 11. LIQUID GLASS (iOS 26 STYLE) ===
+       ========================================================================== */
+    .p11-stage {
+      position: relative;
+      width: 100%;
+      height: 136px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+    }
+
+    .p11-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(28px);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .p11-orb-1 {
+      width: 120px;
+      height: 120px;
+      background: #38bdf8;
+      top: -20px;
+      left: 12%;
+      animation: p11-float 6s ease-in-out infinite alternate;
+    }
+
+    .p11-orb-2 {
+      width: 130px;
+      height: 130px;
+      background: #a855f7;
+      bottom: -30px;
+      right: 12%;
+      animation: p11-float 7s ease-in-out infinite alternate-reverse;
+    }
+
+    .p11-orb-3 {
+      width: 90px;
+      height: 90px;
+      background: #f43f5e;
+      top: 25px;
+      left: 45%;
+      animation: p11-float 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes p11-float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(18px, -12px) scale(1.12); }
+    }
+
+    .p11-glass-btn {
+      position: relative;
+      z-index: 2;
+      height: 48px;
+      padding: 0 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.06));
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow:
+        inset 1px 1px 1px rgba(255, 255, 255, 0.55),
+        inset -1px -1px 2px rgba(0, 0, 0, 0.25),
+        0 10px 28px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .p11-glass-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle 70px at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 255, 255, 0.45),
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .p11-glass-btn:hover::before {
+      opacity: 1;
+    }
+
+    .p11-glass-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ==========================================================================
+       === 12. UNDO INSTEAD OF "ARE YOU SURE?" ===
+       ========================================================================== */
+    .p12-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .p12-delete-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 11px;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.12s;
+    }
+
+    .p12-delete-btn:hover {
+      background: rgba(239, 68, 68, 0.18);
+    }
+
+    .p12-delete-btn:active {
+      transform: scale(0.97);
+    }
+
+    .p12-undo-bar {
+      position: relative;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      width: 100%;
+      max-width: 268px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+    }
+
+    .p12-undo-bar.visible {
+      display: flex;
+      animation: p01-pop 0.25s ease;
+    }
+
+    .p12-undo-text {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .p12-undo-btn {
+      background: var(--text-primary);
+      color: var(--bg-page);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .p12-timer-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      width: 100%;
+      background: #ef4444;
+      transform-origin: left;
+    }
+
+    .p12-final-msg {
+      display: none;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       === 13. SHOWS REAL PROGRESS ===
+       ========================================================================== */
+    .p13-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 214px;
+      height: 46px;
+      border-radius: 11px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color 0.25s ease, transform 0.12s;
+    }
+
+    .p13-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .p13-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #4f46e5, #6366f1);
+      transition: width 0.1s linear, background-color 0.3s ease;
+    }
+
+    .p13-btn.is-done {
+      border-color: #10b981;
+    }
+
+    .p13-btn.is-done .p13-fill {
+      background: #10b981;
+    }
+
+    .p13-label {
+      position: relative;
+      z-index: 2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .p13-btn.is-uploading .p13-label,
+    .p13-btn.is-done .p13-label {
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       === 14. YOU CAN FEEL IT (HAPTICS) ===
+       ========================================================================== */
+    .p14-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .p14-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .p14-btn {
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s, background-color 0.2s;
+    }
+
+    .p14-btn:active {
+      transform: scale(0.94);
+    }
+
+    .p14-btn--success:hover {
+      border-color: #10b981;
+      color: #10b981;
+    }
+
+    .p14-btn--error:hover {
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    .p14-wave {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 24px;
+    }
+
+    .p14-bar {
+      width: 3px;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--text-muted);
+      transition: height 0.12s ease, background-color 0.15s ease;
+    }
+
+    .p14-status {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Studio Header -->
+  <header class="studio-header">
+    <div class="header-title-group">
+      <h1>Premium Button Interactions</h1>
+      <p>14 production-grade iOS, Android, and web micro-interactions. Test each live and copy its standalone HTML, CSS, and JS.</p>
+    </div>
+    <div class="header-controls">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input id="searchInput" class="search-input" type="text" placeholder="Filter patterns..." aria-label="Filter patterns" />
+      </div>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+        <span id="themeIcon">☀️</span>
+        <span id="themeText">Light</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Gallery Grid -->
+  <main class="gallery-grid" id="galleryGrid">
+
+    <!-- === 01. SPINNER THEN CHECK === -->
+    <article class="pattern-card" data-search="01 spinner then check save submit loading">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">01</span>
+          <h2 class="pattern-title">Spinner, then check</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="01" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <button class="p01-btn" id="p01Btn" type="button">
+          <span class="p01-label">Save Changes</span>
+          <svg class="p01-spinner" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,0.3)" stroke-width="3"></circle>
+            <path d="M12 3a9 9 0 0 1 9 9" stroke="#ffffff" stroke-width="3" stroke-linecap="round"></path>
+          </svg>
+          <span class="p01-check">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Saved
+          </span>
+        </button>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Async form submissions and API saves where locking the button prevents duplicate requests.</p>
+    </article>
+
+    <!-- === 02. HOLD TO FILL === -->
+    <article class="pattern-card" data-search="02 hold to fill pay money press">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">02</span>
+          <h2 class="pattern-title">Hold to fill</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="02" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <button class="p02-btn" id="p02Btn" type="button">
+          <span class="p02-fill"></span>
+          <span class="p02-content" id="p02Text">Hold to Pay $49</span>
+        </button>
+        <button class="stage-reset-link" id="p02Reset" type="button">Reset</button>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> High-stakes financial or irreversible actions where intentional dwell time prevents accidental taps.</p>
+    </article>
+
+    <!-- === 03. SLIDE TO CONFIRM === -->
+    <article class="pattern-card" data-search="03 slide to confirm drag booking payment">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">03</span>
+          <h2 class="pattern-title">Slide to confirm</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="03" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <div class="p03-track" id="p03Track">
+          <div class="p03-progress" id="p03Progress"></div>
+          <div class="p03-label" id="p03Label">Slide to confirm booking →</div>
+          <div class="p03-thumb" id="p03Thumb" role="slider" aria-label="Slide to confirm" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </div>
+        </div>
+        <button class="stage-reset-link" id="p03Reset" type="button">Reset</button>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Mobile checkouts, ride bookings, or destructive confirmations that shouldn't fire in a pocket.</p>
+    </article>
+
+    <!-- === 04. SHAKE ON ERROR === -->
+    <article class="pattern-card" data-search="04 shake on error passcode wrong validation">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">04</span>
+          <h2 class="pattern-title">Shake on error</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="04" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <div class="p04-wrapper" id="p04Wrap">
+          <div class="p04-row" id="p04Row">
+            <input class="p04-input" id="p04Input" type="text" maxlength="4" value="4829" aria-label="4-digit passcode" />
+            <button class="p04-btn" id="p04Btn" type="button">Verify</button>
+          </div>
+          <div class="p04-error-msg" id="p04Msg">Incorrect code. Try again.</div>
+        </div>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Passcode, PIN, or promo code checks where instant spatial rejection feels faster than reading an alert.</p>
+    </article>
+
+    <!-- === 05. HEART POP === -->
+    <article class="pattern-card" data-search="05 heart pop like favorite burst confetti">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">05</span>
+          <h2 class="pattern-title">Heart pop</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="05" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <button class="p05-btn" id="p05Btn" type="button" aria-pressed="false">
+          <span class="p05-heart-wrap" id="p05HeartWrap">
+            <svg class="p05-heart" viewBox="0 0 24 24">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </span>
+          <span id="p05Count">128</span>
+        </button>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Social likes, bookmarks, and reactions where playful micro-delight reinforces engagement.</p>
+    </article>
+
+    <!-- === 06. GROWS TO SCREEN === -->
+    <article class="pattern-card" data-search="06 grows to screen flip modal expand card">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">06</span>
+          <h2 class="pattern-title">Grows to screen</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="06" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <button class="p06-trigger" id="p06Trigger" type="button">
+          <div>
+            <span class="p06-trigger-title">View Order #4092</span>
+            <span class="p06-trigger-sub">2 items · Arriving Tomorrow</span>
+          </div>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        </button>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Detail sheets and card expansions so users maintain spatial context of where they came from.</p>
+    </article>
+
+    <!-- === 07. SAYS "COPIED" === -->
+    <article class="pattern-card" data-search="07 says copied clipboard api key">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">07</span>
+          <h2 class="pattern-title">Says "Copied"</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="07" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <button class="p07-btn" id="p07Btn" type="button">
+          <span class="p07-state p07-state--default">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy API Key
+          </span>
+          <span class="p07-state p07-state--copied">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Copied
+          </span>
+        </button>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Share links, promo codes, and API keys to confirm the clipboard updated without needing a toast.</p>
+    </article>
+
+    <!-- === 08. SAYS WHY IT'S GRAY === -->
+    <article class="pattern-card" data-search="08 says why gray disabled checkout card">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">08</span>
+          <h2 class="pattern-title">Says why it's gray</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="08" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <div class="p08-wrap">
+          <button class="p08-btn" id="p08Btn" type="button" disabled>
+            <svg id="p08Icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="p08Text">Add a card to continue</span>
+          </button>
+          <label class="p08-sim-toggle">
+            <input type="checkbox" id="p08Toggle" />
+            Simulate card added
+          </label>
+        </div>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Multi-step checkouts and forms where a plain gray button leaves users guessing what's missing.</p>
+    </article>
+
+    <!-- === 09. PLUS MENU === -->
+    <article class="pattern-card" data-search="09 plus menu fab floating action">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">09</span>
+          <h2 class="pattern-title">Plus menu</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="09" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <div class="p09-container" id="p09Container">
+          <div class="p09-items">
+            <button class="p09-item" type="button" data-action="New Note">📝 Note</button>
+            <button class="p09-item" type="button" data-action="Upload Photo">📷 Photo</button>
+            <button class="p09-item" type="button" data-action="Share Link">🔗 Link</button>
+          </div>
+          <button class="p09-fab" id="p09Fab" type="button" aria-expanded="false" aria-label="Toggle actions">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </button>
+        </div>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Grouping 2–4 secondary creation actions under one primary button to keep toolbars uncluttered.</p>
+    </article>
+
+    <!-- === 10. BOUNCY SWITCH === -->
+    <article class="pattern-card" data-search="10 bouncy switch toggle spring ios">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">10</span>
+          <h2 class="pattern-title">Bouncy switch</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="10" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <div class="p10-label">
+          <button class="p10-switch" id="p10Switch" type="button" role="switch" aria-checked="false" aria-label="Airplane Mode">
+            <span class="p10-thumb"></span>
+          </button>
+          <span class="p10-state-text" id="p10Text">Off</span>
+        </div>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Instant binary preferences (Dark Mode, Notifications) that take effect immediately without a Save button.</p>
+    </article>
+
+    <!-- === 11. LIQUID GLASS === -->
+    <article class="pattern-card" data-search="11 liquid glass ios 26 blur translucent">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">11</span>
+          <h2 class="pattern-title">Liquid glass</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="11" type="button"></button>
+      </div>
+      <div class="card-stage" style="padding: 12px;">
+        <div class="p11-stage">
+          <div class="p11-orb p11-orb-1"></div>
+          <div class="p11-orb p11-orb-2"></div>
+          <div class="p11-orb p11-orb-3"></div>
+          <button class="p11-glass-btn" id="p11Btn" type="button">Explore Spatial</button>
+        </div>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Floating controls over rich media, maps, or vibrant canvases where depth and translucency elevate hierarchy.</p>
+    </article>
+
+    <!-- === 12. UNDO INSTEAD OF "ARE YOU SURE?" === -->
+    <article class="pattern-card" data-search="12 undo delete confirm countdown">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">12</span>
+          <h2 class="pattern-title">Undo instead of "Are you sure?"</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="12" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <div class="p12-wrap">
+          <button class="p12-delete-btn" id="p12Delete" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            Delete Item
+          </button>
+          <div class="p12-undo-bar" id="p12UndoBar">
+            <span class="p12-undo-text">Item deleted</span>
+            <button class="p12-undo-btn" id="p12UndoBtn" type="button">Undo</button>
+            <div class="p12-timer-bar" id="p12TimerBar"></div>
+          </div>
+          <div class="p12-final-msg" id="p12Final">Permanently deleted.</div>
+        </div>
+        <button class="stage-reset-link" id="p12Reset" type="button">Reset</button>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Archiving emails or deleting list items—faster than modal dialogs and safer against muscle-memory clicks.</p>
+    </article>
+
+    <!-- === 13. SHOWS REAL PROGRESS === -->
+    <article class="pattern-card" data-search="13 shows real progress upload percentage">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">13</span>
+          <h2 class="pattern-title">Shows real progress</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="13" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <button class="p13-btn" id="p13Btn" type="button">
+          <span class="p13-fill" id="p13Fill"></span>
+          <span class="p13-label" id="p13Label">Upload 24 MB File</span>
+        </button>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> File uploads, exports, or multi-second jobs where real percentage feedback reduces perceived wait time.</p>
+    </article>
+
+    <!-- === 14. YOU CAN FEEL IT (HAPTICS) === -->
+    <article class="pattern-card" data-search="14 haptics vibrate feel sound tactile">
+      <div class="card-header">
+        <div class="card-meta">
+          <span class="pattern-num">14</span>
+          <h2 class="pattern-title">You can feel it</h2>
+        </div>
+        <button class="copy-code-btn" data-pattern="14" type="button"></button>
+      </div>
+      <div class="card-stage">
+        <div class="p14-wrap">
+          <div class="p14-btns">
+            <button class="p14-btn p14-btn--success" id="p14Success" type="button">Success Tap</button>
+            <button class="p14-btn p14-btn--error" id="p14Error" type="button">Error Buzz</button>
+          </div>
+          <div class="p14-wave" id="p14Wave">
+            <span class="p14-bar"></span><span class="p14-bar"></span><span class="p14-bar"></span>
+            <span class="p14-bar"></span><span class="p14-bar"></span><span class="p14-bar"></span>
+            <span class="p14-bar"></span>
+          </div>
+          <div class="p14-status" id="p14Status">Tap to feel &amp; hear signature</div>
+        </div>
+      </div>
+      <p class="card-note"><strong>When to use:</strong> Subtle tactile confirmation on mobile (with distinct success vs. error patterns) so actions feel physical.</p>
+    </article>
+
+  </main>
+
+  <!-- Modal for Pattern 06 (Grows to Screen) -->
+  <div class="p06-backdrop" id="p06Backdrop"></div>
+  <div class="p06-modal" id="p06Modal" role="dialog" aria-modal="true" aria-labelledby="p06ModalTitle">
+    <div class="p06-modal-head">
+      <h3 id="p06ModalTitle" style="font-size: 1.15rem; font-weight: 700;">Order #4092</h3>
+      <button class="p06-close-btn" id="p06Close" type="button">Close</button>
+    </div>
+    <div>
+      <div class="p06-detail-row"><span style="color: var(--text-secondary);">Status</span><strong style="color: #10b981;">Out for Delivery</strong></div>
+      <div class="p06-detail-row"><span style="color: var(--text-secondary);">Items</span><strong>Studio Display Stand, USB-C Cable</strong></div>
+      <div class="p06-detail-row" style="border-bottom: none;"><span style="color: var(--text-secondary);">Total</span><strong>$148.00</strong></div>
+    </div>
+  </div>
+
+  <!-- Studio Toast -->
+  <div class="studio-toast" id="studioToast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       CORE GALLERY UTILITIES (THEME, FILTER, TOAST, CLIPBOARD)
+       ========================================================================== */
+    const htmlEl = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeText = document.getElementById('themeText');
+
+    themeToggle.addEventListener('click', () => {
+      const next = htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', next);
+      themeIcon.textContent = next === 'dark' ? '☀️' : '🌙';
+      themeText.textContent = next === 'dark' ? 'Light' : 'Dark';
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const cards = Array.from(document.querySelectorAll('.pattern-card'));
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      cards.forEach((card) => {
+        const hay = (card.dataset.search || '') + ' ' + card.textContent.toLowerCase();
+        card.classList.toggle('hidden-card', q !== '' && !hay.includes(q));
+      });
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('studioToast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    }
+
+    /* ==========================================================================
+       === 01. SPINNER THEN CHECK ===
+       ========================================================================== */
+    (() => {
+      const btn = document.getElementById('p01Btn');
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('is-loading') || btn.classList.contains('is-success')) return;
+        btn.classList.add('is-loading');
+        btn.disabled = true;
+
+        setTimeout(() => {
+          btn.classList.remove('is-loading');
+          btn.classList.add('is-success');
+
+          setTimeout(() => {
+            btn.classList.remove('is-success');
+            btn.disabled = false;
+          }, 2000);
+        }, 1100);
+      });
+    })();
+
+    /* ==========================================================================
+       === 02. HOLD TO FILL ===
+       ========================================================================== */
+    (() => {
+      const btn = document.getElementById('p02Btn');
+      const text = document.getElementById('p02Text');
+      const reset = document.getElementById('p02Reset');
+      let holdTimer = null;
+      let completed = false;
+
+      function startHold(e) {
+        if (completed) return;
+        e.preventDefault();
+        btn.classList.add('is-holding');
+        holdTimer = setTimeout(() => {
+          completed = true;
+          btn.classList.remove('is-holding');
+          btn.classList.add('is-done');
+          text.textContent = '✓ Paid!';
+          reset.classList.add('visible');
+        }, 1400);
+      }
+
+      function cancelHold() {
+        if (completed) return;
+        clearTimeout(holdTimer);
+        btn.classList.remove('is-holding');
+      }
+
+      btn.addEventListener('pointerdown', startHold);
+      btn.addEventListener('pointerup', cancelHold);
+      btn.addEventListener('pointerleave', cancelHold);
+      btn.addEventListener('pointercancel', cancelHold);
+
+      reset.addEventListener('click', () => {
+        completed = false;
+        btn.classList.remove('is-done', 'is-holding');
+        text.textContent = 'Hold to Pay $49';
+        reset.classList.remove('visible');
+      });
+    })();
+
+    /* ==========================================================================
+       === 03. SLIDE TO CONFIRM ===
+       ========================================================================== */
+    (() => {
+      const track = document.getElementById('p03Track');
+      const thumb = document.getElementById('p03Thumb');
+      const progress = document.getElementById('p03Progress');
+      const label = document.getElementById('p03Label');
+      const reset = document.getElementById('p03Reset');
+
+      let dragging = false;
+      let confirmed = false;
+      let startX = 0;
+      let currentX = 0;
+
+      function getMaxX() {
+        return track.clientWidth - thumb.clientWidth - 10;
+      }
+
+      thumb.addEventListener('pointerdown', (e) => {
+        if (confirmed) return;
+        dragging = true;
+        startX = e.clientX - currentX;
+        thumb.classList.remove('spring-back');
+        thumb.setPointerCapture(e.pointerId);
+      });
+
+      thumb.addEventListener('pointermove', (e) => {
+        if (!dragging || confirmed) return;
+        const max = getMaxX();
+        currentX = Math.max(0, Math.min(max, e.clientX - startX));
+        const ratio = currentX / max;
+        thumb.style.transform = `translateX(${currentX}px)`;
+        progress.style.width = `${currentX + thumb.clientWidth + 4}px`;
+        label.style.opacity = String(Math.max(0, 1 - ratio * 1.6));
+      });
+
+      function endDrag() {
+        if (!dragging || confirmed) return;
+        dragging = false;
+        const max = getMaxX();
+        if (currentX / max >= 0.85) {
+          confirmed = true;
+          currentX = max;
+          thumb.classList.add('spring-back');
+          thumb.style.transform = `translateX(${max}px)`;
+          track.classList.add('is-confirmed');
+          label.textContent = 'Confirmed ✓';
+          thumb.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+          reset.classList.add('visible');
+        } else {
+          currentX = 0;
+          thumb.classList.add('spring-back');
+          thumb.style.transform = 'translateX(0px)';
+          progress.style.width = '0px';
+          label.style.opacity = '1';
+        }
+      }
+
+      thumb.addEventListener('pointerup', endDrag);
+      thumb.addEventListener('pointercancel', endDrag);
+
+      reset.addEventListener('click', () => {
+        confirmed = false;
+        currentX = 0;
+        track.classList.remove('is-confirmed');
+        thumb.style.transform = 'translateX(0px)';
+        progress.style.width = '0px';
+        label.textContent = 'Slide to confirm booking →';
+        label.style.opacity = '1';
+        thumb.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>';
+        reset.classList.remove('visible');
+      });
+    })();
+
+    /* ==========================================================================
+       === 04. SHAKE ON ERROR ===
+       ========================================================================== */
+    (() => {
+      const wrap = document.getElementById('p04Wrap');
+      const row = document.getElementById('p04Row');
+      const btn = document.getElementById('p04Btn');
+      const input = document.getElementById('p04Input');
+
+      function triggerError() {
+        wrap.classList.add('has-error');
+        row.classList.remove('p04-shake');
+        void row.offsetWidth; // force reflow to replay keyframe
+        row.classList.add('p04-shake');
+      }
+
+      btn.addEventListener('click', triggerError);
+      input.addEventListener('input', () => wrap.classList.remove('has-error'));
+    })();
+
+    /* ==========================================================================
+       === 05. HEART POP ===
+       ========================================================================== */
+    (() => {
+      const btn = document.getElementById('p05Btn');
+      const heartWrap = document.getElementById('p05HeartWrap');
+      const countEl = document.getElementById('p05Count');
+      let liked = false;
+      let count = 128;
+      const colors = ['#f43f5e', '#fb7185', '#f59e0b', '#a855f7', '#38bdf8'];
+
+      btn.addEventListener('click', () => {
+        liked = !liked;
+        count += liked ? 1 : -1;
+        countEl.textContent = count;
+        btn.classList.toggle('is-liked', liked);
+        btn.setAttribute('aria-pressed', String(liked));
+
+        if (liked) {
+          for (let i = 0; i < 8; i++) {
+            const p = document.createElement('span');
+            p.className = 'p05-particle';
+            const angle = (i / 8) * Math.PI * 2;
+            const dist = 22 + Math.random() * 10;
+            p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+            p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+            p.style.background = colors[i % colors.length];
+            p.style.animation = 'p05-burst 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+            heartWrap.appendChild(p);
+            setTimeout(() => p.remove(), 550);
+          }
+        }
+      });
+    })();
+
+    /* ==========================================================================
+       === 06. GROWS TO SCREEN (FLIP) ===
+       ========================================================================== */
+    (() => {
+      const trigger = document.getElementById('p06Trigger');
+      const modal = document.getElementById('p06Modal');
+      const backdrop = document.getElementById('p06Backdrop');
+      const closeBtn = document.getElementById('p06Close');
+
+      function openModal() {
+        const first = trigger.getBoundingClientRect();
+        backdrop.classList.add('open');
+        modal.classList.add('open');
+        const last = modal.getBoundingClientRect();
+
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        const sx = first.width / last.width;
+        const sy = first.height / last.height;
+
+        modal.animate([
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${sx}, ${sy})`, opacity: 0.4 },
+          { transform: 'translate(-50%, -50%) scale(1, 1)', opacity: 1 }
+        ], {
+          duration: 380,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+        });
+      }
+
+      function closeModal() {
+        const first = trigger.getBoundingClientRect();
+        const last = modal.getBoundingClientRect();
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        const sx = first.width / last.width;
+        const sy = first.height / last.height;
+
+        backdrop.classList.remove('open');
+        const anim = modal.animate([
+          { transform: 'translate(-50%, -50%) scale(1, 1)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(${sx}, ${sy})`, opacity: 0 }
+        ], {
+          duration: 280,
+          easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+        });
+        anim.onfinish = () => modal.classList.remove('open');
+      }
+
+      trigger.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      backdrop.addEventListener('click', closeModal);
+    })();
+
+    /* ==========================================================================
+       === 07. SAYS "COPIED" ===
+       ========================================================================== */
+    (() => {
+      const btn = document.getElementById('p07Btn');
+      let timer;
+      btn.addEventListener('click', () => {
+        copyTextToClipboard('sk_live_9482a0f1c8e34d2b');
+        btn.classList.add('is-copied');
+        clearTimeout(timer);
+        timer = setTimeout(() => btn.classList.remove('is-copied'), 1600);
+      });
+    })();
+
+    /* ==========================================================================
+       === 08. SAYS WHY IT'S GRAY ===
+       ========================================================================== */
+    (() => {
+      const btn = document.getElementById('p08Btn');
+      const text = document.getElementById('p08Text');
+      const icon = document.getElementById('p08Icon');
+      const toggle = document.getElementById('p08Toggle');
+
+      toggle.addEventListener('change', () => {
+        const ready = toggle.checked;
+        btn.disabled = !ready;
+        text.textContent = ready ? 'Continue to Checkout' : 'Add a card to continue';
+        icon.style.display = ready ? 'none' : 'inline-block';
+      });
+
+      btn.addEventListener('click', () => {
+        if (!btn.disabled) showToast('Proceeding to Checkout...');
+      });
+    })();
+
+    /* ==========================================================================
+       === 09. PLUS MENU ===
+       ========================================================================== */
+    (() => {
+      const container = document.getElementById('p09Container');
+      const fab = document.getElementById('p09Fab');
+      const items = container.querySelectorAll('.p09-item');
+
+      function setOpen(open) {
+        container.classList.toggle('is-open', open);
+        fab.setAttribute('aria-expanded', String(open));
+      }
+
+      fab.addEventListener('click', () => setOpen(!container.classList.contains('is-open')));
+      items.forEach((item) => {
+        item.addEventListener('click', () => {
+          showToast(`Selected: ${item.dataset.action}`);
+          setOpen(false);
+        });
+      });
+    })();
+
+    /* ==========================================================================
+       === 10. BOUNCY SWITCH ===
+       ========================================================================== */
+    (() => {
+      const sw = document.getElementById('p10Switch');
+      const text = document.getElementById('p10Text');
+      sw.addEventListener('click', () => {
+        const next = sw.getAttribute('aria-checked') !== 'true';
+        sw.setAttribute('aria-checked', String(next));
+        text.textContent = next ? 'Enabled' : 'Off';
+      });
+    })();
+
+    /* ==========================================================================
+       === 11. LIQUID GLASS ===
+       ========================================================================== */
+    (() => {
+      const btn = document.getElementById('p11Btn');
+      btn.addEventListener('pointermove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        btn.style.setProperty('--mx', `${x}%`);
+        btn.style.setProperty('--my', `${y}%`);
+      });
+    })();
+
+    /* ==========================================================================
+       === 12. UNDO INSTEAD OF "ARE YOU SURE?" ===
+       ========================================================================== */
+    (() => {
+      const delBtn = document.getElementById('p12Delete');
+      const undoBar = document.getElementById('p12UndoBar');
+      const undoBtn = document.getElementById('p12UndoBtn');
+      const timerBar = document.getElementById('p12TimerBar');
+      const finalMsg = document.getElementById('p12Final');
+      const reset = document.getElementById('p12Reset');
+      let expireTimer = null;
+      let barAnim = null;
+
+      delBtn.addEventListener('click', () => {
+        delBtn.style.display = 'none';
+        finalMsg.style.display = 'none';
+        undoBar.classList.add('visible');
+
+        if (barAnim) barAnim.cancel();
+        barAnim = timerBar.animate(
+          [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
+          { duration: 4000, easing: 'linear', fill: 'forwards' }
+        );
+
+        clearTimeout(expireTimer);
+        expireTimer = setTimeout(() => {
+          undoBar.classList.remove('visible');
+          finalMsg.style.display = 'block';
+          reset.classList.add('visible');
+        }, 4000);
+      });
+
+      undoBtn.addEventListener('click', () => {
+        clearTimeout(expireTimer);
+        if (barAnim) barAnim.cancel();
+        undoBar.classList.remove('visible');
+        delBtn.style.display = 'inline-flex';
+        showToast('Item restored');
+      });
+
+      reset.addEventListener('click', () => {
+        finalMsg.style.display = 'none';
+        delBtn.style.display = 'inline-flex';
+        reset.classList.remove('visible');
+      });
+    })();
+
+    /* ==========================================================================
+       === 13. SHOWS REAL PROGRESS ===
+       ========================================================================== */
+    (() => {
+      const btn = document.getElementById('p13Btn');
+      const fill = document.getElementById('p13Fill');
+      const label = document.getElementById('p13Label');
+      let running = false;
+
+      btn.addEventListener('click', () => {
+        if (running) return;
+        running = true;
+        btn.classList.add('is-uploading');
+        let pct = 0;
+
+        const interval = setInterval(() => {
+          pct += Math.floor(Math.random() * 11) + 4;
+          if (pct >= 100) {
+            pct = 100;
+            clearInterval(interval);
+            fill.style.width = '100%';
+            label.textContent = 'Uploaded ✓';
+            btn.classList.remove('is-uploading');
+            btn.classList.add('is-done');
+
+            setTimeout(() => {
+              btn.classList.remove('is-done');
+              fill.style.width = '0%';
+              label.textContent = 'Upload 24 MB File';
+              running = false;
+            }, 2000);
+          } else {
+            fill.style.width = `${pct}%`;
+            label.textContent = `Uploading ${pct}%`;
+          }
+        }, 120);
+      });
+    })();
+
+    /* ==========================================================================
+       === 14. YOU CAN FEEL IT (HAPTICS) ===
+       ========================================================================== */
+    (() => {
+      const successBtn = document.getElementById('p14Success');
+      const errorBtn = document.getElementById('p14Error');
+      const bars = Array.from(document.querySelectorAll('#p14Wave .p14-bar'));
+      const status = document.getElementById('p14Status');
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        return audioCtx;
+      }
+
+      function playTick(freq, duration, delay = 0) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      }
+
+      function animateWave(color, peaks) {
+        bars.forEach((bar, i) => {
+          bar.style.backgroundColor = color;
+          bar.style.height = `${peaks[i] || 6}px`;
+        });
+        setTimeout(() => {
+          bars.forEach((bar) => {
+            bar.style.height = '6px';
+            bar.style.backgroundColor = 'var(--text-muted)';
+          });
+        }, 260);
+      }
+
+      successBtn.addEventListener('click', () => {
+        if (navigator.vibrate) navigator.vibrate([15]);
+        playTick(680, 0.045, 0);
+        animateWave('#10b981', [8, 14, 22, 16, 10, 8, 6]);
+        status.textContent = 'vibrate([15]) · Light crisp tap';
+      });
+
+      errorBtn.addEventListener('click', () => {
+        if (navigator.vibrate) navigator.vibrate([40, 50, 40]);
+        playTick(160, 0.06, 0);
+        playTick(140, 0.07, 0.09);
+        animateWave('#ef4444', [18, 22, 10, 6, 18, 22, 12]);
+        status.textContent = 'vibrate([40, 50, 40]) · Double buzz';
+      });
+    })();
+
+    /* ==========================================================================
+       STANDALONE COPYABLE SNIPPETS FOR EACH PATTERN (01 - 14)
+       ========================================================================== */
+    const SNIPPETS = {
+      '01': `<!-- 01. Spinner, then check -->
+<style>
+.btn-spin-check { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-width:152px; height:44px; padding:0 22px; border-radius:11px; border:none; background:#6366f1; color:#fff; font-weight:600; cursor:pointer; transition:min-width .32s cubic-bezier(.22,1,.36,1), background .25s; }
+.btn-spin-check.is-loading { min-width:52px; padding:0; }
+.btn-spin-check.is-success { min-width:132px; background:#10b981; }
+.btn-spin-check .spinner { width:20px; height:20px; display:none; animation:spin .75s linear infinite; }
+.btn-spin-check .check { display:none; align-items:center; gap:6px; }
+.btn-spin-check.is-loading .spinner { display:block; }
+.btn-spin-check.is-loading .label, .btn-spin-check.is-success .label { display:none; }
+.btn-spin-check.is-success .check { display:inline-flex; }
+@keyframes spin { to { transform:rotate(360deg); } }
+</style>
+<button class="btn-spin-check" id="saveBtn">
+  <span class="label">Save Changes</span>
+  <svg class="spinner" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.3)" stroke-width="3"/><path d="M12 3a9 9 0 0 1 9 9" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+  <span class="check">✓ Saved</span>
+</button>
+<script>
+const btn = document.getElementById('saveBtn');
+btn.addEventListener('click', () => {
+  if (btn.disabled) return;
+  btn.classList.add('is-loading'); btn.disabled = true;
+  setTimeout(() => {
+    btn.classList.remove('is-loading'); btn.classList.add('is-success');
+    setTimeout(() => { btn.classList.remove('is-success'); btn.disabled = false; }, 2000);
+  }, 1100);
+});
+<\/script>`,
+
+      '02': `<!-- 02. Hold to fill -->
+<style>
+.btn-hold { position:relative; width:210px; height:48px; border-radius:12px; border:1px solid #334155; background:#1e293b; color:#fff; font-weight:600; cursor:pointer; overflow:hidden; user-select:none; touch-action:none; transition:transform .18s; }
+.btn-hold.is-holding { transform:scale(.97); }
+.btn-hold .fill { position:absolute; inset:0; width:0; background:#6366f1; transition:width .2s ease-out; }
+.btn-hold.is-holding .fill { width:100%; transition:width 1.4s linear; }
+.btn-hold.is-done .fill { width:100%; background:#10b981; }
+.btn-hold .label { position:relative; z-index:2; }
+</style>
+<button class="btn-hold" id="holdBtn"><span class="fill"></span><span class="label">Hold to Pay $49</span></button>
+<script>
+const btn = document.getElementById('holdBtn'), label = btn.querySelector('.label');
+let timer, done = false;
+const start = (e) => { if (done) return; e.preventDefault(); btn.classList.add('is-holding'); timer = setTimeout(() => { done = true; btn.classList.remove('is-holding'); btn.classList.add('is-done'); label.textContent = '✓ Paid!'; }, 1400); };
+const cancel = () => { if (done) return; clearTimeout(timer); btn.classList.remove('is-holding'); };
+['pointerdown'].forEach(ev => btn.addEventListener(ev, start));
+['pointerup','pointerleave','pointercancel'].forEach(ev => btn.addEventListener(ev, cancel));
+<\/script>`,
+
+      '03': `<!-- 03. Slide to confirm -->
+<style>
+.slide-track { position:relative; width:264px; height:52px; border-radius:999px; background:#1e293b; padding:4px; user-select:none; touch-action:none; overflow:hidden; }
+.slide-track.confirmed { background:#10b981; }
+.slide-label { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#cbd5e1; font-size:13px; font-weight:600; pointer-events:none; }
+.slide-thumb { position:relative; z-index:2; width:44px; height:44px; border-radius:50%; background:#fff; color:#0f172a; display:flex; align-items:center; justify-content:center; cursor:grab; }
+.slide-thumb.spring { transition:transform .38s cubic-bezier(.34,1.56,.64,1); }
+</style>
+<div class="slide-track" id="slideTrack"><div class="slide-label" id="slideLabel">Slide to confirm →</div><div class="slide-thumb" id="slideThumb">→</div></div>
+<script>
+const track = document.getElementById('slideTrack'), thumb = document.getElementById('slideThumb'), label = document.getElementById('slideLabel');
+let drag = false, done = false, startX = 0, x = 0;
+const max = () => track.clientWidth - thumb.clientWidth - 8;
+thumb.addEventListener('pointerdown', e => { if (done) return; drag = true; startX = e.clientX - x; thumb.classList.remove('spring'); thumb.setPointerCapture(e.pointerId); });
+thumb.addEventListener('pointermove', e => { if (!drag || done) return; x = Math.max(0, Math.min(max(), e.clientX - startX)); thumb.style.transform = \`translateX(\${x}px)\`; label.style.opacity = Math.max(0, 1 - (x / max()) * 1.5); });
+thumb.addEventListener('pointerup', () => { if (!drag || done) return; drag = false; thumb.classList.add('spring'); if (x / max() >= 0.85) { done = true; x = max(); track.classList.add('confirmed'); label.textContent = 'Confirmed ✓'; label.style.opacity = 1; } else { x = 0; label.style.opacity = 1; } thumb.style.transform = \`translateX(\${x}px)\`; });
+<\/script>`,
+
+      '04': `<!-- 04. Shake on error -->
+<style>
+.shake-row { display:flex; gap:8px; }
+.shake-input { width:110px; height:42px; text-align:center; border-radius:10px; border:1px solid #334155; }
+.shake-input.error { border-color:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,.2); }
+.is-shaking { animation:shake .44s cubic-bezier(.36,.07,.19,.97) both; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 15%{transform:translateX(-9px)} 30%{transform:translateX(8px)} 45%{transform:translateX(-6px)} 60%{transform:translateX(5px)} 75%{transform:translateX(-3px)} }
+</style>
+<div class="shake-row" id="shakeRow"><input class="shake-input" id="codeIn" maxlength="4" value="4829" /><button id="verifyBtn">Verify</button></div>
+<script>
+const row = document.getElementById('shakeRow'), input = document.getElementById('codeIn');
+document.getElementById('verifyBtn').addEventListener('click', () => {
+  input.classList.add('error'); row.classList.remove('is-shaking'); void row.offsetWidth; row.classList.add('is-shaking');
+});
+<\/script>`,
+
+      '05': `<!-- 05. Heart pop -->
+<style>
+.heart-btn { display:inline-flex; align-items:center; gap:8px; height:44px; padding:0 18px; border-radius:999px; border:1px solid #334155; background:#0f172a; color:#fff; cursor:pointer; }
+.heart-btn.liked { color:#f43f5e; border-color:rgba(244,63,94,.5); }
+.heart-btn.liked svg { fill:#f43f5e; stroke:#f43f5e; animation:pop .45s cubic-bezier(.34,1.56,.64,1); }
+@keyframes pop { 0%{transform:scale(1)} 30%{transform:scale(.75)} 65%{transform:scale(1.32)} 100%{transform:scale(1)} }
+</style>
+<button class="heart-btn" id="heartBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span id="hCount">128</span></button>
+<script>
+const btn = document.getElementById('heartBtn'), c = document.getElementById('hCount');
+let liked = false, n = 128;
+btn.addEventListener('click', () => { liked = !liked; n += liked ? 1 : -1; c.textContent = n; btn.classList.toggle('liked', liked); });
+<\/script>`,
+
+      '06': `<!-- 06. Grows to screen (FLIP) -->
+<button id="cardTrigger">View Order #4092</button>
+<div id="orderModal" style="display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#11131a;color:#fff;padding:24px;border-radius:18px;z-index:100;">
+  <h3>Order #4092</h3><button id="closeModal">Close</button>
+</div>
+<script>
+const trigger = document.getElementById('cardTrigger'), modal = document.getElementById('orderModal');
+trigger.addEventListener('click', () => {
+  const first = trigger.getBoundingClientRect();
+  modal.style.display = 'block';
+  const last = modal.getBoundingClientRect();
+  modal.animate([
+    { transform: \`translate(calc(-50% + \${first.left - last.left}px), calc(-50% + \${first.top - last.top}px)) scale(\${first.width/last.width}, \${first.height/last.height})\`, opacity: 0.4 },
+    { transform: 'translate(-50%, -50%) scale(1, 1)', opacity: 1 }
+  ], { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+});
+document.getElementById('closeModal').addEventListener('click', () => { modal.style.display = 'none'; });
+<\/script>`,
+
+      '07': `<!-- 07. Says "Copied" -->
+<style>
+.copy-btn { position:relative; min-width:150px; height:44px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-weight:600; cursor:pointer; overflow:hidden; }
+.copy-btn.copied { border-color:#10b981; color:#10b981; }
+.copy-btn span { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transition:transform .28s, opacity .22s; }
+.copy-btn .s2 { opacity:0; transform:translateY(14px); }
+.copy-btn.copied .s1 { opacity:0; transform:translateY(-14px); }
+.copy-btn.copied .s2 { opacity:1; transform:translateY(0); }
+</style>
+<button class="copy-btn" id="copyApi"><span class="s1">Copy API Key</span><span class="s2">✓ Copied</span></button>
+<script>
+const btn = document.getElementById('copyApi');
+btn.addEventListener('click', () => {
+  navigator.clipboard?.writeText('sk_live_9482a0f1');
+  btn.classList.add('copied');
+  setTimeout(() => btn.classList.remove('copied'), 1600);
+});
+<\/script>`,
+
+      '08': `<!-- 08. Says why it's gray -->
+<style>
+.smart-btn { height:44px; padding:0 20px; border-radius:10px; border:none; background:#6366f1; color:#fff; font-weight:600; cursor:pointer; }
+.smart-btn:disabled { background:#1e293b; color:#64748b; border:1px dashed #334155; cursor:not-allowed; }
+</style>
+<button class="smart-btn" id="checkoutBtn" disabled>🔒 Add a card to continue</button>
+<label><input type="checkbox" id="cardReady" /> Card added</label>
+<script>
+const btn = document.getElementById('checkoutBtn');
+document.getElementById('cardReady').addEventListener('change', (e) => {
+  btn.disabled = !e.target.checked;
+  btn.textContent = e.target.checked ? 'Continue to Checkout' : '🔒 Add a card to continue';
+});
+<\/script>`,
+
+      '09': `<!-- 09. Plus menu -->
+<style>
+.fab-wrap { position:relative; display:inline-flex; flex-direction:column; align-items:center; }
+.fab-btn { width:48px; height:48px; border-radius:50%; border:none; background:#6366f1; color:#fff; font-size:24px; cursor:pointer; transition:transform .35s cubic-bezier(.34,1.56,.64,1); }
+.fab-wrap.open .fab-btn { transform:rotate(45deg); }
+.fab-menu { display:flex; gap:8px; margin-bottom:12px; opacity:0; transform:translateY(14px) scale(.85); pointer-events:none; transition:.3s cubic-bezier(.34,1.56,.64,1); }
+.fab-wrap.open .fab-menu { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+</style>
+<div class="fab-wrap" id="fabWrap"><div class="fab-menu"><button>Note</button><button>Photo</button><button>Link</button></div><button class="fab-btn" id="fabBtn">+</button></div>
+<script>
+const wrap = document.getElementById('fabWrap');
+document.getElementById('fabBtn').addEventListener('click', () => wrap.classList.toggle('open'));
+<\/script>`,
+
+      '10': `<!-- 10. Bouncy switch -->
+<style>
+.bouncy-sw { position:relative; width:62px; height:36px; border-radius:999px; border:none; background:#334155; cursor:pointer; transition:background .3s; }
+.bouncy-sw[aria-checked="true"] { background:#10b981; }
+.bouncy-sw .thumb { position:absolute; top:4px; left:4px; width:28px; height:28px; border-radius:999px; background:#fff; transition:transform .42s cubic-bezier(.34,1.56,.64,1), width .18s; }
+.bouncy-sw:active .thumb { width:35px; }
+.bouncy-sw[aria-checked="true"] .thumb { transform:translateX(26px); }
+</style>
+<button class="bouncy-sw" id="bSw" role="switch" aria-checked="false"><span class="thumb"></span></button>
+<script>
+const sw = document.getElementById('bSw');
+sw.addEventListener('click', () => sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')));
+<\/script>`,
+
+      '11': `<!-- 11. Liquid glass (iOS 26 style) -->
+<style>
+.liquid-glass { position:relative; height:48px; padding:0 26px; border-radius:999px; border:1px solid rgba(255,255,255,.35); background:linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.06)); backdrop-filter:blur(18px) saturate(180%); -webkit-backdrop-filter:blur(18px) saturate(180%); color:#fff; font-weight:600; cursor:pointer; overflow:hidden; box-shadow:inset 1px 1px 1px rgba(255,255,255,.55), 0 10px 28px rgba(0,0,0,.3); }
+.liquid-glass::before { content:''; position:absolute; inset:0; background:radial-gradient(circle 70px at var(--mx,50%) var(--my,50%), rgba(255,255,255,.45), transparent 70%); opacity:0; transition:opacity .25s; }
+.liquid-glass:hover::before { opacity:1; }
+</style>
+<button class="liquid-glass" id="glassBtn">Explore Spatial</button>
+<script>
+const btn = document.getElementById('glassBtn');
+btn.addEventListener('pointermove', e => { const r = btn.getBoundingClientRect(); btn.style.setProperty('--mx', ((e.clientX-r.left)/r.width)*100+'%'); btn.style.setProperty('--my', ((e.clientY-r.top)/r.height)*100+'%'); });
+<\/script>`,
+
+      '12': `<!-- 12. Undo instead of "Are you sure?" -->
+<button id="delBtn">Delete Item</button>
+<div id="undoBar" style="display:none;align-items:center;gap:12px;">Item deleted <button id="undoBtn">Undo</button></div>
+<script>
+const del = document.getElementById('delBtn'), bar = document.getElementById('undoBar');
+let t;
+del.addEventListener('click', () => {
+  del.style.display = 'none'; bar.style.display = 'inline-flex';
+  t = setTimeout(() => { bar.textContent = 'Permanently deleted.'; }, 4000);
+});
+document.getElementById('undoBtn').addEventListener('click', () => {
+  clearTimeout(t); bar.style.display = 'none'; del.style.display = 'inline-block';
+});
+<\/script>`,
+
+      '13': `<!-- 13. Shows real progress -->
+<style>
+.prog-btn { position:relative; width:210px; height:46px; border-radius:11px; border:1px solid #334155; background:#1e293b; color:#fff; font-weight:600; cursor:pointer; overflow:hidden; }
+.prog-btn .fill { position:absolute; inset:0; width:0; background:#6366f1; transition:width .1s linear; }
+.prog-btn .label { position:relative; z-index:2; }
+</style>
+<button class="prog-btn" id="upBtn"><span class="fill"></span><span class="label">Upload 24 MB File</span></button>
+<script>
+const btn = document.getElementById('upBtn'), fill = btn.querySelector('.fill'), lbl = btn.querySelector('.label');
+btn.addEventListener('click', () => {
+  let p = 0; const iv = setInterval(() => {
+    p = Math.min(100, p + 8); fill.style.width = p + '%'; lbl.textContent = p === 100 ? 'Uploaded ✓' : \`Uploading \${p}%\`;
+    if (p === 100) clearInterval(iv);
+  }, 120);
+});
+<\/script>`,
+
+      '14': `<!-- 14. You can feel it (Haptics) -->
+<button id="hSuccess">Success Tap</button>
+<button id="hError">Error Buzz</button>
+<script>
+document.getElementById('hSuccess').addEventListener('click', () => navigator.vibrate?.([15]));
+document.getElementById('hError').addEventListener('click', () => navigator.vibrate?.([40, 50, 40]));
+<\/script>`
+    };
+
+    // Hydrate all Copy Code buttons in the gallery
+    const copyIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span>';
+    const checkIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Copied</span>';
+
+    document.querySelectorAll('.copy-code-btn').forEach((btn) => {
+      btn.innerHTML = copyIconSvg;
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.pattern;
+        const code = SNIPPETS[id] || '';
+        copyTextToClipboard(code).then(() => {
+          btn.classList.add('copied');
+          btn.innerHTML = checkIconSvg;
+          showToast(`Pattern ${id} code copied to clipboard`);
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = copyIconSvg;
+          }, 1500);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
