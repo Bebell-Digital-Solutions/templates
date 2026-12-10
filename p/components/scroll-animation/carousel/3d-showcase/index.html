@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Scroll Showcase Component</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06070a;
+      --surface: #0e1016;
+      --text: #f5f7fa;
+      --muted: #7f8796;
+      --accent: #6c8cff;
+      --badge-bg: rgba(108, 140, 255, 0.14);
+      --badge-border: rgba(108, 140, 255, 0.28);
+      --border: rgba(255, 255, 255, 0.08);
+      --card-w: min(680px, 78vw);
+      --card-h: calc(var(--card-w) * 0.62);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       SHOWCASE SECTION (SCROLL CONTAINER)
+    ========================================= */
+    .showcase-section {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #111522 0%, var(--bg) 62%);
+    }
+
+    /* Intro header above the pinned stage */
+    .showcase-header {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 96px 32px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .showcase-title {
+      
+      font-weight: 400;
+      font-size: clamp(2.4rem, 3.6vw, 3.8rem);
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      max-width: 560px;
+    }
+
+    .showcase-title em {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 50px;
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .showcase-subtitle {
+      max-width: 340px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    /* Tall scroll runway — height is set dynamically via JS based on item count */
+    .showcase-runway {
+      position: relative;
+      width: 100%;
+    }
+
+    /* Sticky viewport stage */
+    .showcase-sticky {
+      position: sticky;
+      top: 0;
+      height: 800px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      padding: 28px 32px 32px;
+    }
+
+    /* Top HUD: Now Showing + Animated Counter */
+    .showcase-hud {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .hud-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .hud-category {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      transition: opacity 0.25s ease;
+    }
+
+    .hud-right {
+      text-align: right;
+    }
+
+    .hud-counter {
+      font-family: "JetBrains Mono", monospace;
+      font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    /* 3D Coverflow Stage */
+    .stage-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+      perspective-origin: 50% 48%;
+      user-select: none;
+    }
+
+    .stage-track {
+      position: relative;
+      width: var(--card-w);
+      height: var(--card-h);
+      transform-style: preserve-3d;
+    }
+
+    /* Individual 3D Card */
+    .showcase-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      transform-style: preserve-3d;
+      will-change: transform, opacity, filter;
+      cursor: pointer;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .card-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    }
+
+    .card-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Subtle glossy reflection on the dark floor */
+    .card-reflection {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: 100%;
+      height: 36%;
+      border-radius: 14px;
+      overflow: hidden;
+      transform: scaleY(-1);
+      opacity: 0.22;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, transparent 88%);
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, transparent 88%);
+    }
+
+    .card-reflection img {
+      width: 100%;
+      height: 277%;
+      object-fit: cover;
+      object-position: bottom;
+      display: block;
+    }
+
+    /* Prev / Next Navigation Buttons */
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(14, 16, 22, 0.65);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    .nav-prev { left: clamp(8px, 3vw, 40px); }
+    .nav-next { right: clamp(8px, 3vw, 40px); }
+
+    /* Bottom Caption + Progress Bar */
+    .showcase-footer {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      z-index: 20;
+    }
+
+    .caption-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 28px;
+      transition: opacity 0.2s ease;
+    }
+
+    .caption-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .caption-badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6c8cff, #eef2ff);
+      border-radius: 999px;
+      will-change: width;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      :root {
+        --card-w: 84vw;
+      }
+
+      .showcase-header {
+        padding: 64px 20px 20px;
+      }
+
+      .showcase-sticky {
+        padding: 20px;
+      }
+
+      .nav-btn {
+        width: 36px;
+        height: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="showcase-section" id="showcaseSection">
+    <!-- Section Intro Header -->
+    <div class="showcase-header">
+      <div>
+        <div class="eyebrow">Selected Work</div>
+        <h2 class="showcase-title">
+          Every kind of project<br>
+          a modern brand runs on. <em>Crafted.</em>
+        </h2>
+      </div>
+      <p class="showcase-subtitle">
+        Websites, SaaS platforms, AI tools, CRMs, and mobile apps—each built with precision. Keep scrolling to explore.
+      </p>
+    </div>
+
+    <!-- Scroll Runway -->
+    <div class="showcase-runway" id="showcaseRunway">
+      <div class="showcase-sticky">
+        <!-- Top HUD -->
+        <div class="showcase-hud">
+          <div>
+            <div class="hud-label">Now Showing</div>
+            <div class="hud-category" id="hudCategory">Website</div>
+          </div>
+          <div class="hud-right">
+            <div class="hud-label">Projects Delivered</div>
+            <div class="hud-counter" id="hudCounter">50</div>
+          </div>
+        </div>
+
+        <!-- 3D Coverflow Stage -->
+        <div class="stage-wrapper" id="stageWrapper">
+          <button class="nav-btn nav-prev" id="prevBtn" aria-label="Previous project">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+
+          <div class="stage-track" id="stageTrack">
+            <!-- Cards injected by JavaScript -->
+          </div>
+
+          <button class="nav-btn nav-next" id="nextBtn" aria-label="Next project">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <!-- Bottom Caption & Progress Bar -->
+        <div class="showcase-footer">
+          <div class="caption-bar">
+            <span class="caption-title" id="captionTitle">Solenne</span>
+            <span class="caption-badge" id="captionBadge">WEBSITE</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+
+  <script>
+    /**
+     * =========================================================
+     * REPLACE WITH YOUR OWN IMAGES, TITLES, AND CATEGORIES
+     * =========================================================
+     */
+    const PROJECTS = [
+      {
+        title: "Solenne Resort",
+        category: "Website",
+        image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Eclat Diamond Atelier",
+        category: "Website",
+        image: "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Before Studio",
+        category: "Website",
+        image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Kestrel & Stone",
+        category: "Architecture",
+        image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Linkdrive Analytics",
+        category: "SaaS Platform",
+        image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Pipeline Pro CRM",
+        category: "Internal Tool",
+        image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Sonic Silence",
+        category: "E-Commerce",
+        image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Volaris Electric",
+        category: "Website",
+        image: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Overlook Field",
+        category: "Mobile App",
+        image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1200&q=80"
+      },
+      {
+        title: "Gamma AI Workspace",
+        category: "AI App",
+        image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80"
+      }
+    ];
+
+    // Max number for the top-right animated counter
+    const COUNTER_TARGET = 128;
+
+    const runway = document.getElementById("showcaseRunway");
+    const stageTrack = document.getElementById("stageTrack");
+    const hudCategory = document.getElementById("hudCategory");
+    const hudCounter = document.getElementById("hudCounter");
+    const captionTitle = document.getElementById("captionTitle");
+    const captionBadge = document.getElementById("captionBadge");
+    const progressFill = document.getElementById("progressFill");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const total = PROJECTS.length;
+    const cards = [];
+
+    // Give each card ~55vh of scroll travel for a smooth, unhurried pace
+    runway.style.height = `${Math.max(250, total * 55 + 100)}vh`;
+
+    // Build card elements
+    PROJECTS.forEach((item, index) => {
+      const card = document.createElement("div");
+      card.className = "showcase-card";
+      card.innerHTML = `
+        <div class="card-frame">
+          <img src="${item.image}" alt="${item.title}" loading="lazy" />
+        </div>
+        <div class="card-reflection" aria-hidden="true">
+          <img src="${item.image}" alt="" loading="lazy" />
+        </div>
+      `;
+
+      // Clicking a side card scrolls smoothly to bring it into focus
+      card.addEventListener("click", () => scrollToIndex(index));
+      stageTrack.appendChild(card);
+      cards.push(card);
+    });
+
+    // Smooth scroll state
+    let targetProgress = 0;   // 0 to (total - 1)
+    let currentProgress = 0;  // lerped value
+    let lastActiveIndex = -1;
+
+    function getScrollRange() {
+      const rect = runway.getBoundingClientRect();
+      const maxScroll = runway.offsetHeight - window.innerHeight;
+      return { top: rect.top, maxScroll: Math.max(1, maxScroll) };
+    }
+
+    function updateTargetFromScroll() {
+      const { top, maxScroll } = getScrollRange();
+      const raw = Math.min(1, Math.max(0, -top / maxScroll));
+      targetProgress = raw * (total - 1);
+    }
+
+    function scrollToIndex(index) {
+      const clamped = Math.max(0, Math.min(total - 1, index));
+      const { maxScroll } = getScrollRange();
+      const runwayTopDoc = runway.getBoundingClientRect().top + window.scrollY;
+      const targetY = runwayTopDoc + (clamped / (total - 1)) * maxScroll;
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
+
+    prevBtn.addEventListener("click", () => scrollToIndex(Math.round(targetProgress) - 1));
+    nextBtn.addEventListener("click", () => scrollToIndex(Math.round(targetProgress) + 1));
+
+    // Keyboard navigation when section is in view
+    window.addEventListener("keydown", (e) => {
+      const rect = runway.getBoundingClientRect();
+      const inView = rect.top <= 100 && rect.bottom >= window.innerHeight - 100;
+      if (!inView) return;
+      if (e.key === "ArrowRight") scrollToIndex(Math.round(targetProgress) + 1);
+      if (e.key === "ArrowLeft") scrollToIndex(Math.round(targetProgress) - 1);
+    });
+
+    function render() {
+      // Smooth interpolation (lerp)
+      currentProgress += (targetProgress - currentProgress) * 0.1;
+
+      const normalized = currentProgress / (total - 1);
+      const isMobile = window.innerWidth < 768;
+
+      // Update progress bar & counter
+      progressFill.style.width = `${(normalized * 100).toFixed(2)}%`;
+      const countVal = Math.round(normalized * COUNTER_TARGET);
+      hudCounter.textContent = countVal.toLocaleString();
+
+      // Update active text labels when nearest card changes
+      const activeIndex = Math.round(currentProgress);
+      if (activeIndex !== lastActiveIndex && PROJECTS[activeIndex]) {
+        lastActiveIndex = activeIndex;
+        hudCategory.textContent = PROJECTS[activeIndex].category;
+        captionTitle.textContent = PROJECTS[activeIndex].title;
+        captionBadge.textContent = PROJECTS[activeIndex].category.toUpperCase();
+        prevBtn.disabled = activeIndex === 0;
+        nextBtn.disabled = activeIndex === total - 1;
+      }
+
+      // Position every card in 3D coverflow space
+      cards.forEach((card, i) => {
+        const offset = i - currentProgress; // 0 = center, negative = left, positive = right
+        const abs = Math.abs(offset);
+
+        // Hide distant cards for performance
+        if (abs > 5.5) {
+          card.style.opacity = "0";
+          card.style.pointerEvents = "none";
+          return;
+        }
+
+        const sign = Math.sign(offset);
+        const spreadX = isMobile ? 110 : 210;
+        const tightX = isMobile ? 55 : 105;
+
+        // First neighbor sits further out, deeper cards stack tighter
+        const translateX = sign * (Math.min(abs, 1) * spreadX + Math.max(0, abs - 1) * tightX);
+        const translateZ = -Math.min(abs * 170, 620);
+        const rotateY = -sign * Math.min(abs * 42, 54);
+        const scale = Math.max(0.72, 1 - abs * 0.08);
+        const blur = Math.min(abs * 2.2, 7);
+        const brightness = Math.max(0.35, 1 - abs * 0.18);
+        const opacity = abs > 4.5 ? Math.max(0, 1 - (abs - 4.5)) : 1;
+
+        card.style.transform = `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+        card.style.filter = `blur(${blur.toFixed(2)}px) brightness(${brightness.toFixed(2)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(Math.round(100 - abs * 10));
+        card.style.pointerEvents = abs < 3.5 ? "auto" : "none";
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    window.addEventListener("scroll", updateTargetFromScroll, { passive: true });
+    window.addEventListener("resize", updateTargetFromScroll);
+
+    updateTargetFromScroll();
+    render();
+  </script>
+</body>
+</html>
