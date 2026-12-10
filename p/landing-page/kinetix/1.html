@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetix — Interfaces you can actually feel</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            surface: '#111114',
+            'surface-elevated': '#18181c',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Dark Aesthetic */
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth Accordion Grid Transition for Hover Tabs */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .tab-item.is-active .accordion-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Showcase Visual Stage Crossfade & Scale */
+    .visual-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.035);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .visual-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      z-index: 10;
+    }
+
+    /* Floating Glassmorphic Card Transition inside Visuals */
+    .visual-slide .floating-card {
+      transform: translateY(14px);
+      opacity: 0;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s, opacity 0.45s ease 0.1s;
+    }
+    .visual-slide.is-active .floating-card {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Subtle Hero Radial Vignette over Canvas */
+    .hero-vignette {
+      background: radial-gradient(ellipse 70% 60% at 50% 45%, transparent 0%, rgba(9, 9, 11, 0.55) 70%, #09090b 100%);
+    }
+
+    /* Toast Notification */
+    #toast {
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Popup Video Modal Transitions */
+    #video-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #video-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #video-modal .modal-panel {
+      transform: scale(0.95) translateY(12px);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    #video-modal.is-open .modal-panel {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-[#09090b] text-[#fafafa] selection:bg-indigo-500/30 selection:text-white">
+
+  <!-- =========================================================
+       1. TOP NAVIGATION BAR (Sticky Glassmorphic)
+  ========================================================== -->
+  <header class="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#09090b]/75 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#09090b] shadow-[0_0_20px_rgba(255,255,255,0.2)] transition-transform duration-300 group-hover:scale-105">
+          <!-- Custom Crisp SVG Brand Mark -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M5 4V20M5 12L15.5 4M9.5 10.5L19 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="18.5" cy="5.5" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="text-base font-semibold tracking-tight text-white">Kinetix</span>
+      </a>
+
+      <!-- Centered Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-[#a1a1aa]" aria-label="Primary Navigation">
+        <a href="#hero" class="transition-colors hover:text-white">Product</a>
+        <a href="#showcase" class="transition-colors hover:text-white">Features</a>
+        <a href="#metrics" class="transition-colors hover:text-white">Metrics</a>
+        <a href="#showcase" class="transition-colors hover:text-white">Showcase</a>
+        <a href="#cta-demo" onclick="showToast('Pricing plans open in our interactive workspace.'); return false;" class="transition-colors hover:text-white">Pricing</a>
+      </nav>
+
+      <!-- Right-Side Actions -->
+      <div class="hidden md:flex items-center gap-4">
+        <button type="button" onclick="showToast('Sign-in portal ready for your project auth.')" class="text-sm font-medium text-[#a1a1aa] transition-colors hover:text-white px-2 py-1.5 rounded-lg">
+          Sign in
+        </button>
+        <button type="button" onclick="showToast('Welcome to Kinetix v2.4 — starter workspace initialized.')" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#09090b] shadow-[0_0_20px_rgba(255,255,255,0.15)] transition-all hover:bg-zinc-200 active:scale-[0.98]">
+          Get Started
+        </button>
+      </div>
+
+      <!-- Mobile Hamburger Toggle -->
+      <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center rounded-lg p-2 text-[#a1a1aa] hover:bg-white/[0.06] hover:text-white transition-colors">
+        <svg id="icon-menu" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="icon-close" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/[0.08] bg-[#09090b]/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-1">
+      <a href="#hero" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-[#a1a1aa] hover:bg-white/[0.06] hover:text-white">Product</a>
+      <a href="#showcase" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-[#a1a1aa] hover:bg-white/[0.06] hover:text-white">Features</a>
+      <a href="#metrics" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-[#a1a1aa] hover:bg-white/[0.06] hover:text-white">Metrics</a>
+      <a href="#showcase" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-[#a1a1aa] hover:bg-white/[0.06] hover:text-white">Showcase</a>
+      <a href="#" onclick="showToast('Pricing plans open in our interactive workspace.'); return false;" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-[#a1a1aa] hover:bg-white/[0.06] hover:text-white">Pricing</a>
+      <div class="pt-3 mt-3 border-t border-white/[0.08] flex flex-col gap-2">
+        <button type="button" onclick="showToast('Sign-in portal ready for your project auth.')" class="w-full rounded-lg border border-white/[0.1] px-4 py-2.5 text-sm font-medium text-white hover:bg-white/[0.05]">
+          Sign in
+        </button>
+        <button type="button" onclick="showToast('Welcome to Kinetix v2.4 — starter workspace initialized.')" class="w-full rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-[#09090b] hover:bg-zinc-200">
+          Get Started
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       2. HERO SECTION WITH INTERACTIVE SPRING-PHYSICS DOT GRID
+  ========================================================== -->
+  <section id="hero" class="relative flex min-h-[92vh] w-full flex-col items-center justify-center overflow-hidden px-4 py-20 sm:px-6 lg:px-8">
+    <!-- Full-Bleed Interactive Dot-Grid Canvas -->
+    <canvas id="dot-grid-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full z-0"></canvas>
+
+    <!-- Subtle Ambient Glow & Edge Vignette -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[1] hero-vignette"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[340px] w-[580px] rounded-full bg-indigo-500/[0.09] blur-[120px] z-[1]"></div>
+
+    <!-- Hero Foreground Content -->
+    <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
+      <!-- Top Pill Badge -->
+      <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#111114]/80 px-3.5 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-md shadow-sm">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-indigo-400"></span>
+        </span>
+        <span class="text-white font-semibold">New</span>
+        <span class="text-zinc-500">•</span>
+        <span>Engine v2.4 is now live</span>
+      </div>
+
+      <!-- High-Impact Title -->
+      <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl lg:text-[4.25rem] lg:leading-[1.06]">
+        Interfaces you can
+        <span class="bg-gradient-to-b from-white via-white to-zinc-400 bg-clip-text text-transparent">actually feel.</span>
+      </h1>
+
+      <!-- Subtitle -->
+      <p class="mt-6 max-w-2xl text-base leading-relaxed text-[#a1a1aa] sm:text-lg">
+        Craft tactile, spring-driven web experiences with zero-latency physics, real-time telemetry, and edge-native performance. Move your cursor across the canvas to feel the grid respond.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div id="cta-demo" class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+        <button type="button" onclick="showToast('Starting your free Kinetix workspace...')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#09090b] shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all hover:bg-zinc-200 active:scale-[0.98]">
+          Start Building Free
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+        <button id="open-demo-modal-btn" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#111114]/70 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition-all hover:border-white/[0.24] hover:bg-white/[0.06] active:scale-[0.98]">
+          <svg class="h-4 w-4 text-indigo-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+          </svg>
+          View Live Demo
+        </button>
+      </div>
+
+      <!-- Social Proof Block -->
+      <div class="mt-14 flex flex-col items-center gap-7 w-full">
+        <!-- Avatar Stack + 5-Star Rating -->
+        <div class="flex flex-col sm:flex-row items-center gap-3.5 rounded-2xl border border-white/[0.08] bg-[#111114]/65 px-5 py-3 backdrop-blur-md">
+          <div class="flex -space-x-2.5">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">AL</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-gradient-to-br from-emerald-500 to-teal-600 text-xs font-semibold text-white">MK</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-gradient-to-br from-amber-500 to-orange-600 text-xs font-semibold text-white">SR</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-gradient-to-br from-sky-500 to-blue-600 text-xs font-semibold text-white">JD</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-zinc-800 text-[11px] font-medium text-zinc-300">+12k</span>
+          </div>
+          <div class="flex flex-col items-center sm:items-start">
+            <div class="flex items-center gap-0.5 text-amber-400" aria-label="5 out of 5 stars">
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <p class="text-xs text-[#a1a1aa] mt-0.5">
+              Trusted by <span class="font-medium text-white">12,000+</span> product teams
+            </p>
+          </div>
+        </div>
+
+        <!-- Monochrome Partner Logos Row -->
+        <div class="flex flex-wrap items-center justify-center gap-x-9 gap-y-5 opacity-60">
+          <!-- Vercelia -->
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 3L22 20H2L12 3Z"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Vercelia</span>
+          </div>
+          <!-- Raycastro -->
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 stroke-current" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Raycastro</span>
+          </div>
+          <!-- Chronos -->
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 stroke-current" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Chronos</span>
+          </div>
+          <!-- Stratos -->
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 stroke-current" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Stratos</span>
+          </div>
+          <!-- Lumina -->
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Lumina</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+  
+
+  <!-- =========================================================
+       3. ANIMATED COUNTER SECTION
+  ========================================================== -->
+  <section id="metrics" class="relative border-y border-white/[0.08] bg-[#111114]/60 py-16 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Metric 1 -->
+        <div class="flex flex-col items-center sm:items-start rounded-2xl border border-white/[0.06] bg-[#09090b]/60 p-6 transition-colors hover:border-white/[0.14]">
+          <span class="text-xs font-mono uppercase tracking-wider text-indigo-400">Adoption</span>
+          <div class="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl tabular-nums">
+            <span class="counter" data-target="12400" data-decimals="0" data-suffix="+">0</span>
+          </div>
+          <p class="mt-2 text-sm text-[#a1a1aa]">Active Teams</p>
+        </div>
+
+        <!-- Metric 2 -->
+        <div class="flex flex-col items-center sm:items-start rounded-2xl border border-white/[0.06] bg-[#09090b]/60 p-6 transition-colors hover:border-white/[0.14]">
+          <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Reliability</span>
+          <div class="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl tabular-nums">
+            <span class="counter" data-target="99.99" data-decimals="2" data-suffix="%">0</span>
+          </div>
+          <p class="mt-2 text-sm text-[#a1a1aa]">Uptime SLA</p>
+        </div>
+
+        <!-- Metric 3 -->
+        <div class="flex flex-col items-center sm:items-start rounded-2xl border border-white/[0.06] bg-[#09090b]/60 p-6 transition-colors hover:border-white/[0.14]">
+          <span class="text-xs font-mono uppercase tracking-wider text-violet-400">Throughput</span>
+          <div class="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl tabular-nums">
+            <span class="counter" data-target="140" data-decimals="0" data-suffix="M+">0</span>
+          </div>
+          <p class="mt-2 text-sm text-[#a1a1aa]">Daily Interactions</p>
+        </div>
+
+        <!-- Metric 4 -->
+        <div class="flex flex-col items-center sm:items-start rounded-2xl border border-white/[0.06] bg-[#09090b]/60 p-6 transition-colors hover:border-white/[0.14]">
+          <span class="text-xs font-mono uppercase tracking-wider text-sky-400">Speed</span>
+          <div class="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl tabular-nums">
+            <span class="counter" data-target="14" data-decimals="0" data-suffix="ms">0</span>
+          </div>
+          <p class="mt-2 text-sm text-[#a1a1aa]">Global Edge Latency</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  <!-- =========================================================
+       4. TWO-COLUMN HOVER-TAB SHOWCASE SECTION
+  ========================================================== -->
+  <section id="showcase" class="relative py-24 sm:py-32">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="max-w-2xl">
+        <p class="text-xs font-mono uppercase tracking-widest text-indigo-400">Interactive Architecture</p>
+        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Engineered for tactile precision.
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-[#a1a1aa]">
+          Hover over each capability below to explore how Kinetix unifies spring physics, real-time telemetry, and global edge delivery into a single cohesive platform.
+        </p>
+      </div>
+
+      <!-- 2-Column Layout (~45% Left / ~55% Right on Desktop) -->
+      <div class="mt-14 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+
+        <!-- Left Column: Hover-Activated Accordion Tabs (5 cols ~42-45%) -->
+        <div class="lg:col-span-5 flex flex-col gap-3" role="tablist" aria-label="Platform capabilities">
+
+          <!-- Tab 1 (Open by Default) -->
+          <div class="tab-item is-active group relative cursor-pointer rounded-2xl border border-white/[0.12] bg-[#111114] p-5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+               data-tab="0" tabindex="0" role="tab" aria-selected="true">
+            <!-- Active Left Accent Border -->
+            <div class="tab-accent absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-indigo-400 transition-opacity duration-300 opacity-100"></div>
+            <div class="flex items-center justify-between pl-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-indigo-400">01.</span>
+                <h3 class="text-base font-semibold text-white">Fluid Motion Engine</h3>
+              </div>
+              <svg class="tab-chevron h-4 w-4 text-zinc-400 transition-transform duration-300 rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="accordion-content pl-2">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm leading-relaxed text-[#a1a1aa]">
+                  GPU-accelerated spring solvers run at a locked 120fps. Interruptible gestures, velocity wakes, and natural damping make every interaction feel physically grounded.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2 -->
+          <div class="tab-item group relative cursor-pointer rounded-2xl border border-white/[0.06] bg-[#111114]/40 p-5 transition-all duration-300 hover:border-white/[0.12] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+               data-tab="1" tabindex="0" role="tab" aria-selected="false">
+            <div class="tab-accent absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-emerald-400 transition-opacity duration-300 opacity-0"></div>
+            <div class="flex items-center justify-between pl-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-zinc-500 group-hover:text-emerald-400 transition-colors">02.</span>
+                <h3 class="text-base font-semibold text-zinc-300 group-hover:text-white transition-colors">Real-Time Telemetry</h3>
+              </div>
+              <svg class="tab-chevron h-4 w-4 text-zinc-500 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="accordion-content pl-2">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm leading-relaxed text-[#a1a1aa]">
+                  Monitor frame pacing, interaction latency, and pointer heatmaps live in production. Catch jank before your users ever notice a dropped frame.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3 -->
+          <div class="tab-item group relative cursor-pointer rounded-2xl border border-white/[0.06] bg-[#111114]/40 p-5 transition-all duration-300 hover:border-white/[0.12] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+               data-tab="2" tabindex="0" role="tab" aria-selected="false">
+            <div class="tab-accent absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-sky-400 transition-opacity duration-300 opacity-0"></div>
+            <div class="flex items-center justify-between pl-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-zinc-500 group-hover:text-sky-400 transition-colors">03.</span>
+                <h3 class="text-base font-semibold text-zinc-300 group-hover:text-white transition-colors">Edge-First Architecture</h3>
+              </div>
+              <svg class="tab-chevron h-4 w-4 text-zinc-500 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="accordion-content pl-2">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm leading-relaxed text-[#a1a1aa]">
+                  Deploy interactive modules to 310+ global edge nodes in seconds. Sub-15ms cold starts ensure your interface is responsive from the very first millisecond.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4 -->
+          <div class="tab-item group relative cursor-pointer rounded-2xl border border-white/[0.06] bg-[#111114]/40 p-5 transition-all duration-300 hover:border-white/[0.12] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+               data-tab="3" tabindex="0" role="tab" aria-selected="false">
+            <div class="tab-accent absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-violet-400 transition-opacity duration-300 opacity-0"></div>
+            <div class="flex items-center justify-between pl-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-zinc-500 group-hover:text-violet-400 transition-colors">04.</span>
+                <h3 class="text-base font-semibold text-zinc-300 group-hover:text-white transition-colors">Instant Design Tokens</h3>
+              </div>
+              <svg class="tab-chevron h-4 w-4 text-zinc-500 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="accordion-content pl-2">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm leading-relaxed text-[#a1a1aa]">
+                  Sync spring curves, elevation shadows, and color palettes directly from Figma to CSS variables. Ship cohesive dark and light themes without manual overrides.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Adaptive Visual / Image Stage (7 cols ~55-58%) -->
+        <div class="lg:col-span-7">
+          <div class="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-white/[0.1] bg-[#111114] shadow-2xl">
+
+            <!-- Visual Slide 0: Fluid Motion Engine -->
+            <div class="visual-slide is-active bg-gradient-to-br from-indigo-950 via-[#111114] to-violet-950" data-visual="0">
+              <img
+                src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1400&q=85"
+                alt="Abstract fluid motion waves"
+                onerror="this.style.display='none'"
+                class="h-full w-full object-cover opacity-70 mix-blend-luminosity"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/30 to-transparent"></div>
+              <!-- Floating Glassmorphic UI Overlay -->
+              <div class="floating-card absolute bottom-5 left-5 right-5 sm:left-6 sm:right-6 rounded-2xl border border-white/[0.14] bg-[#09090b]/75 p-4 sm:p-5 backdrop-blur-xl">
+                <div class="flex items-center justify-between">
+                  <span class="inline-flex items-center gap-2 text-xs font-mono text-indigo-300">
+                    <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
+                    springSolver.ts
+                  </span>
+                  <span class="rounded-md bg-indigo-500/20 px-2 py-0.5 text-[11px] font-mono text-indigo-300">120 FPS</span>
+                </div>
+                <pre class="mt-3 overflow-x-auto font-mono text-xs leading-relaxed text-zinc-300"><code>const spring = { stiffness: 0.08, friction: 0.82, wake: 0.18 };
+engine.attach(canvas, { radius: 170, glow: 210 });</code></pre>
+              </div>
+            </div>
+
+            <!-- Visual Slide 1: Real-Time Telemetry -->
+            <div class="visual-slide bg-gradient-to-br from-emerald-950 via-[#111114] to-teal-950" data-visual="1">
+              <img
+                src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1400&q=85"
+                alt="Data analytics and telemetry visualization"
+                onerror="this.style.display='none'"
+                class="h-full w-full object-cover opacity-65 mix-blend-luminosity"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/30 to-transparent"></div>
+              <!-- Floating Glassmorphic UI Overlay -->
+              <div class="floating-card absolute bottom-5 left-5 right-5 sm:left-6 sm:right-6 rounded-2xl border border-white/[0.14] bg-[#09090b]/75 p-4 sm:p-5 backdrop-blur-xl">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono text-emerald-300">LIVE TELEMETRY STREAM</span>
+                  <span class="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/20 px-2 py-0.5 text-[11px] font-mono text-emerald-300">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    HEALTHY
+                  </span>
+                </div>
+                <div class="mt-3 grid grid-cols-3 gap-3 border-t border-white/[0.08] pt-3">
+                  <div>
+                    <p class="text-[11px] text-zinc-400">Frame Time</p>
+                    <p class="text-sm font-semibold text-white font-mono">8.1ms</p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] text-zinc-400">P99 Input</p>
+                    <p class="text-sm font-semibold text-white font-mono">2.4ms</p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] text-zinc-400">Dropped</p>
+                    <p class="text-sm font-semibold text-emerald-400 font-mono">0.00%</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Slide 2: Edge-First Architecture -->
+            <div class="visual-slide bg-gradient-to-br from-sky-950 via-[#111114] to-blue-950" data-visual="2">
+              <img
+                src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1400&q=85"
+                alt="Global network nodes from orbit"
+                onerror="this.style.display='none'"
+                class="h-full w-full object-cover opacity-70 mix-blend-luminosity"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/30 to-transparent"></div>
+              <!-- Floating Glassmorphic UI Overlay -->
+              <div class="floating-card absolute bottom-5 left-5 right-5 sm:left-6 sm:right-6 rounded-2xl border border-white/[0.14] bg-[#09090b]/75 p-4 sm:p-5 backdrop-blur-xl">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono text-sky-300">EDGE ROUTING • 310 PoPs</span>
+                  <span class="rounded-md bg-sky-500/20 px-2 py-0.5 text-[11px] font-mono text-sky-300">14ms AVG</span>
+                </div>
+                <div class="mt-3 flex flex-wrap gap-2">
+                  <span class="rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-mono text-zinc-300">iad1 • 11ms</span>
+                  <span class="rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-mono text-zinc-300">fra1 • 14ms</span>
+                  <span class="rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-mono text-zinc-300">hnd1 • 16ms</span>
+                  <span class="rounded-lg border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 text-xs font-mono text-zinc-300">gru1 • 15ms</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual Slide 3: Instant Design Tokens -->
+            <div class="visual-slide bg-gradient-to-br from-violet-950 via-[#111114] to-fuchsia-950" data-visual="3">
+              <img
+                src="https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?auto=format&fit=crop&w=1400&q=85"
+                alt="Architectural geometric design system"
+                onerror="this.style.display='none'"
+                class="h-full w-full object-cover opacity-70 mix-blend-luminosity"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/30 to-transparent"></div>
+              <!-- Floating Glassmorphic UI Overlay -->
+              <div class="floating-card absolute bottom-5 left-5 right-5 sm:left-6 sm:right-6 rounded-2xl border border-white/[0.14] bg-[#09090b]/75 p-4 sm:p-5 backdrop-blur-xl">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono text-violet-300">TOKENS SYNCED • FIGMA → CSS</span>
+                  <span class="rounded-md bg-violet-500/20 px-2 py-0.5 text-[11px] font-mono text-violet-300">v2.4.0</span>
+                </div>
+                <div class="mt-3 flex items-center gap-3">
+                  <div class="flex items-center gap-1.5">
+                    <span class="h-5 w-5 rounded-md bg-[#09090b] border border-white/20"></span>
+                    <span class="h-5 w-5 rounded-md bg-[#111114] border border-white/20"></span>
+                    <span class="h-5 w-5 rounded-md bg-indigo-500"></span>
+                    <span class="h-5 w-5 rounded-md bg-violet-500"></span>
+                    <span class="h-5 w-5 rounded-md bg-white"></span>
+                  </div>
+                  <span class="text-xs font-mono text-zinc-400">24 semantic variables active</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-white/[0.08] py-10">
+    <div class="mx-auto flex max-w-7xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 text-xs text-[#a1a1aa]">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-white">Kinetix</span>
+        <span>•</span>
+        <span>Built with spring physics &amp; vanilla JS</span>
+      </div>
+      <p>© 2026 Kinetix Labs. All rights reserved.</p>
+    </div>
+  </footer>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+  <!-- =========================================================
+       5. POPUP VIDEO MODAL (Interactive Walkthrough Player)
+  ========================================================== -->
+  <div id="video-modal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="video-modal-title"
+       aria-hidden="true"
+       class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+    <!-- Dark Blurred Backdrop -->
+    <div id="video-modal-backdrop" class="absolute inset-0 bg-black/80" style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);"></div>
+
+    <!-- Modal Panel -->
+    <div class="modal-panel relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-white/[0.12] bg-[#111114] shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-white/[0.08] px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-mono font-medium text-indigo-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+            LIVE DEMO
+          </span>
+          <h2 id="video-modal-title" class="truncate text-sm font-semibold text-white sm:text-base">
+            Kinetix Interactive Walkthrough
+          </h2>
+        </div>
+        <button id="close-demo-modal-btn"
+                type="button"
+                aria-label="Close video modal"
+                class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-400 transition-colors hover:border-white/[0.18] hover:bg-white/[0.08] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 16:9 Video Player Stage -->
+      <!--
+        NOTE: To swap in your own recording, replace the <canvas id="demo-video-canvas">
+        below with:
+          <video src="demo.mp4" controls autoplay class="h-full w-full object-cover"></video>
+        or a YouTube embed:
+          <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID?autoplay=1" class="h-full w-full" allowfullscreen></iframe>
+      -->
+      <div id="demo-video-stage" class="group relative aspect-video w-full cursor-pointer select-none overflow-hidden bg-[#09090b]">
+        <canvas id="demo-video-canvas" class="block h-full w-full"></canvas>
+
+        <!-- Center Play Overlay (visible when paused) -->
+        <div id="demo-center-overlay" class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity duration-200">
+          <div class="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-2xl backdrop-blur-md">
+            <svg class="h-7 w-7 translate-x-0.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Video Controls & Chapter Bar -->
+      <div class="border-t border-white/[0.08] bg-[#0d0d10] px-4 py-3.5 sm:px-6">
+        <!-- Scrubbable Timeline Progress Bar -->
+        <div id="demo-timeline"
+             role="slider"
+             tabindex="0"
+             aria-label="Video timeline"
+             aria-valuemin="0"
+             aria-valuemax="45"
+             aria-valuenow="0"
+             class="group relative flex h-5 w-full cursor-pointer items-center">
+          <div class="relative h-1.5 w-full overflow-hidden rounded-full bg-white/[0.12] transition-all group-hover:h-2">
+            <!-- Chapter Dividers (at 33.3% and 66.6%) -->
+            <div class="pointer-events-none absolute top-0 bottom-0 left-1/3 z-10 w-0.5 bg-[#0d0d10]"></div>
+            <div class="pointer-events-none absolute top-0 bottom-0 left-2/3 z-10 w-0.5 bg-[#0d0d10]"></div>
+            <!-- Active Progress Fill -->
+            <div id="demo-progress-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400"></div>
+          </div>
+          <!-- Scrub Handle -->
+          <div id="demo-progress-thumb" class="pointer-events-none absolute left-0 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-white bg-indigo-500 shadow-md opacity-0 transition-opacity group-hover:opacity-100"></div>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <!-- Left: Play/Pause + Timecode -->
+          <div class="flex items-center gap-3">
+            <button id="demo-play-btn"
+                    type="button"
+                    aria-label="Pause video"
+                    class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#09090b] transition-all hover:bg-zinc-200 active:scale-95">
+              <svg id="demo-icon-play" class="hidden h-4 w-4 translate-x-0.5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+              </svg>
+              <svg id="demo-icon-pause" class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
+              </svg>
+            </button>
+            <span id="demo-timecode" class="font-mono text-xs text-zinc-300 tabular-nums">00:00 / 00:45</span>
+          </div>
+
+          <!-- Center: Clickable Chapter Pills -->
+          <div class="order-3 sm:order-2 flex w-full sm:w-auto flex-wrap items-center gap-1.5">
+            <button type="button" class="demo-chapter-btn rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-medium text-white transition-colors" data-start="0">
+              01. Spring Physics
+            </button>
+            <button type="button" class="demo-chapter-btn rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition-colors hover:border-white/[0.18] hover:text-white" data-start="15">
+              02. Telemetry
+            </button>
+            <button type="button" class="demo-chapter-btn rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition-colors hover:border-white/[0.18] hover:text-white" data-start="30">
+              03. Edge Deploy
+            </button>
+          </div>
+
+          <!-- Right: Playback Speed Toggle -->
+          <div class="order-2 sm:order-3 flex items-center">
+            <button id="demo-speed-btn"
+                    type="button"
+                    aria-label="Change playback speed"
+                    class="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 font-mono text-xs font-medium text-zinc-200 transition-colors hover:border-white/[0.2] hover:bg-white/[0.08]">
+              1x
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification (Replaces alert()) -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border border-white/[0.12] bg-[#18181c]/95 px-4 py-3 text-sm text-white shadow-2xl backdrop-blur-md">
+    <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
+    <span id="toast-message">Action triggered</span>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+  <!-- =========================================================
+       SCRIPTS: Dot Grid Physics, Counters, Hover Tabs, Nav
+  ========================================================== -->
+  <script>
+    /* ---------------------------------------------------------
+       Toast Helper
+    --------------------------------------------------------- */
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3200);
+    }
+
+    /* ---------------------------------------------------------
+       1. Mobile Navigation Toggle
+    --------------------------------------------------------- */
+    (() => {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      const iconMenu = document.getElementById('icon-menu');
+      const iconClose = document.getElementById('icon-close');
+      if (!btn || !menu) return;
+
+      const toggleMenu = (forceClose = false) => {
+        const isOpen = forceClose ? false : menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !isOpen);
+        iconMenu.classList.toggle('hidden', isOpen);
+        iconClose.classList.toggle('hidden', !isOpen);
+        btn.setAttribute('aria-expanded', String(isOpen));
+      };
+
+      btn.addEventListener('click', () => toggleMenu());
+      menu.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => toggleMenu(true));
+      });
+    })();
+
+    /* ---------------------------------------------------------
+       2. Hero Spring-Physics Interactive Dot Grid
+    --------------------------------------------------------- */
+    (() => {
+      const canvas = document.getElementById('dot-grid-canvas');
+      const hero = document.getElementById('hero');
+      if (!canvas || !hero) return;
+      const ctx = canvas.getContext('2d');
+
+      const CONFIG = {
+        spacing: 24,            // Uniform grid spacing (px)
+        dotRadius: 1.1,         // Resting dot radius
+        activeDotRadius: 2.1,   // Peak radius near cursor
+        color: '255, 255, 255', // RGB dot color
+        baseAlpha: 0.14,        // Resting opacity
+        activeAlpha: 0.88,      // Peak illuminated opacity
+
+        radius: 170,            // Repulsion interaction radius (px)
+        glowRadius: 210,        // Radial spotlight radius (px)
+        force: 1.85,            // Repel force strength
+        wake: 0.18,             // Cursor velocity wake drag
+        stiffness: 0.08,        // Spring return stiffness
+        friction: 0.82          // Velocity damping
+      };
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = 0;
+      let height = 0;
+      let dots = [];
+
+      const pointer = {
+        x: -9999,
+        y: -9999,
+        vx: 0,
+        vy: 0,
+        active: false
+      };
+
+      function buildGrid() {
+        const rect = hero.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        dots = [];
+        const cols = Math.ceil(width / CONFIG.spacing) + 1;
+        const rows = Math.ceil(height / CONFIG.spacing) + 1;
+        const offsetX = (width - (cols - 1) * CONFIG.spacing) / 2;
+        const offsetY = (height - (rows - 1) * CONFIG.spacing) / 2;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ox = offsetX + c * CONFIG.spacing;
+            const oy = offsetY + r * CONFIG.spacing;
+            dots.push({ ox, oy, x: ox, y: oy, vx: 0, vy: 0 });
+          }
+        }
+
+        if (prefersReducedMotion) drawStatic();
+      }
+
+      function drawStatic() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = `rgba(${CONFIG.color}, ${CONFIG.baseAlpha})`;
+        ctx.beginPath();
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          ctx.moveTo(d.ox + CONFIG.dotRadius, d.oy);
+          ctx.arc(d.ox, d.oy, CONFIG.dotRadius, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        const activeDots = [];
+
+        // Batch-render resting dots in one path
+        ctx.fillStyle = `rgba(${CONFIG.color}, ${CONFIG.baseAlpha})`;
+        ctx.beginPath();
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          let mDist = Infinity;
+
+          if (pointer.active) {
+            const mdx = d.x - pointer.x;
+            const mdy = d.y - pointer.y;
+            mDist = Math.hypot(mdx, mdy);
+
+            if (mDist < CONFIG.radius) {
+              const influence = 1 - mDist / CONFIG.radius;
+              const smooth = influence * influence;
+              const invDist = mDist > 0.001 ? 1 / mDist : 0;
+
+              // Repel outward + subtle cursor velocity wake
+              d.vx += mdx * invDist * smooth * CONFIG.force;
+              d.vy += mdy * invDist * smooth * CONFIG.force;
+              d.vx += pointer.vx * smooth * CONFIG.wake;
+              d.vy += pointer.vy * smooth * CONFIG.wake;
+            }
+          }
+
+          // Elastic spring return + friction damping
+          d.vx = (d.vx + (d.ox - d.x) * CONFIG.stiffness) * CONFIG.friction;
+          d.vy = (d.vy + (d.oy - d.y) * CONFIG.stiffness) * CONFIG.friction;
+          d.x += d.vx;
+          d.y += d.vy;
+
+          const disp = Math.hypot(d.x - d.ox, d.y - d.oy);
+          const proximityGlow =
+            pointer.active && mDist < CONFIG.glowRadius
+              ? Math.pow(1 - mDist / CONFIG.glowRadius, 1.6)
+              : 0;
+          const motionGlow = Math.min(1, disp / 16) * 0.55;
+          const intensity = Math.min(1, Math.max(proximityGlow, motionGlow));
+
+          if (intensity > 0.015) {
+            activeDots.push({ x: d.x, y: d.y, intensity });
+          } else {
+            ctx.moveTo(d.x + CONFIG.dotRadius, d.y);
+            ctx.arc(d.x, d.y, CONFIG.dotRadius, 0, Math.PI * 2);
+          }
+        }
+        ctx.fill();
+
+        // Render illuminated / displaced dots individually
+        for (let i = 0; i < activeDots.length; i++) {
+          const d = activeDots[i];
+          const alpha = CONFIG.baseAlpha + (CONFIG.activeAlpha - CONFIG.baseAlpha) * d.intensity;
+          const r = CONFIG.dotRadius + (CONFIG.activeDotRadius - CONFIG.dotRadius) * d.intensity;
+
+          ctx.fillStyle = `rgba(${CONFIG.color}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Smoothly decay pointer velocity
+        pointer.vx *= 0.85;
+        pointer.vy *= 0.85;
+
+        requestAnimationFrame(animate);
+      }
+
+      // Track pointer relative to hero section
+      window.addEventListener('pointermove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        const localX = e.clientX - rect.left;
+        const localY = e.clientY - rect.top;
+
+        if (localX >= -CONFIG.glowRadius && localX <= rect.width + CONFIG.glowRadius &&
+            localY >= -CONFIG.glowRadius && localY <= rect.height + CONFIG.glowRadius) {
+          if (pointer.active) {
+            pointer.vx = Math.max(-40, Math.min(40, localX - pointer.x));
+            pointer.vy = Math.max(-40, Math.min(40, localY - pointer.y));
+          }
+          pointer.x = localX;
+          pointer.y = localY;
+          pointer.active = true;
+        } else {
+          pointer.active = false;
+        }
+      });
+
+      window.addEventListener('pointerleave', () => {
+        pointer.active = false;
+      });
+
+      window.addEventListener('resize', buildGrid);
+
+      buildGrid();
+      if (!prefersReducedMotion) {
+        requestAnimationFrame(animate);
+      }
+    })();
+
+    /* ---------------------------------------------------------
+       3. Counter Section (IntersectionObserver + Ease-Out Cubic)
+    --------------------------------------------------------- */
+    (() => {
+      const counters = document.querySelectorAll('.counter');
+      if (!counters.length) return;
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function formatValue(val, decimals, suffix) {
+        const formatted = decimals > 0
+          ? val.toFixed(decimals)
+          : Math.round(val).toLocaleString('en-US');
+        return formatted + suffix;
+      }
+
+      function animateCounter(el) {
+        const target = parseFloat(el.dataset.target || '0');
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+
+        if (prefersReducedMotion) {
+          el.textContent = formatValue(target, decimals, suffix);
+          return;
+        }
+
+        const duration = 1600;
+        const startTime = performance.now();
+
+        function step(now) {
+          const elapsed = now - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          // Ease-out cubic: 1 - (1 - t)^3
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = formatValue(target * eased, decimals, suffix);
+
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          } else {
+            el.textContent = formatValue(target, decimals, suffix);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.35 });
+
+      counters.forEach((counter) => observer.observe(counter));
+    })();
+
+    /* ---------------------------------------------------------
+       4. Two-Column Hover-Activated Accordion Tabs & Visual Stage
+    --------------------------------------------------------- */
+    (() => {
+      const tabs = document.querySelectorAll('.tab-item');
+      const visuals = document.querySelectorAll('.visual-slide');
+      if (!tabs.length || !visuals.length) return;
+
+      function activateTab(index) {
+        tabs.forEach((tab, i) => {
+          const isActive = i === index;
+          tab.classList.toggle('is-active', isActive);
+          tab.setAttribute('aria-selected', String(isActive));
+
+          // Surface & border elevation
+          tab.classList.toggle('border-white/[0.12]', isActive);
+          tab.classList.toggle('bg-[#111114]', isActive);
+          tab.classList.toggle('border-white/[0.06]', !isActive);
+          tab.classList.toggle('bg-[#111114]/40', !isActive);
+
+          // Left accent bar
+          const accent = tab.querySelector('.tab-accent');
+          if (accent) {
+            accent.classList.toggle('opacity-100', isActive);
+            accent.classList.toggle('opacity-0', !isActive);
+          }
+
+          // Title contrast
+          const title = tab.querySelector('h3');
+          if (title) {
+            title.classList.toggle('text-white', isActive);
+            title.classList.toggle('text-zinc-300', !isActive);
+          }
+
+          // Chevron rotation
+          const chevron = tab.querySelector('.tab-chevron');
+          if (chevron) {
+            chevron.classList.toggle('rotate-90', isActive);
+            chevron.classList.toggle('text-zinc-400', isActive);
+            chevron.classList.toggle('text-zinc-500', !isActive);
+          }
+        });
+
+        visuals.forEach((slide, i) => {
+          slide.classList.toggle('is-active', i === index);
+        });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('mouseenter', () => activateTab(index));
+        tab.addEventListener('click', () => activateTab(index));
+        tab.addEventListener('focus', () => activateTab(index));
+      });
+    })();
+
+    /* ---------------------------------------------------------
+       5. Popup Video Modal & Self-Contained 16:9 Canvas Demo Player
+    --------------------------------------------------------- */
+    (() => {
+      const openBtn = document.getElementById('open-demo-modal-btn');
+      const modal = document.getElementById('video-modal');
+      const backdrop = document.getElementById('video-modal-backdrop');
+      const closeBtn = document.getElementById('close-demo-modal-btn');
+      const stage = document.getElementById('demo-video-stage');
+      const canvas = document.getElementById('demo-video-canvas');
+      const centerOverlay = document.getElementById('demo-center-overlay');
+      const playBtn = document.getElementById('demo-play-btn');
+      const iconPlay = document.getElementById('demo-icon-play');
+      const iconPause = document.getElementById('demo-icon-pause');
+      const timecodeEl = document.getElementById('demo-timecode');
+      const timeline = document.getElementById('demo-timeline');
+      const progressFill = document.getElementById('demo-progress-fill');
+      const progressThumb = document.getElementById('demo-progress-thumb');
+      const speedBtn = document.getElementById('demo-speed-btn');
+      const chapterBtns = document.querySelectorAll('.demo-chapter-btn');
+
+      if (!openBtn || !modal || !canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const TOTAL_DURATION = 45; // 45 seconds across 3 chapters (15s each)
+      const SPEEDS = [1, 1.5, 2];
+      let speedIndex = 0;
+
+      let isOpen = false;
+      let isPlaying = false;
+      let isScrubbing = false;
+      let currentTime = 0;
+      let lastFrameTs = 0;
+      let rafId = null;
+
+      let cw = 960;
+      let ch = 540;
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.min(TOTAL_DURATION, Math.floor(sec)));
+        const mins = String(Math.floor(s / 60)).padStart(2, '0');
+        const secs = String(s % 60).padStart(2, '0');
+        return `${mins}:${secs}`;
+      }
+
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = rect.width;
+        ch = rect.height;
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderFrame(currentTime);
+      }
+
+      function updateControlsUI() {
+        const pct = (currentTime / TOTAL_DURATION) * 100;
+        progressFill.style.width = `${pct}%`;
+        progressThumb.style.left = `${pct}%`;
+        timeline.setAttribute('aria-valuenow', String(Math.floor(currentTime)));
+        timecodeEl.textContent = `${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)}`;
+
+        iconPlay.classList.toggle('hidden', isPlaying);
+        iconPause.classList.toggle('hidden', !isPlaying);
+        playBtn.setAttribute('aria-label', isPlaying ? 'Pause video' : 'Play video');
+        centerOverlay.style.opacity = isPlaying ? '0' : '1';
+
+        const activeChapter = currentTime < 15 ? 0 : currentTime < 30 ? 1 : 2;
+        chapterBtns.forEach((btn, idx) => {
+          const active = idx === activeChapter;
+          btn.classList.toggle('border-indigo-400/40', active);
+          btn.classList.toggle('bg-indigo-500/15', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('border-white/[0.08]', !active);
+          btn.classList.toggle('bg-white/[0.03]', !active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+      }
+
+      /* -------------------------------------------------------
+         Render 3-Chapter Animated Product Walkthrough on Canvas
+      ------------------------------------------------------- */
+      function renderFrame(t) {
+        ctx.clearRect(0, 0, cw, ch);
+
+        // Background gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, cw, ch);
+        bgGrad.addColorStop(0, '#09090b');
+        bgGrad.addColorStop(1, '#111118');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        const chapter = t < 15 ? 0 : t < 30 ? 1 : 2;
+        const localT = t - chapter * 15; // 0..15s inside current chapter
+
+        // Draw subtle background grid
+        ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+        ctx.lineWidth = 1;
+        const gridStep = Math.max(24, cw / 24);
+        ctx.beginPath();
+        for (let x = 0; x < cw; x += gridStep) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, ch);
+        }
+        for (let y = 0; y < ch; y += gridStep) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(cw, y);
+        }
+        ctx.stroke();
+
+        if (chapter === 0) {
+          drawChapterSpringPhysics(localT);
+        } else if (chapter === 1) {
+          drawChapterTelemetry(localT);
+        } else {
+          drawChapterEdgeDeploy(localT);
+        }
+
+        // Top-left chapter HUD pill
+        const titles = [
+          '01. Spring Physics Engine',
+          '02. Real-Time Telemetry',
+          '03. One-Click Edge Deploy'
+        ];
+        const accents = ['#818cf8', '#34d399', '#38bdf8'];
+        const padX = Math.max(16, cw * 0.035);
+        const padY = Math.max(16, ch * 0.055);
+
+        ctx.fillStyle = 'rgba(17, 17, 20, 0.82)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        roundRect(ctx, padX, padY, 240, 34, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = accents[chapter];
+        ctx.beginPath();
+        ctx.arc(padX + 16, padY + 17, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#f4f4f5';
+        ctx.font = '600 12px Inter, system-ui, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(titles[chapter], padX + 28, padY + 17);
+      }
+
+      function drawChapterSpringPhysics(lt) {
+        // Virtual pointer orbiting in a smooth figure-8
+        const px = cw * 0.5 + Math.cos(lt * 1.15) * (cw * 0.24);
+        const py = ch * 0.52 + Math.sin(lt * 2.3) * (ch * 0.18);
+
+        // Ambient glow around virtual pointer
+        const glow = ctx.createRadialGradient(px, py, 0, px, py, cw * 0.22);
+        glow.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+        glow.addColorStop(1, 'rgba(99, 102, 241, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, cw, ch);
+
+        const cols = 22;
+        const rows = 12;
+        const marginX = cw * 0.1;
+        const marginY = ch * 0.18;
+        const stepX = (cw - marginX * 2) / (cols - 1);
+        const stepY = (ch - marginY * 2) / (rows - 1);
+        const radius = cw * 0.18;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ox = marginX + c * stepX;
+            const oy = marginY + r * stepY;
+            const dx = ox - px;
+            const dy = oy - py;
+            const dist = Math.hypot(dx, dy);
+            let x = ox;
+            let y = oy;
+            let intensity = 0;
+
+            if (dist < radius && dist > 0.01) {
+              const factor = Math.pow(1 - dist / radius, 1.8);
+              const push = factor * 28;
+              x += (dx / dist) * push;
+              y += (dy / dist) * push;
+              intensity = factor;
+            }
+
+            const dotR = 1.6 + intensity * 2.4;
+            ctx.fillStyle = `rgba(${Math.round(165 + intensity * 90)}, ${Math.round(180 + intensity * 75)}, 255, ${(0.22 + intensity * 0.78).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, dotR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Draw virtual cursor ring
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(px, py, 9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Bottom metric strip
+        drawBottomCaption('stiffness: 0.08  •  friction: 0.82  •  120 FPS locked', '#a5b4fc');
+      }
+
+      function drawChapterTelemetry(lt) {
+        const padX = cw * 0.08;
+        const topY = ch * 0.24;
+        const chartW = cw - padX * 2;
+        const chartH = ch * 0.46;
+
+        // Chart container
+        ctx.fillStyle = 'rgba(24, 24, 28, 0.75)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        roundRect(ctx, padX, topY, chartW, chartH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Animated latency waveform
+        ctx.beginPath();
+        const points = 64;
+        for (let i = 0; i <= points; i++) {
+          const x = padX + 16 + (i / points) * (chartW - 32);
+          const wave = Math.sin(i * 0.35 - lt * 4.5) * 18 + Math.cos(i * 0.18 + lt * 2.2) * 10;
+          const y = topY + chartH * 0.52 + wave;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Fill under waveform
+        ctx.lineTo(padX + chartW - 16, topY + chartH - 12);
+        ctx.lineTo(padX + 16, topY + chartH - 12);
+        ctx.closePath();
+        const areaGrad = ctx.createLinearGradient(0, topY, 0, topY + chartH);
+        areaGrad.addColorStop(0, 'rgba(52, 211, 153, 0.28)');
+        areaGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
+        ctx.fillStyle = areaGrad;
+        ctx.fill();
+
+        // Live KPI pill inside chart
+        const fps = (119.8 + Math.sin(lt * 3) * 0.2).toFixed(1);
+        const p99 = (2.2 + Math.cos(lt * 2.5) * 0.3).toFixed(1);
+        drawBottomCaption(`Frame Rate: ${fps} FPS  •  P99 Input: ${p99}ms  •  0 Dropped Frames`, '#6ee7b7');
+      }
+
+      function drawChapterEdgeDeploy(lt) {
+        const nodes = [
+          { x: 0.22, y: 0.44, label: 'iad1 • 11ms' },
+          { x: 0.48, y: 0.36, label: 'fra1 • 14ms' },
+          { x: 0.76, y: 0.46, label: 'hnd1 • 16ms' },
+          { x: 0.34, y: 0.66, label: 'gru1 • 15ms' },
+          { x: 0.64, y: 0.64, label: 'sin1 • 13ms' }
+        ];
+
+        // Connecting arcs between nodes
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const a = nodes[i];
+          const b = nodes[i + 1];
+          ctx.beginPath();
+          ctx.moveTo(a.x * cw, a.y * ch);
+          ctx.lineTo(b.x * cw, b.y * ch);
+          ctx.stroke();
+        }
+
+        // Pulsing edge nodes
+        nodes.forEach((n, idx) => {
+          const nx = n.x * cw;
+          const ny = n.y * ch;
+          const pulse = ((lt * 0.9 + idx * 0.28) % 1);
+
+          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - pulse) * 0.6})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(nx, ny, 8 + pulse * 26, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath();
+          ctx.arc(nx, ny, 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#e4e4e7';
+          ctx.font = '500 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.label, nx, ny + 22);
+        });
+        ctx.textAlign = 'left';
+
+        drawBottomCaption('310 Global Edge PoPs Active  •  Zero-Config Deployment Complete', '#7dd3fc');
+      }
+
+      function drawBottomCaption(text, accentColor) {
+        const barH = 36;
+        const barY = ch - barH - Math.max(14, ch * 0.05);
+        const barW = Math.min(cw - 32, 520);
+        const barX = (cw - barW) / 2;
+
+        ctx.fillStyle = 'rgba(17, 17, 20, 0.85)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
+        roundRect(ctx, barX, barY, barW, barH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = accentColor;
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, cw / 2, barY + barH / 2);
+        ctx.textAlign = 'left';
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function tick(ts) {
+        if (!isOpen) return;
+        if (!lastFrameTs) lastFrameTs = ts;
+        const dt = (ts - lastFrameTs) / 1000;
+        lastFrameTs = ts;
+
+        if (isPlaying && !isScrubbing) {
+          currentTime += dt * SPEEDS[speedIndex];
+          if (currentTime >= TOTAL_DURATION) {
+            currentTime = 0; // Loop smoothly
+          }
+          updateControlsUI();
+        }
+
+        renderFrame(currentTime);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function openModal() {
+        isOpen = true;
+        isPlaying = true;
+        lastFrameTs = 0;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+
+        resizeCanvas();
+        updateControlsUI();
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        if (!isOpen) return;
+        isOpen = false;
+        isPlaying = false;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        cancelAnimationFrame(rafId);
+        updateControlsUI();
+        openBtn.focus();
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        lastFrameTs = performance.now();
+        updateControlsUI();
+      }
+
+      function scrubToClientX(clientX) {
+        const rect = timeline.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        currentTime = ratio * TOTAL_DURATION;
+        updateControlsUI();
+        renderFrame(currentTime);
+      }
+
+      // Event Listeners
+      openBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      backdrop.addEventListener('click', closeModal);
+      playBtn.addEventListener('click', togglePlay);
+      stage.addEventListener('click', togglePlay);
+
+      speedBtn.addEventListener('click', () => {
+        speedIndex = (speedIndex + 1) % SPEEDS.length;
+        speedBtn.textContent = `${SPEEDS[speedIndex]}x`;
+      });
+
+      chapterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTime = parseFloat(btn.dataset.start || '0');
+          isPlaying = true;
+          lastFrameTs = performance.now();
+          updateControlsUI();
+          renderFrame(currentTime);
+        });
+      });
+
+      // Timeline Scrubbing (Pointer Events)
+      timeline.addEventListener('pointerdown', (e) => {
+        isScrubbing = true;
+        timeline.setPointerCapture(e.pointerId);
+        scrubToClientX(e.clientX);
+      });
+      timeline.addEventListener('pointermove', (e) => {
+        if (isScrubbing) scrubToClientX(e.clientX);
+      });
+      timeline.addEventListener('pointerup', (e) => {
+        if (isScrubbing) {
+          isScrubbing = false;
+          timeline.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      // Keyboard Support (Escape to close, Space to play/pause when open)
+      window.addEventListener('keydown', (e) => {
+        if (!isOpen) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeModal();
+        } else if (e.key === ' ' && document.activeElement !== closeBtn && document.activeElement !== speedBtn) {
+          e.preventDefault();
+          togglePlay();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (isOpen) resizeCanvas();
+      });
+    })();
+  </script>
+  
+  
+  
+</body>
+</html>
