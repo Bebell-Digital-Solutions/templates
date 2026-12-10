@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drift — zero-g weekend</title>
+  <meta name="description" content="Six minutes of weightless. A hero with a live tether: grab the astronaut and throw him." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overflow-x: clip;
+    }
+
+    html {
+      background: #020930;
+    }
+
+    body {
+      margin: 0;
+      color: #F2F2F2;
+      font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, p {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    .opacity-0 {
+      opacity: 0 !important;
+    }
+
+    /* Hero section */
+    .drift-hero {
+      position: relative;
+      height: 100svh;
+      min-height: 560px;
+      width: 100%;
+      overflow: hidden;
+      color: #F2F2F2;
+      background: radial-gradient(120% 90% at 72% 48%, #0B1A66 0%, #04103F 38%, #020930 70%);
+    }
+
+    .drift-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .drift-canvas--gl {
+      touch-action: none;
+    }
+
+    .drift-canvas--fg {
+      pointer-events: none;
+    }
+
+    /* Giant word between the stars and the tether */
+    .drift-word {
+      pointer-events: none;
+      position: absolute;
+      left: 4vw;
+      top: 24svh;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: "Archivo", sans-serif;
+      font-weight: 900;
+      line-height: 0.8;
+      letter-spacing: -0.03em;
+      font-stretch: 125%;
+      font-size: 23.5vw;
+      color: #F2F2F2;
+      animation: dr-in 1.2s cubic-bezier(.2, .7, .2, 1) both;
+    }
+
+    .drift-letter {
+      display: inline-block;
+      will-change: transform;
+    }
+
+    /* UI overlay */
+    .drift-ui {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      animation: dr-fade 1s .3s both;
+    }
+
+    .drift-nav {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      top: 20px;
+      display: flex;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .drift-logo {
+      pointer-events: auto;
+      font-family: "Archivo", sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-stretch: 125%;
+    }
+
+    .drift-links {
+      margin-left: auto;
+      margin-right: auto;
+      display: none;
+      gap: 40px;
+    }
+
+    .drift-links a {
+      pointer-events: auto;
+      opacity: 0.9;
+      transition: opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .drift-links a:hover {
+      opacity: 0.6;
+    }
+
+    .drift-nav-cta {
+      pointer-events: auto;
+      margin-left: auto;
+      border-radius: 9999px;
+      border: 1.5px solid currentColor;
+      padding: 8px 16px;
+      font-weight: 600;
+      transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+                  background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+                  border-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .drift-nav-cta:hover {
+      background-color: #F2F2F2;
+      color: #020930;
+    }
+
+    .drift-date {
+      position: absolute;
+      left: 20px;
+      top: 13svh;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      line-height: 1.7;
+      letter-spacing: 0.22em;
+      opacity: 0.85;
+    }
+
+    .drift-copy {
+      position: absolute;
+      bottom: 104px;
+      left: 20px;
+      width: 72vw;
+      font-size: 15px;
+      line-height: 1.5;
+      opacity: 0.85;
+    }
+
+    .drift-cta {
+      pointer-events: auto;
+      position: absolute;
+      bottom: 32px;
+      left: 20px;
+      border-radius: 9999px;
+      background-color: #FF5A1F;
+      padding: 13px 22px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #F2F2F2;
+      transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .drift-cta:hover {
+      transform: scale(1.03);
+    }
+
+    /* Live tether readout */
+    .drift-hud {
+      position: absolute;
+      right: 20px;
+      top: 13svh;
+      width: 132px;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+    }
+
+    .drift-hud-row {
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.7;
+    }
+
+    .drift-hud-row--drift {
+      margin-top: 8px;
+    }
+
+    .drift-hud-track {
+      margin-top: 8px;
+      height: 1px;
+      width: 100%;
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .drift-hud-bar {
+      display: block;
+      height: 1px;
+      width: 100%;
+      transform-origin: left;
+      background-color: #F2F2F2;
+      transition: background-color 300ms cubic-bezier(0.4, 0, 0.2, 1);
+      transform: scaleX(0);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Grab hint */
+    .drift-hint {
+      position: absolute;
+      left: 20px;
+      top: 37svh;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.24em;
+      opacity: 0.8;
+      transition: opacity 700ms cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .drift-hint-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drift-hint-dot {
+      height: 6px;
+      width: 6px;
+      border-radius: 9999px;
+      background-color: #FF5A1F;
+      animation: dr-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* Desktop (md: >= 768px) */
+    @media (min-width: 768px) {
+      .drift-word {
+        left: 2.6vw;
+        top: 38svh;
+        font-size: min(15.5vw, 29svh);
+      }
+
+      .drift-nav {
+        left: 48px;
+        right: 48px;
+        top: 32px;
+      }
+
+      .drift-links {
+        display: flex;
+      }
+
+      .drift-nav-cta {
+        margin-left: 0;
+      }
+
+      .drift-date {
+        left: 52px;
+        top: 120px;
+        font-size: 12px;
+      }
+
+      .drift-copy {
+        bottom: 13svh;
+        left: 52px;
+        width: 330px;
+        font-size: 17px;
+      }
+
+      .drift-cta {
+        bottom: 44px;
+        left: 52px;
+      }
+
+      .drift-hud {
+        top: auto;
+        bottom: 48px;
+        right: 52px;
+        width: 190px;
+        font-size: 11.5px;
+      }
+
+      .drift-hint {
+        left: auto;
+        right: 6vw;
+        top: 16svh;
+      }
+    }
+
+    @keyframes dr-in {
+      from { opacity: 0; transform: translateY(6%); letter-spacing: .04em; }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes dr-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes dr-pulse {
+      50% { opacity: 0.5; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      h1, nav { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="drift-root" class="drift-hero">
+      <canvas id="drift-stars" class="drift-canvas" aria-hidden="true"></canvas>
+
+      <!-- the giant word sits between the stars and the tether -->
+      <h1 id="drift-word" class="drift-word">
+        <span class="drift-letter">D</span><span class="drift-letter">R</span><span class="drift-letter">I</span><span class="drift-letter">F</span><span class="drift-letter">T</span>
+      </h1>
+
+      <canvas id="drift-gl" class="drift-canvas drift-canvas--gl" aria-label="An astronaut on a tether. Drag him and let go."></canvas>
+      <canvas id="drift-fg" class="drift-canvas drift-canvas--fg" aria-hidden="true"></canvas>
+
+      <!-- UI: clicks pass through to the canvas except on links -->
+      <div class="drift-ui">
+        <nav class="drift-nav">
+          <a href="#" class="drift-logo">DRIFT</a>
+          <div class="drift-links">
+            <a href="#">Flights</a>
+            <a href="#">Training</a>
+            <a href="#">Crew</a>
+            <a href="#">FAQ</a>
+          </div>
+          <a href="#" class="drift-nav-cta">Book a seat</a>
+        </nav>
+
+        <p class="drift-date">
+          Zero-G weekend<br />14 — 16 March
+        </p>
+
+        <p class="drift-copy">
+          Six minutes of weightless. You will remember every second.
+        </p>
+
+        <a href="#" class="drift-cta">
+          Book a seat · from $4,900
+        </a>
+
+
+
+        <!-- live tether readout -->
+        <div class="drift-hud">
+          <div class="drift-hud-row">
+            <span>Tether</span>
+            <span><span id="hud-t" class="tabular-nums">00.0</span> / 15 m</span>
+          </div>
+          <div class="drift-hud-track">
+            <span id="hud-bar" class="drift-hud-bar"></span>
+          </div>
+          <div class="drift-hud-row drift-hud-row--drift">
+            <span>Drift</span>
+            <span><span id="hud-v" class="tabular-nums">0.00</span> m/s</span>
+          </div>
+        </div>
+
+        <div id="drift-hint" class="drift-hint">
+          <span class="drift-hint-inner">
+            <span class="drift-hint-dot"></span>Grab him. Let go.
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+
+
+
+
+
+
+
+
+
+  <script type="module">
+    // DRIFT: a zero-g hero. Stars on a 2D canvas, the giant word in the DOM, and one
+    // three.js layer on top: a lit 3D tether (a verlet rope rebuilt as a tube every
+    // frame) clipped to the astronaut's backpack. Grab the astronaut and throw him:
+    // he spins from where you hold him, the tether goes taut and yanks him back.
+
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.185.1/build/three.module.js";
+
+    const IMG = "https://smartduke.studio/demo/drift/img/astronaut.webp";
+    const IW = 1406, IH = 1502; // picture size
+    const ATTACH = [0.0427, 0.3822]; // where the tether meets the backpack, as a fraction of the picture
+    const TETHER_M = 15; // the tether's real length, for the readout
+
+    const INTRO = 2.7; // seconds for the fly-in
+    // the astronaut as four circles (u, v, radius as a fraction of his width) for knocking letters
+    const BODY = [[0.25, 0.11, 0.12], [0.4, 0.38, 0.18], [0.66, 0.5, 0.19], [0.5, 0.84, 0.1]];
+    const WORD = "DRIFT";
+
+    const N = 44, SUB = 3, SIDES = 10; // rope points, curve steps per segment, tube sides
+    const M = (N - 1) * SUB + 1;
+
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+    const el = document.getElementById("drift-root");
+    const sc = document.getElementById("drift-stars");
+    const gc = document.getElementById("drift-gl");
+    const fc = document.getElementById("drift-fg");
+    const hudT = document.getElementById("hud-t");
+    const hudV = document.getElementById("hud-v");
+    const hudBar = document.getElementById("hud-bar");
+    const hint = document.getElementById("drift-hint");
+    const letters = Array.from(document.querySelectorAll("#drift-word .drift-letter"));
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ctx = sc.getContext("2d");
+    const fx2 = fc.getContext("2d");
+
+    /* ---------- three: camera in CSS px, y pointing down ---------- */
+    const renderer = new THREE.WebGLRenderer({ canvas: gc, antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
+    const scene = new THREE.Scene();
+    const cam = new THREE.OrthographicCamera(0, 1, 0, 1, 1, 4000);
+    cam.position.z = 1000;
+    scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x140c2a, 1.1));
+    const key = new THREE.DirectionalLight(0xfff3e4, 2.4);
+    key.position.set(-0.5, -1, 0.9);
+    scene.add(key);
+    const bounce = new THREE.DirectionalLight(0xff7a3d, 0.45);
+    bounce.position.set(1, 0.2, 0.3);
+    scene.add(bounce);
+
+    // tether tube: fixed topology, positions and normals rewritten each frame
+    const tPos = new Float32Array(M * SIDES * 3), tNor = new Float32Array(M * SIDES * 3);
+    const idx = [];
+    for (let i = 0; i < M - 1; i++) {
+      for (let j = 0; j < SIDES; j++) {
+        const a = i * SIDES + j, b = i * SIDES + ((j + 1) % SIDES), c = a + SIDES, d = b + SIDES;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    const tGeo = new THREE.BufferGeometry();
+    tGeo.setAttribute("position", new THREE.BufferAttribute(tPos, 3).setUsage(THREE.DynamicDrawUsage));
+    tGeo.setAttribute("normal", new THREE.BufferAttribute(tNor, 3).setUsage(THREE.DynamicDrawUsage));
+    tGeo.setIndex(idx);
+    const tMat = new THREE.MeshStandardMaterial({
+      color: 0xebe7df,
+      roughness: 0.36,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0
+    });
+    const tether = new THREE.Mesh(tGeo, tMat);
+    tether.frustumCulled = false;
+    scene.add(tether);
+
+    // astronaut: a flat picture that only moves and turns in the screen plane
+    const tex = new THREE.Texture();
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
+    tex.anisotropy = 4;
+    const aMat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0,
+      depthTest: false,
+      toneMapped: false,
+      side: THREE.DoubleSide
+    });
+    // a light sweep across the dark visor glass, every few seconds and after each throw
+    const glint = { value: -1 };
+    aMat.onBeforeCompile = (sh) => {
+      sh.uniforms.uGlint = glint;
+      sh.fragmentShader = "uniform float uGlint;\n" + sh.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+        vec2 vq = (vMapUv - vec2(0.255, 0.088)) / vec2(0.115, 0.08);
+        float glass = smoothstep(1.0, 0.75, length(vq)) * smoothstep(0.42, 0.16, dot(diffuseColor.rgb, vec3(0.333)));
+        float band = exp(-pow((vMapUv.x * 0.8 + vMapUv.y - uGlint) / 0.022, 2.0)) + 0.35 * exp(-pow((vMapUv.x * 0.8 + vMapUv.y - uGlint + 0.06) / 0.01, 2.0));
+        diffuseColor.rgb += glass * band * vec3(0.95, 0.97, 1.0) * 0.85;`);
+    };
+    const astro = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), aMat);
+    astro.renderOrder = 2;
+    scene.add(astro);
+
+    // alpha mask for picking the astronaut under the pointer
+    let mask = null;
+    const MW = 141, MH = 150;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.src = IMG;
+
+    /* ---------- state ---------- */
+    let W = 1, H = 1, mobile = false, aw = 1, ah = 1, I = 1, rad = 4, L = 1;
+    let hx = 0, hy = 0, ax = 0, ay = 0; // home of the astronaut, tether anchor
+    const A = { x: 0, y: 0, vx: 0, vy: 0, a: 0, w: 0 };
+    const px = new Float32Array(N), py = new Float32Array(N), pz = new Float32Array(N);
+    const ox = new Float32Array(N), oy = new Float32Array(N), oz = new Float32Array(N);
+    const sx = new Float32Array(M), sy = new Float32Array(M), sz = new Float32Array(M);
+    const drag = { on: false, rx: 0, ry: 0, tx: 0, ty: 0, id: -1 };
+    let grabbed = false, taut = 0, Lhome = 1, intro = 1, glintAt = 2.2;
+    const I0 = { x: 0, y: 0, a: 0 };
+
+    // letters: home box (relative to the section) and a floating offset
+    const LB = WORD.split("").map(() => ({ hx: 0, hy: 0, hw: 0, hh: 0, x: 0, y: 0, r: 0, vx: 0, vy: 0, vr: 0 }));
+    const measure = () => {
+      const h1 = letters[0]?.parentElement;
+      if (!h1) return;
+      letters.forEach((s, i) => {
+        if (!s) return;
+        LB[i].hw = s.offsetWidth / 2;
+        LB[i].hh = s.offsetHeight * 0.45;
+        LB[i].hx = h1.offsetLeft + s.offsetLeft + LB[i].hw;
+        LB[i].hy = h1.offsetTop + s.offsetTop + s.offsetHeight / 2;
+      });
+    };
+
+    const attach = () => {
+      const lx = (ATTACH[0] - 0.5) * aw, ly = (ATTACH[1] - 0.5) * ah, c = Math.cos(A.a), s = Math.sin(A.a);
+      return [A.x + lx * c - ly * s, A.y + lx * s + ly * c, lx * c - ly * s, lx * s + ly * c];
+    };
+
+    const layout = (first) => {
+      W = el.clientWidth;
+      H = el.clientHeight;
+      mobile = W < 768;
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(W, H, false);
+      sc.width = fc.width = Math.round(W * dpr);
+      sc.height = fc.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      fx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      measure();
+      cam.left = 0; cam.right = W; cam.top = 0; cam.bottom = H;
+      cam.updateProjectionMatrix();
+      aw = mobile ? W * 0.74 : Math.min(W * 0.37, H * 0.8 * IW / IH);
+      ah = aw * IH / IW;
+      hx = mobile ? W * 0.58 : W * 0.71;
+      hy = mobile ? H * 0.6 : H * 0.53;
+      ax = -30;
+      ay = mobile ? H * 0.8 : H * 0.6;
+      I = (aw * aw + ah * ah) / 12 * 0.7;
+      rad = Math.max(2.6, aw * 0.0105);
+      astro.scale.set(aw, ah, 1);
+
+      // home pose first, to size the tether
+      A.x = hx; A.y = hy; A.a = -0.04; A.vx = A.vy = A.w = 0;
+      let [tx, ty] = attach();
+      Lhome = L = Math.hypot(tx - ax, ty - ay) * 1.3;
+
+      // the fly-in starts off the right edge with the tether pulled straight across the page
+      intro = first && !reduce ? 0 : 1;
+      if (intro < 1) {
+        I0.x = A.x = W + aw * 0.62;
+        I0.y = A.y = hy - ah * (mobile ? 0.05 : 0.22);
+        I0.a = A.a = 0.6;
+        [tx, ty] = attach();
+      }
+      const d = Math.hypot(tx - ax, ty - ay);
+      if (intro < 1) L = d * 1.02;
+
+      // lay the rope as a lazy S between anchor and backpack; the solver lets it relax
+      const nx = -(ty - ay) / d, ny = (tx - ax) / d;
+      for (let i = 0; i < N; i++) {
+        const s = i / (N - 1), amp = Math.sin(s * Math.PI) * Math.sin(s * Math.PI * 2.4) * d * (intro < 1 ? 0.01 : 0.16);
+        px[i] = ox[i] = ax + (tx - ax) * s + nx * amp;
+        py[i] = oy[i] = ay + (ty - ay) * s + ny * amp;
+        pz[i] = oz[i] = Math.sin(s * 9) * d * 0.04;
+      }
+    };
+
+    /* ---------- physics ---------- */
+    const seg = () => L / (N - 1);
+    const step = (dt, t) => {
+      // astronaut
+      let fx = 0, fy = 0, tq = 0;
+      if (intro < 1) {
+        // scripted fly-in: ease home on an arc while turning upright; the tether reels with him
+        intro = Math.min(1, intro + dt / INTRO);
+        const e = 1 - Math.pow(1 - intro, 3), de = (3 * Math.pow(1 - intro, 2)) / INTRO, arc = ah * 0.14;
+        A.x = I0.x + (hx - I0.x) * e;
+        A.y = I0.y + (hy - I0.y) * e - Math.sin(e * Math.PI) * arc;
+        A.a = I0.a + (-0.04 - I0.a) * e;
+        A.vx = (hx - I0.x) * de;
+        A.vy = (hy - I0.y) * de - Math.cos(e * Math.PI) * Math.PI * de * arc;
+        A.w = (-0.04 - I0.a) * de;
+        const [bx0, by0] = attach();
+        L = Math.max(Lhome, Math.hypot(bx0 - ax, by0 - ay) * 1.02);
+      } else if (drag.on) {
+        const c = Math.cos(A.a), s = Math.sin(A.a);
+        const rx = drag.rx * c - drag.ry * s, ry = drag.rx * s + drag.ry * c;
+        const gx = A.x + rx, gy = A.y + ry;
+        fx = (drag.tx - gx) * 110 - A.vx * 16;
+        fy = (drag.ty - gy) * 110 - A.vy * 16;
+        tq = (rx * fy - ry * fx) / I;
+        A.w *= 1 - 3 * dt;
+      } else {
+        const wx = reduce ? 0 : Math.sin(t * 0.31) * aw * 0.035 + Math.sin(t * 0.17) * aw * 0.02;
+        const wy = reduce ? 0 : Math.cos(t * 0.23) * ah * 0.03;
+        fx = (hx + wx - A.x) * 0.9 - A.vx * 0.75;
+        fy = (hy + wy - A.y) * 0.9 - A.vy * 0.75;
+        // soft walls keep a thrown astronaut on the page
+        const mx = aw * 0.42, my = ah * 0.4;
+        const wall = (p, lo, hi, v) => (p < lo ? (lo - p) * 60 - v * 4 : p > hi ? (hi - p) * 60 - v * 4 : 0);
+        fx += wall(A.x, mx, W - mx, A.vx);
+        fy += wall(A.y, my, H - my, A.vy);
+        const aT = -0.04 + (reduce ? 0 : Math.sin(t * 0.21) * 0.07);
+        tq = -(A.a - aT) * 0.8 - A.w * 0.5;
+      }
+      if (intro >= 1) {
+        A.vx += fx * dt; A.vy += fy * dt; A.w += tq * dt;
+        const sp = Math.hypot(A.vx, A.vy), max = Math.max(W, H) * 1.3;
+        if (sp > max) { A.vx *= max / sp; A.vy *= max / sp; }
+        A.w = clamp(A.w, -7, 7);
+        A.x += A.vx * dt; A.y += A.vy * dt; A.a += A.w * dt;
+      }
+
+      // a moving astronaut knocks the letters; only momentum passes, so at rest he can overlap the T
+      if (Math.hypot(A.vx, A.vy) > aw * 0.3) {
+        const c = Math.cos(A.a), s = Math.sin(A.a);
+        for (const [u, v, rr] of BODY) {
+          const lx = (u - 0.5) * aw, ly = (v - 0.5) * ah, wx = A.x + lx * c - ly * s, wy = A.y + lx * s + ly * c, r = rr * aw;
+          const pvx = A.vx - A.w * (wy - A.y), pvy = A.vy + A.w * (wx - A.x);
+          for (const b of LB) {
+            const cx = b.hx + b.x, cy = b.hy + b.y;
+            const qx = clamp(wx, cx - b.hw, cx + b.hw), qy = clamp(wy, cy - b.hh, cy + b.hh);
+            const ex = qx - wx, ey = qy - wy, d = Math.hypot(ex, ey);
+            if (d >= r || d < 0.01) continue;
+            const nx = ex / d, ny = ey / d, rel = (pvx - b.vx) * nx + (pvy - b.vy) * ny;
+            if (rel <= 0) continue;
+            b.vx += nx * rel * 1.1; b.vy += ny * rel * 1.1;
+            b.vr += (((qx - cx) * ny - (qy - cy) * nx) * rel * 2.2) / (b.hw * b.hw + b.hh * b.hh);
+            A.vx -= nx * rel * 0.1; A.vy -= ny * rel * 0.1;
+          }
+        }
+      }
+
+      // tether: when it runs out, it pulls the backpack (and so spins him)
+      let [bx, by, rx, ry] = attach();
+      let dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy);
+      const lim = L * 0.97;
+      taut += ((len > lim && intro >= 1 ? 1 : 0) - taut) * 0.08;
+      if (len > lim && intro >= 1) {
+        const nx = dx / len, ny = dy / len;
+        A.x -= nx * (len - lim); A.y -= ny * (len - lim);
+        const vr = (A.vx - A.w * ry) * nx + (A.vy + A.w * rx) * ny;
+        if (vr > 0) {
+          const rn = rx * ny - ry * nx, j = -(1.35 * vr) / (1 + (rn * rn) / I);
+          A.vx += j * nx; A.vy += j * ny; A.w += (rn * j) / I;
+        }
+        [bx, by, rx, ry] = attach();
+        dx = bx - ax; dy = by - ay; len = Math.hypot(dx, dy);
+      }
+
+      // rope: verlet with a slow drifting current so the loops never sit still
+      const damp = 1 - 0.9 * dt, dt2 = dt * dt, k = reduce ? 0 : 1;
+      for (let i = 1; i < N - 1; i++) {
+        const vx = (px[i] - ox[i]) * damp, vy = (py[i] - oy[i]) * damp, vz = (pz[i] - oz[i]) * damp;
+        ox[i] = px[i]; oy[i] = py[i]; oz[i] = pz[i];
+        px[i] += vx + k * Math.sin(t * 0.7 + i * 0.45) * 18 * dt2;
+        py[i] += vy + k * Math.cos(t * 0.55 + i * 0.33) * 18 * dt2;
+        pz[i] += vz + (k * Math.sin(t * 0.6 + i * 0.29) * 40 - pz[i] * 0.6) * dt2;
+      }
+      const rest = seg();
+      for (let it = 0; it < 22; it++) {
+        px[0] = ax; py[0] = ay; pz[0] = 0;
+        px[N - 1] = bx; py[N - 1] = by; pz[N - 1] = 0;
+        for (let i = 0; i < N - 1; i++) {
+          const ex = px[i + 1] - px[i], ey = py[i + 1] - py[i], ez = pz[i + 1] - pz[i];
+          const d = Math.hypot(ex, ey, ez) || 1e-6, f = (d - rest) / d * 0.5;
+          const w0 = i === 0 ? 0 : 1, w1 = i + 1 === N - 1 ? 0 : 1, ws = w0 + w1 || 1;
+          px[i] += ex * f * 2 * w0 / ws; py[i] += ey * f * 2 * w0 / ws; pz[i] += ez * f * 2 * w0 / ws;
+          px[i + 1] -= ex * f * 2 * w1 / ws; py[i + 1] -= ey * f * 2 * w1 / ws; pz[i + 1] -= ez * f * 2 * w1 / ws;
+        }
+      }
+      ox[N - 1] = px[N - 1] = bx; oy[N - 1] = py[N - 1] = by;
+      return len;
+    };
+
+    /* ---------- tube from the rope ---------- */
+    const cr = (a, b, c, d, t) =>
+      0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+    const buildTube = () => {
+      let m = 0;
+      for (let i = 0; i < N - 1; i++) {
+        const i0 = Math.max(0, i - 1), i3 = Math.min(N - 1, i + 2);
+        for (let k = 0; k < SUB; k++) {
+          const t = k / SUB;
+          sx[m] = cr(px[i0], px[i], px[i + 1], px[i3], t);
+          sy[m] = cr(py[i0], py[i], py[i + 1], py[i3], t);
+          sz[m] = cr(pz[i0], pz[i], pz[i + 1], pz[i3], t);
+          m++;
+        }
+      }
+      sx[m] = px[N - 1]; sy[m] = py[N - 1]; sz[m] = pz[N - 1];
+      let nx = 0, ny = 0, nz = 1;
+      for (let i = 0; i < M; i++) {
+        const a = Math.max(0, i - 1), b = Math.min(M - 1, i + 1);
+        let tx = sx[b] - sx[a], ty = sy[b] - sy[a], tz = sz[b] - sz[a];
+        const tl = Math.hypot(tx, ty, tz) || 1; tx /= tl; ty /= tl; tz /= tl;
+        // parallel transport keeps the tube from twisting
+        const dp = nx * tx + ny * ty + nz * tz;
+        nx -= tx * dp; ny -= ty * dp; nz -= tz * dp;
+        let nl = Math.hypot(nx, ny, nz);
+        if (nl < 1e-4) { nx = -ty; ny = tx; nz = 0; nl = Math.hypot(nx, ny) || 1; }
+        nx /= nl; ny /= nl; nz /= nl;
+        const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
+        for (let j = 0; j < SIDES; j++) {
+          const th = (j / SIDES) * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+          const qx = nx * c + bx * s, qy = ny * c + by * s, qz = nz * c + bz * s, o = (i * SIDES + j) * 3;
+          tNor[o] = qx; tNor[o + 1] = qy; tNor[o + 2] = qz;
+          tPos[o] = sx[i] + qx * rad; tPos[o + 1] = sy[i] + qy * rad; tPos[o + 2] = sz[i] + qz * rad;
+        }
+      }
+      tGeo.attributes.position.needsUpdate = true;
+      tGeo.attributes.normal.needsUpdate = true;
+    };
+
+    /* ---------- stars ---------- */
+    const stars = Array.from({ length: 280 }, () => ({
+      x: Math.random(), y: Math.random(), r: 0.35 + Math.pow(Math.random(), 3) * 1.5,
+      z: 0.2 + Math.random() * 0.8, ph: Math.random() * 6.28, sp: 0.6 + Math.random() * 2,
+    }));
+    const drawStars = (t, dt) => {
+      ctx.clearRect(0, 0, W, H);
+      const offX = (A.x - hx) * 0.04, offY = (A.y - hy) * 0.04;
+      for (const s of stars) {
+        if (!reduce) { s.x -= s.z * dt * 0.006; if (s.x < -0.02) s.x += 1.04; }
+        const x = s.x * W - offX * s.z, y = s.y * H - offY * s.z;
+        const tw = reduce ? 0.8 : 0.55 + 0.45 * Math.sin(t * s.sp + s.ph);
+        ctx.globalAlpha = tw * (0.35 + s.z * 0.65);
+        ctx.fillStyle = s.r > 1.3 ? "#fff4e6" : "#dfe6ff";
+        ctx.beginPath(); ctx.arc(x, y, s.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    // a few out-of-focus specks drifting past in front of everything
+    const dust = Array.from({ length: 16 }, () => ({
+      x: Math.random(), y: Math.random(), r: 1.5 + Math.random() * 4.5,
+      z: 0.5 + Math.random(), a: 0.12 + Math.random() * 0.3
+    }));
+    const drawDust = (dt) => {
+      fx2.clearRect(0, 0, W, H);
+      const offX = (A.x - hx) * 0.12, offY = (A.y - hy) * 0.12;
+      for (const d of dust) {
+        if (!reduce) {
+          d.x -= d.z * dt * 0.02;
+          d.y += Math.sin(d.x * 9 + d.z) * dt * 0.002;
+          if (d.x < -0.05) { d.x = 1.05; d.y = Math.random(); }
+        }
+        const x = d.x * W - offX * d.z, y = d.y * H - offY * d.z, r = d.r * (mobile ? 0.7 : 1);
+        const g = fx2.createRadialGradient(x, y, 0, x, y, r * 2.2);
+        g.addColorStop(0, `rgba(235,240,255,${d.a})`);
+        g.addColorStop(0.45, `rgba(235,240,255,${d.a * 0.45})`);
+        g.addColorStop(1, "rgba(235,240,255,0)");
+        fx2.fillStyle = g;
+        fx2.beginPath();
+        fx2.arc(x, y, r * 2.2, 0, 6.283);
+        fx2.fill();
+      }
+    };
+
+    /* ---------- pointer ---------- */
+    const local = (cx, cy) => {
+      const r = gc.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
+      const dx = x - A.x, dy = y - A.y, c = Math.cos(A.a), s = Math.sin(A.a);
+      return { x, y, lx: dx * c + dy * s, ly: -dx * s + dy * c };
+    };
+    const hit = (lx, ly) => {
+      const u = lx / aw + 0.5, v = ly / ah + 0.5;
+      if (u < 0 || u > 1 || v < 0 || v > 1) return false;
+      if (!mask) return true;
+      return mask[(Math.floor(v * (MH - 1)) * MW + Math.floor(u * (MW - 1))) * 4 + 3] > 30;
+    };
+    const down = (e) => {
+      const p = local(e.clientX, e.clientY);
+      if (!hit(p.lx, p.ly)) return;
+      intro = 1;
+      drag.on = true; drag.id = e.pointerId; drag.rx = p.lx; drag.ry = p.ly; drag.tx = p.x; drag.ty = p.y;
+      gc.setPointerCapture(e.pointerId); gc.style.cursor = "grabbing";
+      if (!grabbed) { grabbed = true; hint?.classList.add("opacity-0"); }
+    };
+    const move = (e) => {
+      const p = local(e.clientX, e.clientY);
+      if (drag.on && e.pointerId === drag.id) { drag.tx = p.x; drag.ty = p.y; return; }
+      if (e.pointerType === "mouse") gc.style.cursor = hit(p.lx, p.ly) ? "grab" : "";
+    };
+    const up = (e) => {
+      if (!drag.on || e.pointerId !== drag.id) return;
+      drag.on = false; gc.style.cursor = "grab";
+      A.vx *= 1.15; A.vy *= 1.15; // a throw carries a little more than the hand
+      glintAt = t + 0.25;
+    };
+    // touches that land on the astronaut must not scroll the page
+    const tstart = (e) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      const p = local(touch.clientX, touch.clientY);
+      if (hit(p.lx, p.ly)) e.preventDefault();
+    };
+    gc.addEventListener("pointerdown", down);
+    gc.addEventListener("pointermove", move);
+    gc.addEventListener("pointerup", up);
+    gc.addEventListener("pointercancel", up);
+    gc.addEventListener("touchstart", tstart, { passive: false });
+
+    /* ---------- loop ---------- */
+    let raf = 0, last = 0, t = 0, acc = 0, ready = false, shown = 0, alive = true;
+    // re-lay only on a real size change (observe() fires once at once, which would cancel the fly-in)
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth !== W || el.clientHeight !== H) layout(false);
+    });
+    layout(true);
+    img.onload = () => {
+      tex.image = img;
+      tex.needsUpdate = true;
+      const mc = document.createElement("canvas");
+      mc.width = MW; mc.height = MH;
+      const mx = mc.getContext("2d");
+      mx.drawImage(img, 0, 0, MW, MH);
+      try { mask = mx.getImageData(0, 0, MW, MH).data; } catch { mask = null; }
+      ready = true;
+      el.dataset.ready = "1";
+      ro.observe(el);
+    };
+
+    let hudAt = 0, measured = false;
+    const frame = (now) => {
+      if (!alive) return;
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+      last = now;
+      if (!ready) return;
+      t += dt; acc += dt;
+      let len = 0;
+      while (acc >= 1 / 120) { len = step(1 / 120, t); acc -= 1 / 120; }
+      if (!len) { const [bx, by] = attach(); len = Math.hypot(bx - ax, by - ay); }
+      shown = Math.min(1, shown + dt / (reduce ? 0.01 : 1.4));
+      const e = 1 - Math.pow(1 - shown, 3);
+      aMat.opacity = e; tMat.opacity = e;
+      astro.position.set(A.x, A.y, 10);
+      astro.rotation.z = A.a;
+      buildTube();
+      drawStars(t, dt);
+      drawDust(dt);
+      // letters: zero-g bob, and a soft spring home after a knock
+      if (t > 1.3 && !measured) { measure(); measured = true; }
+      LB.forEach((b, i) => {
+        const bx = reduce ? 0 : Math.sin(t * 0.45 + i * 1.7) * H * 0.004;
+        const by = reduce ? 0 : Math.sin(t * 0.6 + i * 2.3) * H * 0.0055;
+        const br = reduce ? 0 : Math.sin(t * 0.38 + i * 1.1) * 0.012;
+        b.vx += (-(b.x - bx) * 3.2 - b.vx * 1.5) * dt;
+        b.vy += (-(b.y - by) * 3.2 - b.vy * 1.5) * dt;
+        b.vr += (-(b.r - br) * 3 - b.vr * 1.4) * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt; b.r += b.vr * dt;
+        const s = letters[i];
+        if (s) s.style.transform = `translate3d(${b.x.toFixed(2)}px,${b.y.toFixed(2)}px,0) rotate(${b.r.toFixed(4)}rad)`;
+      });
+      // visor glint every ~6 s
+      if (!reduce) {
+        if (t > glintAt + 1.2) glintAt = t + 4.5 + Math.random() * 2.5;
+        glint.value = t < glintAt ? -1 : -0.05 + (t - glintAt) * 0.6;
+      }
+      renderer.render(scene, cam);
+      if (now - hudAt > 90) {
+        hudAt = now;
+        const used = clamp(len / L, 0, 1);
+        if (hudT) hudT.textContent = (used * TETHER_M).toFixed(1).padStart(4, "0");
+        if (hudV) hudV.textContent = (Math.hypot(A.vx, A.vy) / aw * 1.8).toFixed(2);
+        if (hudBar) {
+          hudBar.style.transform = `scaleX(${used})`;
+          hudBar.style.background = taut > 0.5 ? "#FF5A1F" : "";
+        }
+      }
+    };
+    raf = requestAnimationFrame(frame);
+
+    window.addEventListener("pagehide", () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      gc.removeEventListener("pointerdown", down);
+      gc.removeEventListener("pointermove", move);
+      gc.removeEventListener("pointerup", up);
+      gc.removeEventListener("pointercancel", up);
+      gc.removeEventListener("touchstart", tstart);
+      tGeo.dispose(); tMat.dispose(); astro.geometry.dispose(); aMat.dispose(); tex.dispose(); renderer.dispose();
+    });
+  </script>
+</body>
+</html>
