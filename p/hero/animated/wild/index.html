@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WILD — Travel Rental Hero</title>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: local("Inter Variable"), local("Inter"),
+           url("https://rsms.me/inter/font-files/InterVariable.woff2") format("woff2-variations");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --fs: min(19.6vh, 13.2vw);
+      --bg-start: #ffffff;
+      --paper: #f2f2f1;
+      --ink: #1d1d1d;
+      --secondary: #3a3a3a;
+      --rule: #a9a9a6;
+      --btn: #1b1b1b;
+      --pill-placeholder: #d8d3cf;
+      --hairline-grey: #b9b9b9;
+      --pill-h: 1.81em;
+      --pill-w-final: 3.62em;
+      --side-margin: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-start);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-start);
+    }
+
+    /* Paper layer + flowing white S-curve strokes */
+    .paper-layer {
+      position: fixed;
+      inset: 0;
+      background-color: var(--paper);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .paper-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    
+    
+    
+
+    /* Floating pill glass top nav */
+    .top-nav {
+      position: fixed;
+      top: calc(var(--fs) * 0.14);
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      opacity: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+      width: calc(100% - (var(--fs) * 0.54));
+      max-width: 1200px;
+      padding: calc(var(--fs) * 0.12) calc(var(--fs) * 0.25);
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.56);
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      box-shadow:
+        0 10px 30px rgba(29, 29, 29, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      font-size: max(12px, calc(var(--fs) * 0.072));
+      font-weight: 450;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .nav-left-group {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .brand-logo-img {
+      width: 22px;
+      height: 22px;
+      display: block;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      font-size: 1.5em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.7em;
+      font-size: 1.1em;
+      color: var(--ink);
+    }
+
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .nav-links a:hover {
+      opacity: 0.65;
+    }
+
+    .nav-sep {
+      color: var(--secondary);
+      opacity: 0.7;
+      user-select: none;
+    }
+    
+    
+    
+    
+    
+    
+
+    /* Hero word + pill */
+    .hero {
+      position: fixed;
+      top: 43%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--fs) * 0.026);
+      font-size: var(--fs);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 0.8;
+      color: var(--ink);
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .word-part {
+      display: inline-block;
+      line-height: 0.8;
+    }
+
+    .pill {
+      position: relative;
+      height: var(--pill-h);
+      width: calc(var(--fs) * 0.012);
+      border-radius: 9999px;
+      overflow: hidden;
+      background-color: var(--pill-placeholder);
+      clip-path: inset(50% 0);
+      flex: 0 0 auto;
+      will-change: width, clip-path;
+    }
+
+    .pill-media-wrap {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 100%;
+      width: max(4.2em, var(--pill-w-final));
+      min-width: 100%;
+      pointer-events: none;
+    }
+
+    .pill-video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 1;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .hairline-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: var(--hairline-grey);
+      opacity: 1;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .pill-icon {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      width: 0.16em;
+      height: 0.16em;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      color: #ffffff;
+      opacity: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .pill-icon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .pill-icon--breeze {
+      left: 0.11em;
+      cursor: default;
+    }
+
+    .pill-icon--speaker {
+      right: 0.11em;
+    }
+
+    .speaker-waves {
+      transition: opacity 0.18s ease;
+    }
+
+    .pill-icon--speaker.is-muted .speaker-waves {
+      opacity: 0.25;
+    }
+
+    /* Footer */
+    .footer-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: calc(var(--fs) * 0.14);
+      padding: 0 calc(var(--fs) * 0.27) calc(var(--fs) * 0.22);
+      transform: translateY(160%);
+      opacity: 0;
+    }
+
+    .footer-copy {
+      width: calc(var(--fs) * 1.42);
+      flex: 0 0 auto;
+      margin: 0;
+      font-size: calc(var(--fs) * 0.066);
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      color: var(--secondary);
+    }
+
+    .footer-copy::first-letter {
+      float: left;
+      font-size: 2em;
+      font-weight: 650;
+      line-height: 0.2;
+      padding-top: 0.06em;
+      padding-right: 0.08em;
+      color: var(--ink);
+    }
+
+    .footer-rule-wrap {
+      flex: 1 1 auto;
+      align-self: center;
+      min-width: 24px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+    .footer-rule {
+      width: 100%;
+      height: 1px;
+      background-color: var(--rule);
+      transform: scaleX(0);
+      transform-origin: center center;
+    }
+
+    .cta-btn {
+      flex: 0 0 auto;
+      align-self: center;
+      border: 0;
+      border-radius: 9999px;
+      background-color: var(--btn);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: max(13px, calc(var(--fs) * 0.072));
+      font-weight: 500;
+      line-height: 1;
+      padding: calc(var(--fs) * 0.085) calc(var(--fs) * 0.17);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .cta-btn:hover {
+      opacity: 0.9;
+    }
+
+    .cta-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Phone layout (<= 720px) */
+    @media (max-width: 720px) {
+      :root {
+        --fs: min(34vw, 16.5vh);
+        --side-margin: 20px;
+      }
+
+      .top-nav {
+        top: 16px;
+        width: calc(100% - 40px);
+        padding: 8px 14px;
+        gap: 10px;
+        font-size: 12.5px;
+      }
+
+      .nav-left-group {
+        gap: 10px;
+      }
+
+      .brand-logo-img {
+        width: 18px;
+        height: 18px;
+      }
+
+      .nav-links--social {
+        display: none;
+      }
+
+      .hero {
+        top: 47%;
+        flex-direction: column;
+        gap: calc(var(--fs) * 0.03);
+        line-height: 0.82;
+      }
+
+      .word-part {
+        line-height: 0.82;
+      }
+
+      .pill {
+        width: calc(100vw - 40px);
+        height: calc((100vw - 40px) / 1.85);
+        clip-path: inset(0 50%);
+      }
+
+      .pill-media-wrap {
+        top: 0;
+        left: 0;
+        transform: none;
+        width: 100%;
+        height: calc((100vw - 40px) / 1.85);
+      }
+
+      .pill-icon {
+        width: 18px;
+        height: 18px;
+      }
+
+      .pill-icon--breeze {
+        left: 12px;
+      }
+
+      .pill-icon--speaker {
+        right: 12px;
+      }
+
+      .footer-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        padding: 0 20px 20px;
+      }
+
+      .footer-copy {
+        width: 100%;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .footer-mobile-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: 100%;
+      }
+
+      .cta-btn {
+        height: 38px;
+        padding: 0 18px;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+    }
+
+    @media (min-width: 721px) {
+      .footer-mobile-row {
+        display: contents;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+
+
+  <div class="scene" id="scene">
+    <div class="paper-layer" id="paperLayer" aria-hidden="true">
+      <svg class="paper-svg" id="paperSvg" viewBox="0 0 1440 960" preserveAspectRatio="none"></svg>
+    </div>
+
+    <header class="top-nav" id="topNav">
+      <div class="nav-left-group">
+        <a class="brand-mark" href="#top" aria-label="WILD Home">
+          <img
+            id="brandLogoImg"
+            class="brand-logo-img"
+            alt="WILD icon"
+            src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%231d1d1d'/%3E%3Ccircle cx='21' cy='10' r='3.5' fill='%23ffffff'/%3E%3Cpath d='M5 23 L12.5 13.5 L17.5 19.5 L21.5 15 L27.5 23 Z' fill='%23ffffff'/%3E%3C/svg%3E"
+          />
+          <span class="brand-name">WILD</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#home">Home</a>
+          <span class="nav-sep">·</span>
+          <a href="#features">Features</a>
+          <span class="nav-sep">·</span>
+          <a href="#templates">Templates</a>
+          <span class="nav-sep">·</span>
+          <a href="#contact">Contact Us</a>
+        </nav>
+      </div>
+
+      <nav class="nav-links nav-links--social" aria-label="Social">
+        <a href="#instagram">Instagram</a>
+        <span class="nav-sep">·</span>
+        <a href="#facebook">Facebook</a>
+      </nav>
+    </header>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <main class="hero" id="hero">
+      <span class="word-part" id="wordStart">WI</span>
+
+      <div class="pill" id="pill">
+        <div class="pill-media-wrap" id="pillMediaWrap">
+          <video
+            id="sceneVideo"
+            class="pill-video"
+            src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/175fbbcd-e50a-480c-bab2-ca16d4678322.mp4"
+            poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/726b168c-da47-4682-a255-cc3e02f89bae.jpg"
+            muted
+            playsinline
+            preload="auto"
+          ></video>
+        </div>
+
+        <div class="hairline-overlay" id="hairlineOverlay" aria-hidden="true"></div>
+
+        <span class="pill-icon pill-icon--breeze" id="breezeIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h10a3 3 0 1 0-3-3" />
+            <path d="M3 12h14a3 3 0 1 1-3 3" />
+            <path d="M3 16h7" />
+          </svg>
+        </span>
+
+        <button
+          type="button"
+          class="pill-icon pill-icon--speaker is-muted"
+          id="speakerBtn"
+          aria-label="Toggle sound waves"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H3v6h3l5 4V5z" />
+            <g class="speaker-waves">
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <span class="word-part" id="wordEnd">LD</span>
+    </main>
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    <footer class="footer-bar" id="footerBar">
+      <p class="footer-copy">
+        Embark on a wild ride around the world with our travel rental service. Discover breathtaking landscapes and hidden gems on your unforgettable journey.
+      </p>
+
+      <div class="footer-mobile-row">
+        <div class="footer-rule-wrap" aria-hidden="true">
+          <div class="footer-rule" id="footerRule"></div>
+        </div>
+
+        <button type="button" class="cta-btn" id="ctaBtn">Let's Get Wild</button>
+      </div>
+    </footer>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <script>
+    (function () {
+      const DURATION_MS = 2100;
+      const isPhone = () => window.innerWidth <= 720;
+      const prefersReducedMotion = () =>
+        window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const paperSvg = document.getElementById("paperSvg");
+      const paperLayer = document.getElementById("paperLayer");
+      const topNav = document.getElementById("topNav");
+      const hero = document.getElementById("hero");
+      const pill = document.getElementById("pill");
+      const hairlineOverlay = document.getElementById("hairlineOverlay");
+      const breezeIcon = document.getElementById("breezeIcon");
+      const speakerBtn = document.getElementById("speakerBtn");
+      const footerBar = document.getElementById("footerBar");
+      const footerRule = document.getElementById("footerRule");
+      const ctaBtn = document.getElementById("ctaBtn");
+      const video = document.getElementById("sceneVideo");
+
+      // Generate ~15 soft S-curve white strokes sweeping up and to the right
+      function buildPaperStrokes() {
+        paperSvg.innerHTML = "";
+        const count = 15;
+        for (let i = 0; i < count; i++) {
+          const t = i / (count - 1);
+          const startX = -140 + t * 1150;
+          const startY = 340 + t * 660;
+          const endX = startX + 520 + (i % 3) * 110;
+          const endY = startY - 340 - (i % 4) * 55;
+
+          const cp1x = startX + (endX - startX) * 0.32;
+          const cp1y = startY - 170;
+          const cp2x = startX + (endX - startX) * 0.68;
+          const cp2y = endY + 170;
+
+          const strokeWidth = (1.2 + ((i * 7) % 10) * 0.27).toFixed(2);
+          const opacity = (0.55 + ((i * 11) % 10) * 0.03).toFixed(2);
+
+          const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          path.setAttribute(
+            "d",
+            `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`
+          );
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "#ffffff");
+          path.setAttribute("stroke-width", strokeWidth);
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("opacity", opacity);
+          paperSvg.appendChild(path);
+        }
+      }
+
+      buildPaperStrokes();
+
+      // Seamless hard loop (no crossfade, no reverse)
+      video.muted = true;
+      function playHardLoop() {
+        video.pause();
+        try {
+          video.currentTime = 0.001;
+        } catch (_) {}
+        const p = video.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {});
+        }
+      }
+
+      video.addEventListener("ended", () => {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      });
+
+      video.addEventListener("timeupdate", () => {
+        if (video.duration && video.currentTime >= video.duration - 0.025) {
+          video.currentTime = 0;
+        }
+      });
+
+      // Recording mode helper (?rec=1)
+      const params = new URLSearchParams(window.location.search);
+      const isRecording = params.get("rec") === "1";
+
+      window.__recVideo = function (t) {
+        const dur = video.duration && isFinite(video.duration) && video.duration > 0 ? video.duration : 4.25;
+        const wrapped = ((Number(t) % dur) + dur) % dur;
+        const target = wrapped + 1 / 120;
+        try {
+          video.currentTime = Math.min(target, dur);
+        } catch (_) {}
+        return target;
+      };
+
+      let activeAnimations = [];
+      let isReplaying = false;
+
+      function clearAnimations() {
+        activeAnimations.forEach((anim) => {
+          try {
+            anim.cancel();
+          } catch (_) {}
+        });
+        activeAnimations = [];
+      }
+
+      function getFontSizePx() {
+        return parseFloat(getComputedStyle(hero).fontSize) || 120;
+      }
+
+      function getPhonePillHeightPx() {
+        return Math.max(40, (window.innerWidth - 40) / 1.85);
+      }
+
+      function applyFinalState() {
+        clearAnimations();
+        const fs = getFontSizePx();
+        const phone = isPhone();
+
+        paperLayer.style.opacity = "1";
+        topNav.style.opacity = "1";
+        topNav.style.transform = "translateX(-50%) translateY(0%)";
+        footerBar.style.opacity = "1";
+        footerBar.style.transform = "translateY(0%)";
+        footerRule.style.transform = "scaleX(1)";
+        hairlineOverlay.style.opacity = "0";
+        breezeIcon.style.opacity = "0.85";
+        speakerBtn.style.opacity = "0.85";
+
+        if (phone) {
+          const pillW = Math.max(120, window.innerWidth - 40);
+          const pillH = getPhonePillHeightPx();
+          hero.style.gap = `${(fs * 0.1).toFixed(2)}px`;
+          pill.style.width = `${pillW.toFixed(2)}px`;
+          pill.style.height = `${pillH.toFixed(2)}px`;
+          pill.style.clipPath = "inset(0 0% 0 0%)";
+        } else {
+          hero.style.gap = `${(fs * 0.085).toFixed(2)}px`;
+          pill.style.width = `${(fs * 3.62).toFixed(2)}px`;
+          pill.style.height = `${(fs * 1.81).toFixed(2)}px`;
+          pill.style.clipPath = "inset(0% 0)";
+        }
+      }
+
+      function runReveal(direction = 1, onComplete) {
+        clearAnimations();
+        const fs = getFontSizePx();
+        const phone = isPhone();
+
+        let widthKeyframes;
+        let clipKeyframes;
+        let gapKeyframes;
+
+        if (phone) {
+          const pillW = Math.max(120, window.innerWidth - 40);
+          const pillH = getPhonePillHeightPx();
+
+          pill.style.width = `${pillW.toFixed(2)}px`;
+          widthKeyframes = [
+            { height: "1.5px", offset: 0, easing: "cubic-bezier(.5,0,.3,1)" },
+            { height: "1.5px", offset: 0.14, easing: "cubic-bezier(.45,0,.3,1)" },
+            { height: `${(pillH * 0.1).toFixed(2)}px`, offset: 0.30, easing: "cubic-bezier(.4,0,.2,1)" },
+            { height: `${(pillH * 0.55).toFixed(2)}px`, offset: 0.58, easing: "cubic-bezier(.4,0,.2,1)" },
+            { height: `${pillH.toFixed(2)}px`, offset: 1 }
+          ];
+
+          clipKeyframes = [
+            { clipPath: "inset(0 50%)", offset: 0, easing: "cubic-bezier(.5,0,.3,1)" },
+            { clipPath: "inset(0 0%)", offset: 0.14 },
+            { clipPath: "inset(0 0%)", offset: 1 }
+          ];
+
+          gapKeyframes = [
+            { gap: `${(fs * 0.03).toFixed(2)}px`, offset: 0 },
+            { gap: `${(fs * 0.03).toFixed(2)}px`, offset: 0.14 },
+            { gap: `${(fs * 0.065).toFixed(2)}px`, offset: 0.58 },
+            { gap: `${(fs * 0.1).toFixed(2)}px`, offset: 1 }
+          ];
+        } else {
+          const w0 = `${(fs * 0.012).toFixed(2)}px`;
+          const w14 = `${(fs * 0.012).toFixed(2)}px`;
+          const w30 = `${(fs * 0.16).toFixed(2)}px`;
+          const w58 = `${(fs * 1.81).toFixed(2)}px`;
+          const w100 = `${(fs * 3.62).toFixed(2)}px`;
+
+          pill.style.height = `${(fs * 1.81).toFixed(2)}px`;
+          widthKeyframes = [
+            { width: w0, offset: 0, easing: "cubic-bezier(.5,0,.3,1)" },
+            { width: w14, offset: 0.14, easing: "cubic-bezier(.45,0,.3,1)" },
+            { width: w30, offset: 0.30, easing: "cubic-bezier(.4,0,.2,1)" },
+            { width: w58, offset: 0.58, easing: "cubic-bezier(.4,0,.2,1)" },
+            { width: w100, offset: 1 }
+          ];
+
+          clipKeyframes = [
+            { clipPath: "inset(50% 0)", offset: 0, easing: "cubic-bezier(.5,0,.3,1)" },
+            { clipPath: "inset(0% 0)", offset: 0.14 },
+            { clipPath: "inset(0% 0)", offset: 1 }
+          ];
+
+          gapKeyframes = [
+            { gap: `${(fs * 0.026).toFixed(2)}px`, offset: 0 },
+            { gap: `${(fs * 0.026).toFixed(2)}px`, offset: 0.14 },
+            { gap: `${(fs * 0.05).toFixed(2)}px`, offset: 0.58 },
+            { gap: `${(fs * 0.085).toFixed(2)}px`, offset: 1 }
+          ];
+        }
+
+        const hairlineKeyframes = [
+          { opacity: 1, offset: 0 },
+          { opacity: 1, offset: 0.14 },
+          { opacity: 0, offset: 0.30 },
+          { opacity: 0, offset: 1 }
+        ];
+
+        const paperKeyframes = [
+          { opacity: 0, offset: 0 },
+          { opacity: 0, offset: 0.45 },
+          { opacity: 1, offset: 0.78 },
+          { opacity: 1, offset: 1 }
+        ];
+
+        const navKeyframes = [
+          { transform: "translateX(-50%) translateY(-140%)", opacity: 0, offset: 0, easing: "cubic-bezier(.2,.8,.2,1)" },
+          { transform: "translateX(-50%) translateY(-140%)", opacity: 0, offset: 0.50, easing: "cubic-bezier(.2,.8,.2,1)" },
+          { transform: "translateX(-50%) translateY(0%)", opacity: 1, offset: 0.86 },
+          { transform: "translateX(-50%) translateY(0%)", opacity: 1, offset: 1 }
+        ];
+
+        const footerKeyframes = [
+          { transform: "translateY(160%)", opacity: 0, offset: 0 },
+          { transform: "translateY(160%)", opacity: 0, offset: 0.52 },
+          { transform: "translateY(0%)", opacity: 1, offset: 0.90 },
+          { transform: "translateY(0%)", opacity: 1, offset: 1 }
+        ];
+
+        const ruleKeyframes = [
+          { transform: "scaleX(0)", offset: 0 },
+          { transform: "scaleX(0)", offset: 0.40 },
+          { transform: "scaleX(1)", offset: 0.95 },
+          { transform: "scaleX(1)", offset: 1 }
+        ];
+
+        const iconKeyframes = [
+          { opacity: 0, offset: 0 },
+          { opacity: 0, offset: 0.80 },
+          { opacity: 0.85, offset: 1 }
+        ];
+
+        const opts = {
+          duration: DURATION_MS,
+          fill: "forwards"
+        };
+
+        const aWidth = pill.animate(widthKeyframes, opts);
+        const aClip = pill.animate(clipKeyframes, opts);
+        const aGap = hero.animate(gapKeyframes, opts);
+        const aHair = hairlineOverlay.animate(hairlineKeyframes, opts);
+        const aPaper = paperLayer.animate(paperKeyframes, opts);
+        const aNav = topNav.animate(navKeyframes, opts);
+        const aFooter = footerBar.animate(footerKeyframes, opts);
+        const aRule = footerRule.animate(ruleKeyframes, opts);
+        const aBreeze = breezeIcon.animate(iconKeyframes, opts);
+        const aSpeaker = speakerBtn.animate(iconKeyframes, opts);
+
+        activeAnimations = [aWidth, aClip, aGap, aHair, aPaper, aNav, aFooter, aRule, aBreeze, aSpeaker];
+
+        if (direction < 0) {
+          activeAnimations.forEach((anim) => anim.reverse());
+        }
+
+        aWidth.finished.then(() => {
+          if (direction > 0) {
+            applyFinalState();
+          }
+          if (typeof onComplete === "function") {
+            onComplete();
+          }
+        }).catch(() => {});
+      }
+
+      // Speaker icon toggles visual waves (clip remains silent)
+      speakerBtn.addEventListener("click", () => {
+        video.muted = true;
+        const isMuted = speakerBtn.classList.toggle("is-muted");
+        speakerBtn.setAttribute("aria-pressed", String(!isMuted));
+      });
+
+      // "Let's Get Wild" collapses back to hairline and reopens
+      ctaBtn.addEventListener("click", () => {
+        if (isReplaying) return;
+        isReplaying = true;
+        runReveal(-1, () => {
+          runReveal(1, () => {
+            isReplaying = false;
+          });
+        });
+      });
+
+      // Resize finishes any running animation and resets pill width/state
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        activeAnimations.forEach((anim) => {
+          try {
+            anim.finish();
+          } catch (_) {}
+        });
+        applyFinalState();
+        resizeTimer = setTimeout(() => {
+          buildPaperStrokes();
+          applyFinalState();
+        }, 60);
+      });
+
+      // Start once fonts are ready
+      const startExperience = () => {
+        if (prefersReducedMotion()) {
+          applyFinalState();
+          video.pause();
+          return;
+        }
+
+        playHardLoop();
+        runReveal(1, () => {
+          if (isRecording) {
+            setTimeout(() => {
+              runReveal(-1);
+            }, 4900 - DURATION_MS);
+          }
+        });
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(startExperience);
+      } else {
+        window.addEventListener("load", startExperience, { once: true });
+      }
+    })();
+  </script>
+</body>
+</html>
