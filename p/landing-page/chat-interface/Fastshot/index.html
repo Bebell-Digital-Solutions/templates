@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fastshot — Describe an app. We'll build it.</title>
+  
+  <meta name="description" content="Fastshot turns a written description into a working app.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&display=block" rel="stylesheet">
+  
+  <script>document.documentElement.classList.add('anim');</script>
+
+
+  
+  <style>
+    :root {
+      --u: min(0.06410256vw, 0.12400794vh);
+      --vu: 0.09920635vh;
+      --inset-top: 41;
+      --inset-bottom: 106;
+
+      --font-text: Inter, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-display: Inter, var(--font-text);
+
+      /* Nav */
+      --brand-x: 225;
+      --brand-y: 45;
+      --mark: 34;
+      --brand-gap: 12;
+      --brand-fs: 18.49;
+      --links-y: 50.5;
+      --links-gap: 50;
+      --links-fs: 21.69;
+      --cta-x: 1195;
+      --cta-y: 42;
+      --cta-w: 140;
+      --cta-h: 43;
+      --cta-r: 12;
+      --cta-fs: 15.70;
+      --cta-dy: 2;
+
+      /* Hero */
+      --hero-gap: 51;
+      --h1-y: 323;
+      --h1-fs: 36.25;
+      --display-ls: 0.0018em;
+      --nav-ls: -0.0115em;
+      --brand-ls: -0.0154em;
+      --cta-ls: -0.0127em;
+      --body-ls: 0.007em;
+      --label-ls: normal;
+      --model-ls: normal;
+      --proof-ls: 0.0065em;
+
+      --w-regular: 400;
+      --w-display-wght: 410;
+      --w-medium: 500;
+      --w-semibold: 600;
+      --w-display: var(--w-display-wght);
+      --w-nav: 400;
+      --w-brand: 500;
+      --w-cta: 520;
+      --w-body: var(--w-regular);
+      --w-label: var(--w-medium);
+      --w-model: var(--w-regular);
+      --w-proof: 480;
+
+      /* Composer */
+      --card-x: 425;
+      --card-y: 413;
+      --card-w: 708;
+      --card-h: 143;
+      --card-r: 26;
+      --ph-x: 452;
+      --ph-y: 446;
+      --ph-fs: 9.97;
+      --chips-x: 444;
+      --chips-y: 505;
+      --chip-h: 30;
+      --chip-r: 9;
+      --chip-fs: 9.0;
+      --chip-gap: 5.5;
+      --son-fs: 10.4;
+      --son-top: 15.5;
+      --chev-gap: 6.2;
+      --chev-x: 1013.5;
+      --chev-y: 522.3;
+      --att-x: 1043.2;
+      --att-y: 515.1;
+      --send-x: 1084;
+      --send-y: 507;
+      --send-d: 35;
+
+      /* Footer */
+      --by-y: 799;
+      --by-fs: 14.01;
+      --logo-y: 867;
+      --logo-gap: 62;
+
+      /* Easing */
+      --e-primary: cubic-bezier(.16, 1, .3, 1);
+      --e-soft: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    @supports (height: 100dvh) {
+      :root {
+        --u: min(0.06410256vw, 0.12400794dvh);
+        --vu: 0.09920635dvh;
+      }
+    }
+
+    @media (min-width: 1561px) {
+      :root {
+        --inset-top: 27;
+        --inset-bottom: 74;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    button, input, textarea {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+    }
+
+    img, svg {
+      display: block;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid #F8B285;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      overflow: hidden;
+      background: #0a0d12;
+      color: #fff;
+      font-family: var(--font-text);
+      font-synthesis: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: geometricPrecision;
+    }
+
+    /* Stage */
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background: #0a0d12;
+    }
+
+    .stage-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .frame {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      padding: calc(var(--inset-top) * var(--vu)) calc(225 * var(--u)) calc(var(--inset-bottom) * var(--vu));
+    }
+
+    .menu-toggle,
+    .sr-file {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Nav */
+    header.nav {
+      position: relative;
+      flex: none;
+      height: calc(43 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--brand-gap) * var(--u));
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: calc(var(--mark) * var(--u));
+      height: calc(var(--mark) * var(--u));
+      flex: none;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: calc(var(--brand-fs) * var(--u));
+      font-weight: var(--w-brand);
+      letter-spacing: var(--brand-ls);
+      line-height: 1;
+      transform: translateY(calc(1 * var(--u)));
+      font-variation-settings: "opsz" 32;
+      text-shadow: 0 calc(1 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .30);
+    }
+
+    .links {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc((var(--links-y) - 41) * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(var(--links-gap) * var(--u));
+    }
+
+    .links a {
+      font-family: var(--font-text);
+      font-size: calc(var(--links-fs) * var(--u));
+      font-weight: var(--w-nav);
+      letter-spacing: var(--nav-ls);
+      line-height: 1.2;
+      color: #fff;
+      text-shadow: 0 calc(1 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .32);
+      transition: opacity .18s ease;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .links a:hover {
+      opacity: .72;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: calc(var(--cta-w) * var(--u));
+      height: calc(var(--cta-h) * var(--u));
+      border-radius: calc(var(--cta-r) * var(--u));
+      font-family: var(--font-text);
+      font-size: calc(var(--cta-fs) * var(--u));
+      font-weight: var(--w-cta);
+      letter-spacing: var(--cta-ls);
+      line-height: 1;
+      color: #fff;
+      align-self: flex-start;
+      margin-top: calc((var(--cta-y) - 41) * var(--u));
+      background: linear-gradient(180deg, #3d3d3f 0%, #1d1d20 100%);
+      box-shadow: inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, .10), 0 calc(2 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, .28);
+      cursor: pointer;
+      transition: filter .18s ease, transform .12s ease;
+      white-space: nowrap;
+    }
+
+    .cta span {
+      display: inline-block;
+      transform: translateY(calc(var(--cta-dy) * var(--u)));
+    }
+
+    .cta:hover {
+      filter: brightness(1.16);
+    }
+
+    .cta:active {
+      transform: translateY(1px);
+    }
+
+    .burger,
+    .sheet {
+      display: none;
+    }
+
+    /* Hero */
+    main.hero {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--hero-gap) * var(--vu));
+      padding-bottom: calc(4 * var(--vu));
+      min-height: 0;
+    }
+
+    .h1 {
+      font-family: var(--font-display);
+      font-size: calc(var(--h1-fs) * var(--u));
+      font-weight: var(--w-display);
+      line-height: 1.10;
+      letter-spacing: var(--display-ls);
+      color: #fff;
+      text-align: center;
+      font-variation-settings: "opsz" 32;
+      text-shadow: 0 calc(2 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, .30);
+    }
+
+    /* Composer Card */
+    .card {
+      position: relative;
+      width: calc(var(--card-w) * var(--u));
+      height: calc(var(--card-h) * var(--u));
+      border-radius: calc(var(--card-r) * var(--u));
+      margin-right: calc(3 * var(--u));
+      background: rgba(41, 41, 43, .955);
+      backdrop-filter: blur(calc(26 * var(--u))) saturate(112%);
+      -webkit-backdrop-filter: blur(calc(26 * var(--u))) saturate(112%);
+      box-shadow: inset 0 0 0 1px rgba(214, 228, 255, .14), 0 calc(22 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, .30);
+      transition: box-shadow .2s ease;
+    }
+
+    .card:focus-within {
+      box-shadow: inset 0 0 0 1px rgba(248, 178, 133, .36), 0 calc(22 * var(--u)) calc(60 * var(--u)) rgba(0, 0, 0, .34);
+    }
+
+    .ph {
+      position: absolute;
+      left: calc((var(--ph-x) - var(--card-x)) * var(--u));
+      top: calc((var(--ph-y) - var(--card-y)) * var(--u));
+      right: calc(24 * var(--u));
+      height: calc(48 * var(--u));
+      width: calc(100% - (var(--ph-x) - var(--card-x) + 24) * var(--u));
+      color: #fff;
+      caret-color: #F49D70;
+      font-size: calc(var(--ph-fs) * var(--u));
+      font-weight: var(--w-body);
+      line-height: 1.35;
+      letter-spacing: var(--body-ls);
+      resize: none;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .ph::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ph::placeholder {
+      color: #8B8C8E;
+      opacity: 1;
+    }
+
+    .ph:focus-visible {
+      outline: none;
+    }
+
+    /* Toolbar Strip (Desktop Absolute Coordinates) */
+    .tools {
+      position: absolute;
+      left: calc((var(--chips-x) - var(--card-x)) * var(--u));
+      top: calc((var(--chips-y) - var(--card-y)) * var(--u));
+      right: calc((var(--card-x) + var(--card-w) - 1134) * var(--u));
+      height: calc(var(--chip-h) * var(--u));
+      display: flex;
+      align-items: center;
+    }
+
+    .chips {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--chip-gap) * var(--u));
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      width: calc(var(--cw) * var(--u));
+      height: calc(var(--chip-h) * var(--u));
+      padding-left: calc(var(--pl) * var(--u));
+      gap: calc(var(--ig) * var(--u));
+      border-radius: calc(var(--chip-r) * var(--u));
+      font-size: calc(var(--chip-fs) * var(--u));
+      font-weight: var(--w-label);
+      letter-spacing: var(--label-ls);
+      color: #909093;
+      line-height: 1;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .088) 0%, rgba(255, 255, 255, .050) 45%, rgba(255, 255, 255, .038) 100%);
+      border: 1px solid rgba(255, 255, 255, .05);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background .18s ease, color .18s ease, border-color .18s ease;
+    }
+
+    .chip:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .07));
+      color: #c8c8cb;
+    }
+
+    .chip.is-active {
+      background: linear-gradient(180deg, rgba(244, 157, 112, .22) 0%, rgba(232, 134, 84, .12) 100%);
+      border-color: rgba(248, 178, 133, .42);
+      color: #FBD3BA;
+    }
+
+    .chip span {
+      display: inline-block;
+      transform: translateY(calc(2 * var(--u)));
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chip svg {
+      flex: none;
+      height: auto;
+    }
+
+    .ic-screens {
+      width: calc(15.06 * var(--u));
+    }
+
+    .ic-figma {
+      width: calc(11.8 * var(--u));
+    }
+
+    .ic-theme {
+      width: calc(12.13 * var(--u));
+    }
+
+    /* Right Cluster (Desktop Absolute Coordinates) */
+    .right {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .right > * {
+      position: absolute;
+      pointer-events: auto;
+    }
+
+    .model {
+      left: calc((955 - 444 - 0.8) * var(--u));
+      top: calc(var(--son-top) * var(--u));
+      font-size: calc(var(--son-fs) * var(--u));
+      font-weight: var(--w-model);
+      letter-spacing: var(--model-ls);
+      color: #98999C;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: calc(var(--chev-gap) * var(--u));
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color .18s ease;
+    }
+
+    .model:hover,
+    .model[aria-expanded="true"] {
+      color: #e4e5e8;
+    }
+
+    .model svg {
+      width: calc(6.8 * var(--u));
+      height: auto;
+      flex: none;
+      transition: transform .18s ease;
+    }
+
+    .model[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .attach {
+      left: calc((1043.15 - 444) * var(--u));
+      top: calc((515.14 - 505) * var(--u));
+      color: #A9AAAD;
+      cursor: pointer;
+      transition: color .18s ease;
+      line-height: 0;
+    }
+
+    .attach:hover,
+    .attach.is-active {
+      color: #fff;
+    }
+
+    .attach.is-active {
+      color: #F8B285;
+    }
+
+    .attach svg {
+      width: calc(19.79 * var(--u));
+      height: auto;
+    }
+
+    .send {
+      left: calc((1084 - 444) * var(--u));
+      top: calc((507 - 505) * var(--u));
+      width: calc(var(--send-d) * var(--u));
+      height: calc(var(--send-d) * var(--u));
+      border-radius: 50%;
+      background: linear-gradient(163deg, #FBBC94 0%, #F49D70 46%, #E88654 100%);
+      box-shadow: 0 calc(3 * var(--u)) calc(12 * var(--u)) rgba(210, 110, 60, .34);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      cursor: pointer;
+      transition: filter .18s ease, transform .14s ease;
+    }
+
+    .send:hover {
+      filter: brightness(1.07);
+    }
+
+    .send:active {
+      transform: scale(.95);
+    }
+
+    .send svg {
+      width: calc(11.66 * var(--u));
+      height: auto;
+    }
+
+    /* Footer */
+    footer.proof {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: calc(52.3 * var(--vu));
+    }
+
+    .by {
+      font-family: var(--font-display);
+      font-size: calc(var(--by-fs) * var(--u));
+      font-weight: var(--w-proof);
+      letter-spacing: var(--proof-ls);
+      color: rgba(255, 255, 255, .95);
+      font-variation-settings: "opsz" 32;
+      text-shadow: 0 calc(1 * var(--u)) calc(12 * var(--u)) rgba(0, 0, 0, .35);
+      line-height: 1;
+    }
+
+    .logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--logo-gap) * var(--u));
+      color: #fff;
+      filter: drop-shadow(0 calc(1 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .30));
+    }
+
+    .logo-google {
+      width: calc(96.84 * var(--u));
+      height: auto;
+    }
+
+    .logo-cisco {
+      width: calc(67.29 * var(--u));
+      height: auto;
+    }
+
+    .logo-adobe {
+      width: calc(88.68 * var(--u));
+      height: auto;
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       INTERACTIVE POPOVERS, MODALS & TOAST (isolated from hero layout)
+       ════════════════════════════════════════════════════════════════ */
+    .popover {
+      position: fixed;
+      z-index: 40;
+      min-width: 210px;
+      padding: 6px;
+      border-radius: 14px;
+      background: rgba(28, 28, 31, .94);
+      backdrop-filter: blur(24px) saturate(120%);
+      -webkit-backdrop-filter: blur(24px) saturate(120%);
+      border: 1px solid rgba(214, 228, 255, .14);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, .48);
+      opacity: 0;
+      transform: translateY(6px) scale(.98);
+      pointer-events: none;
+      transition: opacity .16s ease, transform .16s ease;
+    }
+
+    .popover.is-open {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto;
+    }
+
+    .pop-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: #8B8C8E;
+      padding: 6px 10px 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .pop-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: #E4E4E7;
+      text-align: left;
+      cursor: pointer;
+      transition: background .14s ease, color .14s ease;
+    }
+
+    .pop-item:hover {
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+    }
+
+    .pop-item.is-selected {
+      background: rgba(244, 157, 112, .14);
+      color: #FBD3BA;
+    }
+
+    .pop-meta {
+      font-size: 11px;
+      color: #8B8C8E;
+    }
+
+    .pop-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex: none;
+      border: 1px solid rgba(255, 255, 255, .22);
+    }
+
+    .pop-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pop-form {
+      padding: 6px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 268px;
+    }
+
+    .pop-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .12);
+      font-size: 12.5px;
+      color: #fff;
+    }
+
+    .pop-input::placeholder {
+      color: #7D7E82;
+    }
+
+    .pop-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #161618;
+      background: linear-gradient(163deg, #FBBC94 0%, #F49D70 50%, #E88654 100%);
+      cursor: pointer;
+      transition: filter .15s ease;
+    }
+
+    .pop-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .pop-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, .08);
+      margin: 4px 0;
+    }
+
+    /* Modal Backdrop & Dialog */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(8, 10, 14, .62);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: min(100%, 560px);
+      max-height: min(86vh, 680px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      background: rgba(28, 28, 31, .96);
+      border: 1px solid rgba(214, 228, 255, .14);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, .58);
+      overflow: hidden;
+      transform: translateY(10px) scale(.98);
+      transition: transform .22s var(--e-primary);
+    }
+
+    .modal.modal-wide {
+      width: min(100%, 760px);
+    }
+
+    .modal-backdrop.is-open .modal {
+      transform: none;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #9A9BA0;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 18px 20px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #C9CAD0;
+    }
+
+    .example-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .example-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background .16s ease, border-color .16s ease;
+    }
+
+    .example-card:hover {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(248, 178, 133, .36);
+    }
+
+    .example-card strong {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .example-card span {
+      font-size: 12px;
+      color: #9A9BA0;
+      line-height: 1.4;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .info-box {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .info-box strong {
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .info-price {
+      font-size: 22px;
+      font-weight: 500;
+      color: #FBD3BA;
+      letter-spacing: -0.02em;
+    }
+
+    /* Builder Preview UI */
+    .build-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .build-pill {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .09);
+      color: #D4D5DA;
+    }
+
+    .build-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .035);
+      border: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .build-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #8B8C8E;
+      transition: color .2s ease;
+    }
+
+    .build-step.is-done {
+      color: #E4E4E7;
+    }
+
+    .build-step.is-running {
+      color: #FBD3BA;
+    }
+
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .2);
+      flex: none;
+    }
+
+    .build-step.is-done .step-dot {
+      background: #6EE7B7;
+    }
+
+    .build-step.is-running .step-dot {
+      background: #F49D70;
+      box-shadow: 0 0 0 4px rgba(244, 157, 112, .22);
+    }
+
+    .preview-shell {
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      background: #141519;
+      overflow: hidden;
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, .04);
+      border-bottom: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .preview-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .preview-dots i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .18);
+      display: block;
+    }
+
+    .preview-tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, .05);
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .preview-tab {
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: #9A9BA0;
+      cursor: pointer;
+    }
+
+    .preview-tab.is-active {
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+    }
+
+    .preview-canvas {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mini-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .mini-kpi {
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .07);
+    }
+
+    .mini-kpi small {
+      display: block;
+      font-size: 11px;
+      color: #8B8C8E;
+      margin-bottom: 4px;
+    }
+
+    .mini-kpi b {
+      font-size: 16px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .mini-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mini-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(255, 255, 255, .06);
+      font-size: 12.5px;
+      color: #E4E4E7;
+    }
+
+    .mini-row button {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(244, 157, 112, .16);
+      color: #FBD3BA;
+      cursor: pointer;
+    }
+
+    .code-view {
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #D4D5DA;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 60;
+      transform: translate(-50%, 14px);
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: rgba(28, 28, 31, .94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(214, 228, 255, .15);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .42);
+      font-size: 12.5px;
+      color: #F4F4F5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       TABLET (600–1180 wide AND height ≥ 600)
+       ════════════════════════════════════════════════════════════════ */
+    @media (min-width: 600px) and (max-width: 1180px) and (min-height: 600px) {
+      :root {
+        --u: 1px;
+      }
+
+      .frame {
+        padding: clamp(24px, 3.4vh, 44px) clamp(28px, 4.2vw, 60px) clamp(26px, 4.4vh, 56px);
+      }
+
+      header.nav {
+        height: auto;
+        min-height: 40px;
+      }
+
+      .brand {
+        gap: clamp(8px, 1vw, 12px);
+      }
+
+      .brand-mark {
+        width: clamp(26px, 3vw, 34px);
+        height: clamp(26px, 3vw, 34px);
+      }
+
+      .brand-name {
+        font-size: clamp(15px, 1.8vw, 18.5px);
+        transform: translateY(1px);
+      }
+
+      .links {
+        position: static;
+        transform: none;
+        gap: clamp(18px, 3.2vw, 42px);
+      }
+
+      .links a {
+        font-size: clamp(14px, 1.75vw, 19px);
+      }
+
+      .cta {
+        width: auto;
+        height: clamp(34px, 3.8vw, 42px);
+        padding: 0 clamp(14px, 1.8vw, 22px);
+        border-radius: 11px;
+        font-size: clamp(13px, 1.45vw, 15.5px);
+        margin-top: 0;
+        align-self: center;
+      }
+
+      .cta span {
+        transform: translateY(1px);
+      }
+
+      main.hero {
+        gap: clamp(24px, 4.2vh, 46px);
+        padding-bottom: 0;
+      }
+
+      .h1 {
+        font-size: clamp(27px, 4.3vw, 44px);
+        line-height: 1.12;
+        white-space: nowrap;
+      }
+
+      .card {
+        width: min(100%, clamp(516px, 74vw, 760px));
+        height: auto;
+        margin-right: 0;
+        padding: clamp(15px, 1.9vw, 24px);
+        border-radius: clamp(17px, 2.1vw, 26px);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(20px, 3.2vh, 44px);
+      }
+
+      .ph {
+        position: static;
+        width: 100%;
+        height: auto;
+        min-height: 24px;
+        font-size: clamp(11px, 1.35vw, 14px);
+        line-height: 1.4;
+      }
+
+      .tools {
+        position: static;
+        height: auto;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: clamp(10px, 1.4vw, 18px);
+      }
+
+      .chips {
+        flex-wrap: nowrap;
+        gap: clamp(6px, 0.85vw, 10px);
+      }
+
+      .chip {
+        width: auto;
+        height: clamp(29px, 3.4vh, 34px);
+        padding: 0 clamp(7px, 1vw, 13px);
+        gap: clamp(4px, 0.5vw, 6px);
+        font-size: clamp(9.6px, 1.12vw, 12.5px);
+        border-radius: 9px;
+      }
+
+      .chip span {
+        transform: none;
+      }
+
+      .ic-screens { width: clamp(13px, 1.4vw, 16px); }
+      .ic-figma   { width: clamp(10px, 1.1vw, 13px); }
+      .ic-theme   { width: clamp(11px, 1.15vw, 13px); }
+
+      .right {
+        position: static;
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        gap: 0;
+        pointer-events: auto;
+      }
+
+      .right > * {
+        position: static;
+      }
+
+      .model {
+        font-size: clamp(9.8px, 1.12vw, 12.5px);
+        gap: 6px;
+      }
+
+      .model svg {
+        width: 7px;
+      }
+
+      .attach {
+        margin-left: clamp(9px, 1.4vw, 20px);
+      }
+
+      .attach svg {
+        width: clamp(17px, 1.9vw, 21px);
+      }
+
+      .send {
+        margin-left: clamp(9px, 1.3vw, 18px);
+        width: clamp(32px, 3.5vw, 38px);
+        height: clamp(32px, 3.5vw, 38px);
+      }
+
+      .send svg {
+        width: clamp(11px, 1.2vw, 13px);
+      }
+
+      footer.proof {
+        gap: clamp(15px, 2.5vh, 30px);
+      }
+
+      .by {
+        font-size: clamp(12px, 1.4vw, 14.5px);
+      }
+
+      .logos {
+        gap: clamp(32px, 5vw, 58px);
+      }
+
+      .logo-google { width: clamp(72px, 8.5vw, 96px); }
+      .logo-cisco  { width: clamp(50px, 6vw, 68px); }
+      .logo-adobe  { width: clamp(66px, 7.8vw, 88px); }
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       COMPACT (Phone or short landscape)
+       ════════════════════════════════════════════════════════════════ */
+    @media (max-width: 599px), (max-height: 599px) and (max-width: 1180px) {
+      :root {
+        --u: 1px;
+      }
+
+      .frame {
+        padding:
+          max(18px, env(safe-area-inset-top))
+          max(clamp(18px, 5.2vw, 40px), env(safe-area-inset-right))
+          max(20px, env(safe-area-inset-bottom))
+          max(clamp(18px, 5.2vw, 40px), env(safe-area-inset-left));
+      }
+
+      header.nav {
+        height: auto;
+        min-height: 38px;
+      }
+
+      .brand {
+        gap: 10px;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+      }
+
+      .brand-name {
+        font-size: 17px;
+        transform: none;
+      }
+
+      .links,
+      header.nav .cta {
+        display: none;
+      }
+
+      .burger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, .10);
+        border: 1px solid rgba(255, 255, 255, .14);
+        cursor: pointer;
+        flex: none;
+        color: #fff;
+      }
+
+      .sheet {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.32s cubic-bezier(.4, 0, .2, 1);
+        overflow: hidden;
+        flex: none;
+      }
+
+      #menu:checked ~ .sheet {
+        grid-template-rows: 1fr;
+      }
+
+      .sheet-inner {
+        overflow: hidden;
+      }
+
+      .sheet-panel {
+        margin-top: 12px;
+        padding: 14px;
+        background: rgba(24, 24, 27, .86);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, .09);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .sheet-link {
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 400;
+        color: #fff;
+        line-height: 1.25;
+        transition: background .15s ease;
+      }
+
+      .sheet-link:hover {
+        background: rgba(255, 255, 255, .06);
+      }
+
+      .sheet-cta {
+        margin-top: 8px;
+        width: 100%;
+        height: 40px;
+        border-radius: 11px;
+        font-size: 15px;
+        font-weight: var(--w-cta);
+        letter-spacing: var(--cta-ls);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(180deg, #3d3d3f 0%, #1d1d20 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 2px 14px rgba(0, 0, 0, .28);
+      }
+
+      main.hero {
+        gap: clamp(22px, 4.5vh, 38px);
+        padding-bottom: 0;
+      }
+
+      .h1 {
+        width: 100%;
+        max-width: 15ch;
+        font-size: clamp(29px, 7.6vw, 50px);
+        line-height: 1.14;
+        letter-spacing: -.012em;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 600px;
+        height: auto;
+        margin-right: 0;
+        border-radius: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: clamp(16px, 4.6vh, 34px);
+        padding: clamp(13px, 3.4vw, 18px);
+      }
+
+      .ph {
+        position: static;
+        width: 100%;
+        height: auto;
+        min-height: 24px;
+        font-size: clamp(12px, 3.2vw, 14px);
+        line-height: 1.35;
+      }
+
+      .tools {
+        position: static;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .chips {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chip {
+        width: auto;
+        height: 30px;
+        padding: 0 10px;
+        gap: 5px;
+        font-size: 11px;
+        border-radius: 9px;
+      }
+
+      .chip span {
+        transform: none;
+      }
+
+      .ic-screens { width: 14px; }
+      .ic-figma   { width: 11px; }
+      .ic-theme   { width: 12px; }
+
+      .right {
+        position: static;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        pointer-events: auto;
+      }
+
+      .right > * {
+        position: static;
+      }
+
+      .model {
+        font-size: 12px;
+        gap: 6px;
+      }
+
+      .model svg {
+        width: 7px;
+      }
+
+      .attach {
+        margin-left: auto;
+      }
+
+      .attach svg {
+        width: 20px;
+      }
+
+      .send {
+        margin-left: 14px;
+        width: 40px;
+        height: 40px;
+      }
+
+      .send svg {
+        width: 13px;
+      }
+
+      footer.proof {
+        gap: 16px;
+      }
+
+      .by {
+        font-size: 12.5px;
+      }
+
+      .logos {
+        gap: clamp(22px, 7vw, 44px);
+      }
+
+      .logo-google { width: clamp(64px, 18vw, 84px); }
+      .logo-cisco  { width: clamp(46px, 13vw, 60px); }
+      .logo-adobe  { width: clamp(60px, 17vw, 78px); }
+
+      .mini-kpi-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1180px) and (max-height: 560px) {
+      main.hero {
+        gap: 16px;
+      }
+
+      .h1 {
+        font-size: clamp(24px, 5.4vh, 34px);
+      }
+
+      footer.proof {
+        gap: 10px;
+        padding-top: 10px;
+      }
+    }
+
+    /* ════════════════════════════════════════════════════════════════
+       ENTRANCE ANIMATION
+       ════════════════════════════════════════════════════════════════ */
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes e-settle-down {
+        from { opacity: 0; transform: translateY(calc(-5 * var(--u))); }
+        to   { opacity: 1; transform: none; }
+      }
+
+      @keyframes e-settle-up {
+        from { opacity: 0; transform: translateY(calc(6 * var(--u))); }
+        to   { opacity: 1; transform: none; }
+      }
+
+      @keyframes e-mark {
+        from { transform: scale(.9); }
+        to   { transform: none; }
+      }
+
+      @keyframes e-focus {
+        from { opacity: 0; transform: translateY(calc(14 * var(--u))); filter: blur(calc(6 * var(--u))); }
+        to   { opacity: 1; transform: none; filter: blur(0); }
+      }
+
+      @keyframes e-panel {
+        from { opacity: 0; transform: translateY(calc(18 * var(--u))) scale(.985); }
+        to   { opacity: 1; transform: none; }
+      }
+
+      @keyframes e-populate {
+        from { opacity: 0; transform: translateY(calc(4 * var(--u))); }
+        to   { opacity: 1; transform: none; }
+      }
+
+      @keyframes e-send {
+        from { transform: scale(.82); }
+        to   { transform: none; }
+      }
+
+      .anim .brand                { animation: e-settle-down .58s var(--e-soft)    .06s both; }
+      .anim .brand-mark           { animation: e-mark        .62s var(--e-primary) .06s both; }
+      .anim .links a:nth-child(1) { animation: e-settle-down .50s var(--e-soft)    .16s both; }
+      .anim .links a:nth-child(2) { animation: e-settle-down .50s var(--e-soft)    .21s both; }
+      .anim .links a:nth-child(3) { animation: e-settle-down .50s var(--e-soft)    .26s both; }
+      .anim .links a:nth-child(4) { animation: e-settle-down .50s var(--e-soft)    .31s both; }
+      .anim header.nav .cta       { animation: e-settle-down .55s var(--e-soft)    .34s both; }
+      .anim .h1                   { animation: e-focus      1.00s var(--e-primary) .30s both; will-change: transform, opacity; }
+      .anim .card                 { animation: e-panel       .90s var(--e-primary) .62s both; will-change: transform, opacity; }
+      .anim .ph                   { animation: e-populate    .50s var(--e-soft)    .88s both; }
+      .anim .chips                { animation: e-populate    .50s var(--e-soft)    .94s both; }
+      .anim .right                { animation: e-populate    .50s var(--e-soft)   1.00s both; }
+      .anim .send                 { animation: e-send        .50s var(--e-primary) 1.00s both; }
+      .anim .by                   { animation: e-settle-up   .55s var(--e-soft)   1.08s both; }
+      .anim .logos > :nth-child(1){ animation: e-settle-up   .55s var(--e-soft)   1.16s both; }
+      .anim .logos > :nth-child(2){ animation: e-settle-up   .55s var(--e-soft)   1.22s both; }
+      .anim .logos > :nth-child(3){ animation: e-settle-up   .55s var(--e-soft)   1.28s both; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <video
+      class="stage-video"
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260826_124724_bc041163-d651-425f-aea3-2acc1efc2c96.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      aria-hidden="true"
+    ></video>
+
+    <div class="frame">
+      <input type="checkbox" id="menu" class="menu-toggle" aria-hidden="true">
+      <input type="file" id="screensInput" class="sr-file" accept="image/*" multiple>
+      <input type="file" id="filesInput" class="sr-file" multiple>
+
+      <header class="nav">
+        <a href="#" class="brand" id="brandHome" aria-label="Fastshot home">
+          <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true">
+            <circle cx="17" cy="17" r="17" fill="#9C86CE"/>
+            <circle cx="17" cy="17" r="8.6" fill="#FFFFFF"/>
+            <circle cx="17" cy="17" r="3.7" fill="#151519"/>
+          </svg>
+          <span class="brand-name">Fastshot</span>
+        </a>
+
+        <nav class="links" aria-label="Primary">
+          <a href="#features" data-modal="features">Features</a>
+          <a href="#examples" data-modal="examples">Examples</a>
+          <a href="#pricing" data-modal="pricing">Pricing</a>
+          <a href="#docs" data-modal="docs">Docs</a>
+        </nav>
+
+        <a href="#start" class="cta" data-modal="start"><span>Get Started</span></a>
+
+        <label for="menu" class="burger" aria-label="Toggle menu">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="none" aria-hidden="true">
+            <rect y="1" width="17" height="1.8" rx="0.9" fill="currentColor"/>
+            <rect y="9.2" width="17" height="1.8" rx="0.9" fill="currentColor"/>
+          </svg>
+        </label>
+      </header>
+
+      <div class="sheet" aria-label="Mobile menu">
+        <div class="sheet-inner">
+          <div class="sheet-panel">
+            <a href="#features" class="sheet-link" data-modal="features">Features</a>
+            <a href="#examples" class="sheet-link" data-modal="examples">Examples</a>
+            <a href="#pricing" class="sheet-link" data-modal="pricing">Pricing</a>
+            <a href="#docs" class="sheet-link" data-modal="docs">Docs</a>
+            <a href="#start" class="sheet-cta" data-modal="start">Get Started</a>
+          </div>
+        </div>
+      </div>
+
+      <main class="hero">
+        <h1 class="h1">Describe an app. We'll build it.</h1>
+
+        <form class="card" id="composerForm">
+          <textarea
+            id="promptInput"
+            class="ph"
+            rows="2"
+            aria-label="Describe the app you want to build"
+            placeholder="Build a fintech tracking app with bank level privacy and..."
+          ></textarea>
+
+          <div class="tools">
+            <div class="chips">
+              <button type="button" class="chip" id="btnScreens" style="--cw:107;--pl:12;--ig:3.7">
+                <svg class="ic-screens" viewBox="0 0 16 14" fill="currentColor" aria-hidden="true">
+                  <path d="M3 1.5C3 0.67 3.67 0 4.5 0h9C14.33 0 15 0.67 15 1.5v7c0 0.83-0.67 1.5-1.5 1.5H13V3.5C13 2.67 12.33 2 11.5 2H3V1.5Z"/>
+                  <path d="M1.5 3.5C0.67 3.5 0 4.17 0 5v7.5C0 13.33 0.67 14 1.5 14h9c0.83 0 1.5-0.67 1.5-1.5V5c0-0.83-0.67-1.5-1.5-1.5h-9Zm2.3 2.1a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Zm6.4 6.2H1.8l2.2-2.9 1.6 1.9 2.2-2.8 2.4 3.8Z"/>
+                </svg>
+                <span id="screensLabel">Attach Screens</span>
+              </button>
+
+              <button type="button" class="chip" id="btnFigma" style="--cw:108;--pl:16;--ig:3.9" aria-expanded="false">
+                <svg class="ic-figma" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true">
+                  <path d="M3 18a3 3 0 0 0 3-3v-3H3a3 3 0 0 0 0 6Zm0-6h3V6H3a3 3 0 0 0 0 6Zm0-6h3V0H3a3 3 0 0 0 0 6Zm3 0h3a3 3 0 1 0 0-6H6v6Zm6 3a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/>
+                </svg>
+                <span id="figmaLabel">Attach a Figma</span>
+              </button>
+
+              <button type="button" class="chip" id="btnTheme" style="--cw:107;--pl:15.8;--ig:2.9" aria-expanded="false">
+                <svg class="ic-theme" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+                  <path d="M7 0.5C3.41 0.5 0.5 3.24 0.5 6.65c0 3.41 2.91 6.85 6.5 6.85 1.18 0 1.98-0.78 1.98-1.76 0-0.44-0.16-0.84-0.43-1.15-0.26-0.3-0.41-0.68-0.41-1.08 0-0.96 0.78-1.74 1.74-1.74h1.18c1.35 0 2.44-1.09 2.44-2.44C13.5 2.52 10.59 0.5 7 0.5ZM3.6 6.8a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1Zm2.1-2.5a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1Zm3.1 0a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1Zm2.1 2.5a1.05 1.05 0 1 1 0-2.1 1.05 1.05 0 0 1 0 2.1Z"/>
+                </svg>
+                <span id="themeLabel">Today's Theme</span>
+              </button>
+            </div>
+
+            <div class="right">
+              <button type="button" class="model" id="btnModel" aria-haspopup="listbox" aria-expanded="false">
+                <span id="modelLabel">Sonnet 4.5</span>
+                <svg viewBox="0 0 8 5" fill="none" aria-hidden="true">
+                  <path d="M1 1l3 3 3-3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <button type="button" class="attach" id="btnAttach" aria-label="Attach file" title="Attach file">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <button type="submit" class="send" id="btnSend" aria-label="Build it" title="Build it">
+                <svg viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+                  <path d="M7 0.5a1 1 0 0 1 .72.3l5.5 5.6a1 1 0 1 1-1.44 1.4L8 3.96V14.5a1 1 0 1 1-2 0V3.96L2.22 7.8A1 1 0 1 1 .78 6.4l5.5-5.6A1 1 0 0 1 7 .5Z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </form>
+      </main>
+
+      <footer class="proof">
+        <p class="by">Built by engineers from</p>
+        <div class="logos" aria-label="Google, Cisco, Adobe">
+          <svg class="logo-google" viewBox="0 0 116 38" fill="currentColor" role="img" aria-label="Google">
+            <path d="M15.1 29.8C7.0 29.8 0.2 23.2 0.2 15.1S7.0 0.4 15.1 0.4c4.5 0 7.7 1.8 10.1 4.1l-2.8 2.8c-1.7-1.6-4.1-2.9-7.3-2.9-5.9 0-10.5 4.8-10.5 10.7s4.6 10.7 10.5 10.7c3.8 0 6.0-1.5 7.4-2.9 1.1-1.1 1.9-2.8 2.2-5.1h-9.6v-4.0h13.5c0.1 0.7 0.2 1.6 0.2 2.5 0 3.0-0.8 6.8-3.5 9.5-2.6 2.7-5.9 4.0-10.2 4.0Z"/>
+            <path d="M48.5 20.3c0 5.5-4.3 9.5-9.5 9.5s-9.5-4.0-9.5-9.5c0-5.5 4.3-9.5 9.5-9.5s9.5 4.0 9.5 9.5Zm-4.2 0c0-3.4-2.5-5.8-5.3-5.8s-5.3 2.4-5.3 5.8 2.5 5.8 5.3 5.8 5.3-2.4 5.3-5.8Z"/>
+            <path d="M69.1 20.3c0 5.5-4.3 9.5-9.5 9.5s-9.5-4.0-9.5-9.5c0-5.5 4.3-9.5 9.5-9.5s9.5 4.0 9.5 9.5Zm-4.2 0c0-3.4-2.5-5.8-5.3-5.8s-5.3 2.4-5.3 5.8 2.5 5.8 5.3 5.8 5.3-2.4 5.3-5.8Z"/>
+            <path d="M89.1 11.4v17.1c0 7.0-4.1 9.9-9.0 9.9-4.6 0-7.4-3.1-8.4-5.6l3.6-1.5c0.6 1.5 2.2 3.3 4.8 3.3 3.1 0 5.0-1.9 5.0-5.6v-1.4h-0.1c-0.9 1.1-2.7 2.1-5.0 2.1-4.8 0-9.1-4.2-9.1-9.5s4.3-9.5 9.1-9.5c2.3 0 4.1 1.0 5.0 2.1h0.1v-1.5h4.0Zm-3.7 9.0c0-3.3-2.2-5.8-5.1-5.8s-5.3 2.4-5.3 5.8 2.4 5.7 5.3 5.7 5.1-2.4 5.1-5.7Z"/>
+            <path d="M96.1 1.4v27.9h-4.1V1.4h4.1Z"/>
+            <path d="M112.1 23.4l3.2 2.2c-1.0 1.5-3.6 4.2-7.9 4.2-5.4 0-9.4-4.2-9.4-9.5 0-5.7 4.1-9.5 9.0-9.5 4.9 0 7.4 3.9 8.2 6.0l0.4 1.1-12.8 5.3c1.0 1.9 2.5 2.9 4.6 2.9 2.1 0 3.6-1.1 4.7-2.7Zm-10.0-3.4l8.5-3.5c-0.5-1.2-1.9-2.0-3.5-2.0-2.1 0-5.1 1.9-5.0 5.5Z"/>
+          </svg>
+
+          <svg class="logo-cisco" viewBox="0 0 88 46" fill="currentColor" role="img" aria-label="Cisco">
+            <rect x="4"    y="12" width="3.8" height="9"  rx="1.9"/>
+            <rect x="13.5" y="7"  width="3.8" height="14" rx="1.9"/>
+            <rect x="23"   y="1"  width="3.8" height="22" rx="1.9"/>
+            <rect x="32.5" y="7"  width="3.8" height="14" rx="1.9"/>
+            <rect x="42"   y="12" width="3.8" height="9"  rx="1.9"/>
+            <rect x="51.5" y="7"  width="3.8" height="14" rx="1.9"/>
+            <rect x="61"   y="1"  width="3.8" height="22" rx="1.9"/>
+            <rect x="70.5" y="7"  width="3.8" height="14" rx="1.9"/>
+            <rect x="80"   y="12" width="3.8" height="9"  rx="1.9"/>
+            <path d="M19.8 43.2c-1.1 0.5-2.6 0.9-4.4 0.9-5.3 0-8.9-3.4-8.9-8.3s3.6-8.3 8.9-8.3c1.8 0 3.3 0.4 4.4 0.9v3.6c-1.1-0.7-2.4-1.1-3.9-1.1-3.1 0-5.3 2.0-5.3 4.9s2.2 4.9 5.3 4.9c1.5 0 2.8-0.4 3.9-1.1v3.6Z"/>
+            <rect x="24.2" y="27.9" width="3.8" height="15.8"/>
+            <path d="M43.0 31.4c-1.2-0.5-2.6-0.8-4.0-0.8-1.6 0-2.6 0.5-2.6 1.4 0 1.0 1.2 1.3 2.9 1.8 3.2 0.9 5.1 2.1 5.1 4.8 0 3.6-2.9 5.5-7.1 5.5-1.9 0-3.8-0.4-5.1-1.0v-3.5c1.3 0.7 3.0 1.2 4.6 1.2 2.1 0 3.3-0.6 3.3-1.7 0-1.0-0.9-1.4-2.9-2.0-3.0-0.9-4.9-2.0-4.9-4.8 0-3.2 2.6-5.1 6.5-5.1 1.6 0 3.1 0.3 4.2 0.7v3.5Z"/>
+            <path d="M60.4 43.2c-1.1 0.5-2.6 0.9-4.4 0.9-5.3 0-8.9-3.4-8.9-8.3s3.6-8.3 8.9-8.3c1.8 0 3.3 0.4 4.4 0.9v3.6c-1.1-0.7-2.4-1.1-3.9-1.1-3.1 0-5.3 2.0-5.3 4.9s2.2 4.9 5.3 4.9c1.5 0 2.8-0.4 3.9-1.1v3.6Z"/>
+            <path d="M72.7 27.5c5.1 0 8.8 3.4 8.8 8.3s-3.7 8.3-8.8 8.3-8.8-3.4-8.8-8.3 3.7-8.3 8.8-8.3Zm0 13.1c2.8 0 4.8-2.0 4.8-4.8s-2.0-4.8-4.8-4.8-4.8 2.0-4.8 4.8 2.0 4.8 4.8 4.8Z"/>
+          </svg>
+
+          <svg class="logo-adobe" viewBox="0 0 112 28" fill="currentColor" role="img" aria-label="Adobe">
+            <path d="M18.6 1H29v26L18.6 1ZM10.4 1H0v26L10.4 1Zm4.1 9.6L21.2 27h-4.5l-2.0-5.2h-4.8l4.6-11.2Z"/>
+            <path d="M48.0 21.8h-7.2l-1.5 4.2h-3.8l7.0-18.8h3.9l7.0 18.8h-3.9l-1.5-4.2Zm-1.1-3.1l-2.5-7.1-2.5 7.1h5.0Z"/>
+            <path d="M68.2 6.2V26h-3.4v-1.7c-0.9 1.2-2.4 2.0-4.3 2.0-3.9 0-6.7-3.0-6.7-7.2s2.8-7.2 6.7-7.2c1.8 0 3.3 0.7 4.2 1.9V6.2h3.5Zm-3.4 12.9c0-2.5-1.5-4.2-3.7-4.2-2.2 0-3.7 1.7-3.7 4.2s1.5 4.2 3.7 4.2c2.2 0 3.7-1.7 3.7-4.2Z"/>
+            <path d="M77.9 11.9c4.2 0 7.1 3.0 7.1 7.2s-2.9 7.2-7.1 7.2-7.1-3.0-7.1-7.2 2.9-7.2 7.1-7.2Zm0 11.4c2.1 0 3.6-1.7 3.6-4.2s-1.5-4.2-3.6-4.2-3.6 1.7-3.6 4.2 1.5 4.2 3.6 4.2Z"/>
+            <path d="M90.9 6.2v7.6c0.9-1.2 2.4-1.9 4.2-1.9 3.9 0 6.7 3.0 6.7 7.2s-2.8 7.2-6.7 7.2c-1.9 0-3.4-0.8-4.3-2.0V26h-3.4V6.2h3.5Zm3.6 17.1c2.2 0 3.7-1.7 3.7-4.2s-1.5-4.2-3.7-4.2c-2.2 0-3.7 1.7-3.7 4.2s1.5 4.2 3.7 4.2Z"/>
+            <path d="M111.7 20.1h-10.3c0.3 2.0 1.8 3.3 3.9 3.3 1.5 0 2.7-0.5 3.6-1.4l1.9 2.1c-1.3 1.4-3.2 2.2-5.6 2.2-4.4 0-7.5-3.0-7.5-7.2s3.0-7.2 7.1-7.2c4.2 0 6.9 3.0 6.9 7.1v1.1Zm-10.2-2.5h6.9c-0.3-1.8-1.6-3.0-3.4-3.0s-3.1 1.2-3.5 3.0Z"/>
+          </svg>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Model Picker Popover -->
+    <div class="popover" id="popModel" role="listbox" aria-label="Choose model">
+      <div class="pop-title">Model</div>
+      <button type="button" class="pop-item is-selected" data-model="Sonnet 4.5">
+        <span>Sonnet 4.5</span><span class="pop-meta">Balanced</span>
+      </button>
+      <button type="button" class="pop-item" data-model="Opus 4.1">
+        <span>Opus 4.1</span><span class="pop-meta">Deep</span>
+      </button>
+      <button type="button" class="pop-item" data-model="Haiku 4.5">
+        <span>Haiku 4.5</span><span class="pop-meta">Fast</span>
+      </button>
+      <button type="button" class="pop-item" data-model="Gemini 2.5">
+        <span>Gemini 2.5</span><span class="pop-meta">Multimodal</span>
+      </button>
+    </div>
+
+    <!-- Figma Link Popover -->
+    <div class="popover" id="popFigma" role="dialog" aria-label="Attach Figma link">
+      <div class="pop-title">Attach Figma File</div>
+      <div class="pop-form">
+        <input type="url" class="pop-input" id="figmaUrlInput" placeholder="https://figma.com/design/...">
+        <button type="button" class="pop-btn" id="figmaApplyBtn">Link Figma Frame</button>
+        <div class="pop-divider"></div>
+        <button type="button" class="pop-item" data-figma-preset="Fintech Mobile UI Kit">
+          <span>Fintech Mobile UI Kit</span><span class="pop-meta">Sample</span>
+        </button>
+        <button type="button" class="pop-item" data-figma-preset="SaaS Dashboard v3">
+          <span>SaaS Dashboard v3</span><span class="pop-meta">Sample</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Theme Picker Popover -->
+    <div class="popover" id="popTheme" role="listbox" aria-label="Choose visual theme">
+      <div class="pop-title">Today's Theme</div>
+      <button type="button" class="pop-item" data-theme="Dawn Amber">
+        <span class="pop-item-left"><i class="pop-swatch" style="background:#F49D70"></i>Dawn Amber</span>
+        <span class="pop-meta">Warm</span>
+      </button>
+      <button type="button" class="pop-item" data-theme="Obsidian Glass">
+        <span class="pop-item-left"><i class="pop-swatch" style="background:#9C86CE"></i>Obsidian Glass</span>
+        <span class="pop-meta">Dark</span>
+      </button>
+      <button type="button" class="pop-item" data-theme="Nordic Paper">
+        <span class="pop-item-left"><i class="pop-swatch" style="background:#E5E7EB"></i>Nordic Paper</span>
+        <span class="pop-meta">Light</span>
+      </button>
+      <button type="button" class="pop-item" data-theme="Emerald Ledger">
+        <span class="pop-item-left"><i class="pop-swatch" style="background:#34D399"></i>Emerald Ledger</span>
+        <span class="pop-meta">Fintech</span>
+      </button>
+    </div>
+
+    <!-- Reusable Modal Backdrop -->
+    <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+      <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-head">
+          <div class="modal-title" id="modalTitle">Fastshot</div>
+          <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script>
+    (function () {
+      /* Entrance teardown */
+      var animDone = false;
+      function clearAnim() {
+        if (animDone) return;
+        animDone = true;
+        document.documentElement.classList.remove('anim');
+      }
+      var lastLogo = document.querySelector('.logos > :last-child');
+      if (lastLogo) lastLogo.addEventListener('animationend', clearAnim, { once: true });
+      setTimeout(clearAnim, 2600);
+
+      /* State */
+      var state = {
+        model: 'Sonnet 4.5',
+        theme: null,
+        figma: null,
+        screens: [],
+        files: []
+      };
+
+      /* Elements */
+      var form = document.getElementById('composerForm');
+      var promptInput = document.getElementById('promptInput');
+      var btnScreens = document.getElementById('btnScreens');
+      var screensLabel = document.getElementById('screensLabel');
+      var screensInput = document.getElementById('screensInput');
+      var btnFigma = document.getElementById('btnFigma');
+      var figmaLabel = document.getElementById('figmaLabel');
+      var figmaUrlInput = document.getElementById('figmaUrlInput');
+      var figmaApplyBtn = document.getElementById('figmaApplyBtn');
+      var btnTheme = document.getElementById('btnTheme');
+      var themeLabel = document.getElementById('themeLabel');
+      var btnModel = document.getElementById('btnModel');
+      var modelLabel = document.getElementById('modelLabel');
+      var btnAttach = document.getElementById('btnAttach');
+      var filesInput = document.getElementById('filesInput');
+      var menuCheckbox = document.getElementById('menu');
+
+      var popModel = document.getElementById('popModel');
+      var popFigma = document.getElementById('popFigma');
+      var popTheme = document.getElementById('popTheme');
+      var modalBackdrop = document.getElementById('modalBackdrop');
+      var modalBox = document.getElementById('modalBox');
+      var modalTitle = document.getElementById('modalTitle');
+      var modalBody = document.getElementById('modalBody');
+      var modalClose = document.getElementById('modalClose');
+      var toastEl = document.getElementById('toast');
+
+      var toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('is-visible');
+        }, 2400);
+      }
+
+      /* Popovers */
+      var activePop = null;
+      var activeAnchor = null;
+
+      function closePopovers() {
+        [popModel, popFigma, popTheme].forEach(function (p) {
+          p.classList.remove('is-open');
+        });
+        [btnModel, btnFigma, btnTheme].forEach(function (b) {
+          b.setAttribute('aria-expanded', 'false');
+        });
+        activePop = null;
+        activeAnchor = null;
+      }
+
+      function openPopover(pop, anchor) {
+        var wasOpen = activePop === pop;
+        closePopovers();
+        if (wasOpen) return;
+
+        pop.classList.add('is-open');
+        anchor.setAttribute('aria-expanded', 'true');
+        activePop = pop;
+        activeAnchor = anchor;
+
+        var rect = anchor.getBoundingClientRect();
+        var popRect = pop.getBoundingClientRect();
+        var top = rect.top - popRect.height - 10;
+        if (top < 12) top = rect.bottom + 10;
+        var left = rect.left;
+        if (left + popRect.width > window.innerWidth - 12) {
+          left = window.innerWidth - popRect.width - 12;
+        }
+        if (left < 12) left = 12;
+
+        pop.style.top = top + 'px';
+        pop.style.left = left + 'px';
+      }
+
+      document.addEventListener('click', function (e) {
+        if (!activePop) return;
+        if (activePop.contains(e.target) || (activeAnchor && activeAnchor.contains(e.target))) return;
+        closePopovers();
+      });
+
+      window.addEventListener('resize', closePopovers);
+
+      /* Brand Home */
+      document.getElementById('brandHome').addEventListener('click', function (e) {
+        e.preventDefault();
+        closeModal();
+        closePopovers();
+        menuCheckbox.checked = false;
+        promptInput.focus();
+      });
+
+      /* Attach Screens */
+      btnScreens.addEventListener('click', function () {
+        closePopovers();
+        screensInput.click();
+      });
+
+      screensInput.addEventListener('change', function () {
+        var list = Array.prototype.slice.call(screensInput.files || []);
+        if (!list.length) return;
+        state.screens = list.map(function (f) { return f.name; });
+        btnScreens.classList.add('is-active');
+        screensLabel.textContent = list.length === 1 ? '1 Screen' : list.length + ' Screens';
+        showToast('Attached ' + list.length + (list.length === 1 ? ' screen' : ' screens'));
+      });
+
+      /* Attach Figma */
+      btnFigma.addEventListener('click', function () {
+        openPopover(popFigma, btnFigma);
+        setTimeout(function () { figmaUrlInput.focus(); }, 30);
+      });
+
+      function setFigma(name) {
+        state.figma = name;
+        btnFigma.classList.add('is-active');
+        figmaLabel.textContent = 'Figma Linked';
+        closePopovers();
+        showToast('Linked Figma: ' + name);
+      }
+
+      figmaApplyBtn.addEventListener('click', function () {
+        var val = figmaUrlInput.value.trim();
+        if (!val) {
+          setFigma('Untitled Figma Frame');
+          return;
+        }
+        var label = val.replace(/^https?:\/\/(www\.)?figma\.com\//i, '').slice(0, 28) || 'Figma Frame';
+        setFigma(label);
+      });
+
+      popFigma.querySelectorAll('[data-figma-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          setFigma(btn.getAttribute('data-figma-preset'));
+        });
+      });
+
+      /* Today's Theme */
+      btnTheme.addEventListener('click', function () {
+        openPopover(popTheme, btnTheme);
+      });
+
+      popTheme.querySelectorAll('[data-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var chosen = btn.getAttribute('data-theme');
+          state.theme = chosen;
+          popTheme.querySelectorAll('[data-theme]').forEach(function (b) {
+            b.classList.toggle('is-selected', b === btn);
+          });
+          btnTheme.classList.add('is-active');
+          themeLabel.textContent = chosen.split(' ')[0] + ' Theme';
+          closePopovers();
+          showToast('Theme applied: ' + chosen);
+        });
+      });
+
+      /* Model Switcher */
+      btnModel.addEventListener('click', function () {
+        openPopover(popModel, btnModel);
+      });
+
+      popModel.querySelectorAll('[data-model]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var chosen = btn.getAttribute('data-model');
+          state.model = chosen;
+          modelLabel.textContent = chosen;
+          popModel.querySelectorAll('[data-model]').forEach(function (b) {
+            b.classList.toggle('is-selected', b === btn);
+          });
+          closePopovers();
+          showToast('Switched model to ' + chosen);
+        });
+      });
+
+      /* Paperclip Attach */
+      btnAttach.addEventListener('click', function () {
+        closePopovers();
+        filesInput.click();
+      });
+
+      filesInput.addEventListener('change', function () {
+        var list = Array.prototype.slice.call(filesInput.files || []);
+        if (!list.length) return;
+        state.files = list.map(function (f) { return f.name; });
+        btnAttach.classList.add('is-active');
+        btnAttach.title = 'Attached: ' + state.files.join(', ');
+        showToast('Attached ' + list.length + (list.length === 1 ? ' file: ' + state.files[0] : ' files'));
+      });
+
+      /* Modal System */
+      function openModal(title, html, wide) {
+        closePopovers();
+        menuCheckbox.checked = false;
+        modalTitle.textContent = title;
+        modalBody.innerHTML = html;
+        modalBox.classList.toggle('modal-wide', !!wide);
+        modalBackdrop.classList.add('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+      }
+
+      modalClose.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closePopovers();
+          closeModal();
+          menuCheckbox.checked = false;
+        }
+      });
+
+      /* Nav & CTA Modals */
+      var examplePrompts = [
+        {
+          title: 'Private Fintech Tracker',
+          prompt: 'Build a fintech tracking app with bank level privacy, net worth breakdown, and recurring bill alerts.'
+        },
+        {
+          title: 'Minimal Habit Journal',
+          prompt: 'Create a calm daily habit tracker with streaks, weekly heatmaps, and keyboard-first quick logging.'
+        },
+        {
+          title: 'Team Sprint Board',
+          prompt: 'Build a fast Kanban sprint board with drag-free status toggles, priority filters, and velocity stats.'
+        },
+        {
+          title: 'Coffee Roaster Storefront',
+          prompt: 'Design a specialty coffee subscription storefront with roast profiles, grind selector, and instant cart.'
+        }
+      ];
+
+      document.querySelectorAll('[data-modal]').forEach(function (el) {
+        el.addEventListener('click', function (e) {
+          e.preventDefault();
+          var kind = el.getAttribute('data-modal');
+
+          if (kind === 'examples') {
+            var cards = examplePrompts.map(function (item, idx) {
+              return '<button type="button" class="example-card" data-use-example="' + idx + '">' +
+                '<strong>' + item.title + '</strong>' +
+                '<span>' + item.prompt + '</span>' +
+              '</button>';
+            }).join('');
+            openModal('Examples — Click any prompt to load it', '<div class="example-grid">' + cards + '</div>', false);
+            modalBody.querySelectorAll('[data-use-example]').forEach(function (card) {
+              card.addEventListener('click', function () {
+                var idx = Number(card.getAttribute('data-use-example'));
+                promptInput.value = examplePrompts[idx].prompt;
+                closeModal();
+                promptInput.focus();
+                showToast('Loaded "' + examplePrompts[idx].title + '"');
+              });
+            });
+            return;
+          }
+
+          if (kind === 'features') {
+            openModal('Features',
+              '<div class="info-grid">' +
+                '<div class="info-box"><strong>Prompt to Full Stack</strong><span>Generate UI, state, and API routes from a single written description.</span></div>' +
+                '<div class="info-box"><strong>Figma &amp; Screen Sync</strong><span>Drop screenshots or Figma links to preserve your exact visual system.</span></div>' +
+                '<div class="info-box"><strong>One-Click Deploy</strong><span>Ship live previews with custom domains and instant rollback.</span></div>' +
+              '</div>',
+              false
+            );
+            return;
+          }
+
+          if (kind === 'pricing') {
+            openModal('Pricing',
+              '<div class="info-grid">' +
+                '<div class="info-box"><strong>Starter</strong><div class="info-price">$0</div><span>5 app builds / mo, live previews, community themes.</span></div>' +
+                '<div class="info-box"><strong>Pro</strong><div class="info-price">$24</div><span>Unlimited builds, Figma import, custom domains, Sonnet &amp; Opus.</span></div>' +
+                '<div class="info-box"><strong>Team</strong><div class="info-price">$69</div><span>Shared workspaces, SSO, private repos, priority GPUs.</span></div>' +
+              '</div>',
+              false
+            );
+            return;
+          }
+
+          if (kind === 'docs') {
+            openModal('Quickstart Docs',
+              '<p>Write what your app should do in plain language, optionally attach reference screens or a Figma frame, and press <strong>Enter</strong> or click the orange send button.</p>' +
+              '<div class="preview-shell"><div class="code-view">1. Describe your app, users, and key screens\n2. Pick a model (Sonnet 4.5, Opus 4.1, Haiku 4.5)\n3. Click Build it to inspect live UI &amp; generated code</div></div>',
+              false
+            );
+            return;
+          }
+
+          if (kind === 'start') {
+            openModal('Get Started with Fastshot',
+              '<p>Create a free workspace or jump straight into building from the hero composer.</p>' +
+              '<form id="startForm" style="display:flex;flex-direction:column;gap:10px;">' +
+                '<input type="email" required class="pop-input" id="startEmail" placeholder="you@company.com">' +
+                '<button type="submit" class="pop-btn">Continue with Email</button>' +
+              '</form>',
+              false
+            );
+            var startForm = document.getElementById('startForm');
+            if (startForm) {
+              startForm.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                var em = document.getElementById('startEmail').value.trim();
+                closeModal();
+                showToast('Magic link sent to ' + em);
+              });
+            }
+          }
+        });
+      });
+
+      /* Escape HTML helper */
+      function esc(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* Interactive Build Demo */
+      function launchBuild() {
+        var rawPrompt = promptInput.value.trim() || promptInput.getAttribute('placeholder');
+        var lower = rawPrompt.toLowerCase();
+
+        var appName = 'VaultFlow Privacy';
+        var kpis = [
+          { label: 'Net Worth', val: '$142,890' },
+          { label: 'Monthly Spend', val: '$3,120' },
+          { label: 'Vault Status', val: 'E2E Encrypted' }
+        ];
+        var rows = [
+          { name: 'Checking ••4821', action: 'Synced', detail: '$18,450' },
+          { name: 'Treasury Yield', action: '4.9% APY', detail: '$84,200' },
+          { name: 'Zero-Knowledge Export', action: 'Verify', detail: 'Active' }
+        ];
+
+        if (lower.indexOf('habit') !== -1 || lower.indexOf('journal') !== -1) {
+          appName = 'Stillness Habits';
+          kpis = [
+            { label: 'Current Streak', val: '18 Days' },
+            { label: 'Completion', val: '92%' },
+            { label: 'Focus Score', val: '8.9 / 10' }
+          ];
+          rows = [
+            { name: 'Morning 20m Walk', action: 'Done', detail: '7:15 AM' },
+            { name: 'Deep Work Block', action: 'Mark', detail: '90 min' },
+            { name: 'Evening Reading', action: 'Mark', detail: '25 pages' }
+          ];
+        } else if (lower.indexOf('sprint') !== -1 || lower.indexOf('kanban') !== -1 || lower.indexOf('task') !== -1) {
+          appName = 'Pulse Sprint';
+          kpis = [
+            { label: 'In Progress', val: '6 Tasks' },
+            { label: 'Velocity', val: '42 pts' },
+            { label: 'Release', val: 'On Track' }
+          ];
+          rows = [
+            { name: 'Auth session refresh', action: 'Advance', detail: 'High' },
+            { name: 'Billing webhook tests', action: 'Advance', detail: 'Medium' },
+            { name: 'Mobile nav polish', action: 'Done', detail: 'Low' }
+          ];
+        } else if (lower.indexOf('coffee') !== -1 || lower.indexOf('store') !== -1 || lower.indexOf('shop') !== -1) {
+          appName = 'Dawn Roasters';
+          kpis = [
+            { label: 'Active Roast', val: 'Ethiopia Guji' },
+            { label: 'Subscribers', val: '1,284' },
+            { label: 'Cart', val: '$24.00' }
+          ];
+          rows = [
+            { name: 'Washed Heirloom 250g', action: 'Add $18', detail: 'Light' },
+            { name: 'Honey Process 250g', action: 'Add $20', detail: 'Medium' },
+            { name: 'Monthly Tasting Box', action: 'Subscribe', detail: '$34/mo' }
+          ];
+        }
+
+        var pills = [
+          '<span class="build-pill">Model: ' + esc(state.model) + '</span>'
+        ];
+        if (state.theme) pills.push('<span class="build-pill">Theme: ' + esc(state.theme) + '</span>');
+        if (state.figma) pills.push('<span class="build-pill">Figma: ' + esc(state.figma) + '</span>');
+        if (state.screens.length) pills.push('<span class="build-pill">Screens: ' + state.screens.length + '</span>');
+        if (state.files.length) pills.push('<span class="build-pill">Files: ' + state.files.length + '</span>');
+
+        var sampleCode =
+          'export default function ' + appName.replace(/\s+/g, '') + '() {\n' +
+          '  // Prompt: ' + rawPrompt.slice(0, 68) + '\n' +
+          '  const [verified, setVerified] = useState(true);\n' +
+          '  return (\n' +
+          '    <AppShell theme="' + (state.theme || 'Dawn Amber') + '" privacy="zero-knowledge">\n' +
+          '      <MetricGrid items={metrics} />\n' +
+          '      <InteractiveLedger encrypted={verified} />\n' +
+          '    </AppShell>\n' +
+          '  );\n' +
+          '}';
+
+        var html =
+          '<p style="color:#fff;">“' + esc(rawPrompt) + '”</p>' +
+          '<div class="build-meta">' + pills.join('') + '</div>' +
+          '<div class="build-steps" id="buildSteps">' +
+            '<div class="build-step is-running"><i class="step-dot"></i><span>Parsing architecture &amp; privacy constraints</span></div>' +
+            '<div class="build-step"><i class="step-dot"></i><span>Synthesizing UI components &amp; state</span></div>' +
+            '<div class="build-step"><i class="step-dot"></i><span>Bundling interactive preview</span></div>' +
+          '</div>' +
+          '<div class="preview-shell" id="previewShell" style="display:none;">' +
+            '<div class="preview-bar">' +
+              '<div class="preview-dots"><i></i><i></i><i></i></div>' +
+              '<span style="font-size:12px;color:#E4E4E7;font-weight:500;">' + esc(appName) + '</span>' +
+              '<div class="preview-tabs">' +
+                '<button type="button" class="preview-tab is-active" data-ptab="ui">Preview</button>' +
+                '<button type="button" class="preview-tab" data-ptab="code">Code</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="preview-canvas" id="ptabUi">' +
+              '<div class="mini-kpi-row">' +
+                kpis.map(function (k) {
+                  return '<div class="mini-kpi"><small>' + esc(k.label) + '</small><b>' + esc(k.val) + '</b></div>';
+                }).join('') +
+              '</div>' +
+              '<div class="mini-list">' +
+                rows.map(function (r) {
+                  return '<div class="mini-row"><span>' + esc(r.name) + ' · <span style="color:#8B8C8E">' + esc(r.detail) + '</span></span>' +
+                    '<button type="button" class="mini-action">' + esc(r.action) + '</button></div>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+            '<div class="code-view" id="ptabCode" style="display:none;">' + esc(sampleCode) + '</div>' +
+          '</div>';
+
+        openModal('Building with ' + state.model, html, true);
+
+        var steps = modalBody.querySelectorAll('.build-step');
+        var shell = document.getElementById('previewShell');
+
+        setTimeout(function () {
+          if (!steps[0]) return;
+          steps[0].className = 'build-step is-done';
+          steps[1].className = 'build-step is-running';
+        }, 420);
+
+        setTimeout(function () {
+          if (!steps[1]) return;
+          steps[1].className = 'build-step is-done';
+          steps[2].className = 'build-step is-running';
+        }, 900);
+
+        setTimeout(function () {
+          if (!steps[2] || !shell) return;
+          steps[2].className = 'build-step is-done';
+          modalTitle.textContent = appName + ' — Live Preview';
+          shell.style.display = 'block';
+
+          shell.querySelectorAll('[data-ptab]').forEach(function (tab) {
+            tab.addEventListener('click', function () {
+              var mode = tab.getAttribute('data-ptab');
+              shell.querySelectorAll('[data-ptab]').forEach(function (t) {
+                t.classList.toggle('is-active', t === tab);
+              });
+              document.getElementById('ptabUi').style.display = mode === 'ui' ? 'flex' : 'none';
+              document.getElementById('ptabCode').style.display = mode === 'code' ? 'block' : 'none';
+            });
+          });
+
+          shell.querySelectorAll('.mini-action').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              btn.textContent = 'Updated ✓';
+              showToast('Interactive preview state updated');
+            });
+          });
+        }, 1350);
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        launchBuild();
+      });
+
+      promptInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          launchBuild();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
