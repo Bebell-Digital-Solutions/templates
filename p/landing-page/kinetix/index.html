@@ -1,0 +1,2376 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetix — Interfaces you can feel</title>
+
+  <!-- Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            surface: '#111115',
+            'surface-elevated': '#18181c',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Obsidian Dark Aesthetic */
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Smooth Accordion Grid Transition (Hover Tabs & FAQ) */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .tab-item.is-active .accordion-content,
+    .faq-item.is-open .accordion-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Showcase Visual Stage Crossfade & Scale */
+    .visual-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .visual-slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+      z-index: 10;
+    }
+    .visual-slide .floating-card {
+      transform: translateY(12px);
+      opacity: 0;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s, opacity 0.4s ease 0.08s;
+    }
+    .visual-slide.is-active .floating-card {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Subtle Hero Radial Vignette over Canvas */
+    .hero-vignette {
+      background: radial-gradient(ellipse 72% 62% at 50% 45%, transparent 0%, rgba(9, 9, 11, 0.55) 70%, #09090b 100%);
+    }
+
+    /* Dot Grid Pattern for Final CTA Banner */
+    .cta-dot-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Scroll Reveal Animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animated Sparkline Dash */
+    @keyframes sparklineFlow {
+      0% { stroke-dashoffset: 320; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .sparkline-path {
+      stroke-dasharray: 320;
+      stroke-dashoffset: 0;
+      animation: sparklineFlow 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate;
+    }
+
+    /* Toast Notification */
+    #toast {
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Popup Video Modal Transitions */
+    #video-modal {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #video-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #video-modal .modal-panel {
+      transform: scale(0.95) translateY(12px);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    #video-modal.is-open .modal-panel {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .sparkline-path { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-[#09090b] text-[#fafafa] selection:bg-indigo-500/30 selection:text-white">
+
+
+
+
+
+
+
+  <!-- =========================================================
+       1. STICKY GLASSMORPHIC TOP NAVBAR
+  ========================================================== -->
+  <header class="sticky top-0 z-50 w-full border-b border-white/[0.08] bg-[#09090b]/75 backdrop-blur-md">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group focus:outline-none">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#09090b] shadow-[0_0_20px_rgba(255,255,255,0.2)] transition-transform duration-300 group-hover:scale-105">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 4V20M5 12L15.5 4M9.5 10.5L19 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="18.5" cy="5.5" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <span class="text-base font-semibold tracking-tight text-white">Kinetix</span>
+      </a>
+
+      <!-- Centered Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-400" aria-label="Primary Navigation">
+        <a href="#features" class="transition-colors hover:text-white">Features</a>
+        <a href="#platform" class="transition-colors hover:text-white">Platform</a>
+        <a href="#customers" class="transition-colors hover:text-white">Customers</a>
+        <a href="#pricing" class="transition-colors hover:text-white">Pricing</a>
+        <a href="#faq" class="transition-colors hover:text-white">FAQ</a>
+      </nav>
+
+      <!-- Right-Side Actions -->
+      <div class="hidden md:flex items-center gap-3">
+        <button type="button" onclick="showToast('Sign-in portal ready — SSO & Passkeys enabled.')" class="rounded-lg px-3 py-1.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-white/[0.05] hover:text-white">
+          Sign In
+        </button>
+        <button type="button" onclick="showToast('Welcome to Kinetix 3.0 — creating your free workspace.')" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#09090b] shadow-[0_0_20px_rgba(255,255,255,0.16)] transition-all hover:bg-zinc-200 active:scale-[0.98]">
+          Start Free
+        </button>
+      </div>
+
+      <!-- Mobile Hamburger Toggle -->
+      <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" class="md:hidden inline-flex items-center justify-center rounded-lg p-2 text-zinc-400 hover:bg-white/[0.06] hover:text-white transition-colors">
+        <svg id="icon-menu" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="icon-close" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-white/[0.08] bg-[#09090b]/95 backdrop-blur-xl px-4 pt-3 pb-5 space-y-1">
+      <a href="#features" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white">Features</a>
+      <a href="#platform" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white">Platform</a>
+      <a href="#customers" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white">Customers</a>
+      <a href="#pricing" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white">Pricing</a>
+      <a href="#faq" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white">FAQ</a>
+      <div class="pt-3 mt-3 border-t border-white/[0.08] flex flex-col gap-2">
+        <button type="button" onclick="showToast('Sign-in portal ready — SSO & Passkeys enabled.')" class="w-full rounded-lg border border-white/[0.1] px-4 py-2.5 text-sm font-medium text-white hover:bg-white/[0.05]">
+          Sign In
+        </button>
+        <button type="button" onclick="showToast('Welcome to Kinetix 3.0 — creating your free workspace.')" class="w-full rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-[#09090b] hover:bg-zinc-200">
+          Start Free
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- =========================================================
+       2. HERO SECTION WITH INTERACTIVE SPRING-PHYSICS DOT GRID
+  ========================================================== -->
+  <section id="hero" class="relative flex min-h-[90vh] w-full flex-col items-center justify-center overflow-hidden px-4 py-20 sm:px-6 lg:px-8">
+    <!-- Full-Bleed Interactive Dot-Grid Canvas -->
+    <canvas id="dot-grid-canvas" aria-hidden="true" class="pointer-events-none absolute inset-0 h-full w-full z-0"></canvas>
+
+    <!-- Subtle Ambient Glow & Edge Vignette -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-[1] hero-vignette"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[360px] w-[620px] rounded-full bg-indigo-500/[0.10] blur-[130px] z-[1]"></div>
+
+    <!-- Hero Foreground Content -->
+    <div class="relative z-10 mx-auto flex max-w-4xl flex-col items-center text-center">
+      <!-- Announcement Pill Badge -->
+      <div class="mb-7 inline-flex items-center gap-2 rounded-full border border-white/[0.1] bg-[#111115]/85 px-3.5 py-1.5 text-xs font-medium text-zinc-300 backdrop-blur-md shadow-sm">
+        <span class="relative flex h-2 w-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-indigo-400"></span>
+        </span>
+        <span class="font-semibold text-white">Kinetix 3.0</span>
+        <span class="text-zinc-500">•</span>
+        <span>is now live</span>
+      </div>
+
+      <!-- Bold Gradient Display Headline -->
+      <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-6xl lg:text-[4.5rem] lg:leading-[1.05]">
+        Interfaces you can
+        <span class="bg-gradient-to-b from-white via-indigo-100 to-zinc-400 bg-clip-text text-transparent">feel.</span>
+      </h1>
+
+      <!-- Crisp Subtitle -->
+      <p class="mt-6 max-w-2xl text-base leading-relaxed text-zinc-400 sm:text-lg">
+        The interactive UI engine and global edge infrastructure built for tactile precision. Ship 120fps spring physics, real-time state sync, and sub-15ms edge routing with one unified SDK.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+        <button type="button" onclick="showToast('Initializing your free Kinetix 3.0 workspace...')" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#09090b] shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all hover:bg-zinc-200 active:scale-[0.98]">
+          Start Building Free
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+        <button type="button" data-open-demo-modal class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-[#111115]/75 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition-all hover:border-white/[0.24] hover:bg-white/[0.06] active:scale-[0.98]">
+          <svg class="h-4 w-4 text-indigo-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+          </svg>
+          View Live Demo
+        </button>
+      </div>
+      
+      
+      
+      
+      
+      
+      
+
+      <!-- Social Proof Block -->
+      <div class="mt-14 flex flex-col items-center gap-7 w-full">
+        <!-- Overlapping User Avatars + Trust Copy -->
+        <div class="flex flex-col sm:flex-row items-center gap-3.5 rounded-2xl border border-white/[0.08] bg-[#111115]/70 px-5 py-3 backdrop-blur-md">
+          <div class="flex -space-x-2.5">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">AL</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-gradient-to-br from-emerald-500 to-teal-600 text-xs font-semibold text-white">MK</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-gradient-to-br from-amber-500 to-orange-600 text-xs font-semibold text-white">SR</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-gradient-to-br from-sky-500 to-blue-600 text-xs font-semibold text-white">JD</span>
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#09090b] bg-zinc-800 text-[11px] font-medium text-zinc-300">+12k</span>
+          </div>
+          <div class="flex flex-col items-center sm:items-start">
+            <div class="flex items-center gap-0.5 text-amber-400" aria-label="5 out of 5 stars">
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            </div>
+            <p class="text-xs text-zinc-400 mt-0.5">
+              Trusted by <span class="font-medium text-white">12,400+</span> product teams
+            </p>
+          </div>
+        </div>
+        
+        
+        
+        
+        
+        
+        
+
+        <!-- 5 Monochrome Geometric Partner Logos -->
+        <div class="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 opacity-60">
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 3L22 20H2L12 3Z"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Vercelia</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 stroke-current" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M7.5 16.5L16.5 7.5"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Lineara</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 stroke-current" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Raycastro</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 stroke-current" fill="none" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4-8-4zM4 12l8 4 8-4M4 16l8 4 8-4"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Stratos</span>
+          </div>
+          <div class="flex items-center gap-2 text-zinc-300 hover:text-white transition-colors">
+            <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+            <span class="text-sm font-semibold tracking-tight">Lumina</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       3. ANIMATED COUNTER / METRICS SECTION
+  ========================================================== -->
+  <section id="metrics" class="relative border-y border-white/[0.08] bg-[#111115]/60">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 divide-y divide-white/[0.08] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+        <!-- Metric 1 -->
+        <div class="flex flex-col items-center lg:items-start py-10 sm:py-12 lg:px-8 first:lg:pl-0">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-indigo-400">Adoption</span>
+          <div class="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl tabular-nums">
+            <span class="counter" data-target="12400" data-decimals="0" data-suffix="+">0</span>
+          </div>
+          <p class="mt-2 text-sm text-zinc-400">Engineering Teams</p>
+        </div>
+
+        <!-- Metric 2 -->
+        <div class="flex flex-col items-center lg:items-start py-10 sm:py-12 lg:px-8">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-emerald-400">Reliability</span>
+          <div class="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl tabular-nums">
+            <span class="counter" data-target="99.99" data-decimals="2" data-suffix="%">0</span>
+          </div>
+          <p class="mt-2 text-sm text-zinc-400">Global Uptime</p>
+        </div>
+
+        <!-- Metric 3 -->
+        <div class="flex flex-col items-center lg:items-start py-10 sm:py-12 lg:px-8">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-violet-400">Scale</span>
+          <div class="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl tabular-nums">
+            <span class="counter" data-target="140" data-decimals="0" data-suffix="M+">0</span>
+          </div>
+          <p class="mt-2 text-sm text-zinc-400">Daily Edge Events</p>
+        </div>
+
+        <!-- Metric 4 -->
+        <div class="flex flex-col items-center lg:items-start py-10 sm:py-12 lg:px-8 last:lg:pr-0">
+          <span class="text-[11px] font-mono uppercase tracking-widest text-cyan-400">Latency</span>
+          <div class="mt-2 text-4xl font-semibold tracking-tight text-white sm:text-5xl tabular-nums">
+            <span class="counter" data-target="14" data-decimals="0" data-suffix="ms">0</span>
+          </div>
+          <p class="mt-2 text-sm text-zinc-400">Median Latency</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       4. 2-COLUMN HOVER-ACTIVATED TAB SHOWCASE (#features)
+  ========================================================== -->
+  <section id="features" class="reveal relative py-24 sm:py-32">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <!-- Section Header -->
+      <div class="max-w-2xl">
+        <p class="text-xs font-mono uppercase tracking-widest text-indigo-400">Interactive Architecture</p>
+        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Engineered for tactile precision.
+        </h2>
+        <p class="mt-4 text-base leading-relaxed text-zinc-400">
+          Hover or click each capability below to inspect how Kinetix unifies spring physics, edge state sync, live telemetry, and instant rollbacks.
+        </p>
+      </div>
+
+      <!-- 2-Column Layout -->
+      <div class="mt-14 grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+
+        <!-- Left Column: 4 Hover-Activated Accordion Tabs -->
+        <div class="lg:col-span-5 flex flex-col gap-3" role="tablist" aria-label="Platform features">
+
+          <!-- Tab 1 -->
+          <div class="tab-item is-active group relative cursor-pointer rounded-2xl border border-white/[0.12] bg-[#111115] p-5 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+               data-tab="0" tabindex="0" role="tab" aria-selected="true">
+            <div class="tab-accent absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-indigo-400 transition-opacity duration-300 opacity-100"></div>
+            <div class="flex items-center justify-between pl-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-indigo-400">01.</span>
+                <h3 class="text-base font-semibold text-white">Fluid Motion Engine</h3>
+              </div>
+              <svg class="tab-chevron h-4 w-4 text-zinc-400 transition-transform duration-300 rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="accordion-content pl-2">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm leading-relaxed text-zinc-400">
+                  GPU-accelerated spring solvers run at a locked 120fps. Interruptible gestures, velocity wakes, and natural damping make every interaction feel physically grounded.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2 -->
+          <div class="tab-item group relative cursor-pointer rounded-2xl border border-white/[0.06] bg-[#111115]/40 p-5 transition-all duration-300 hover:border-white/[0.12] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+               data-tab="1" tabindex="0" role="tab" aria-selected="false">
+            <div class="tab-accent absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-cyan-400 transition-opacity duration-300 opacity-0"></div>
+            <div class="flex items-center justify-between pl-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-zinc-500 group-hover:text-cyan-400 transition-colors">02.</span>
+                <h3 class="text-base font-semibold text-zinc-300 group-hover:text-white transition-colors">Zero-Latency Edge Sync</h3>
+              </div>
+              <svg class="tab-chevron h-4 w-4 text-zinc-500 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="accordion-content pl-2">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm leading-relaxed text-zinc-400">
+                  Replicate UI state and multiplayer cursors across 310+ global edge PoPs with conflict-free CRDTs and sub-15ms median propagation.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3 -->
+          <div class="tab-item group relative cursor-pointer rounded-2xl border border-white/[0.06] bg-[#111115]/40 p-5 transition-all duration-300 hover:border-white/[0.12] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+               data-tab="2" tabindex="0" role="tab" aria-selected="false">
+            <div class="tab-accent absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-emerald-400 transition-opacity duration-300 opacity-0"></div>
+            <div class="flex items-center justify-between pl-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-zinc-500 group-hover:text-emerald-400 transition-colors">03.</span>
+                <h3 class="text-base font-semibold text-zinc-300 group-hover:text-white transition-colors">Live Telemetry Stream</h3>
+              </div>
+              <svg class="tab-chevron h-4 w-4 text-zinc-500 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="accordion-content pl-2">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm leading-relaxed text-zinc-400">
+                  Monitor frame pacing, interaction latency, and edge throughput live in production. Catch jank before your users ever notice a dropped frame.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 4 -->
+          <div class="tab-item group relative cursor-pointer rounded-2xl border border-white/[0.06] bg-[#111115]/40 p-5 transition-all duration-300 hover:border-white/[0.12] focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+               data-tab="3" tabindex="0" role="tab" aria-selected="false">
+            <div class="tab-accent absolute left-0 top-4 bottom-4 w-1 rounded-r-full bg-violet-400 transition-opacity duration-300 opacity-0"></div>
+            <div class="flex items-center justify-between pl-2">
+              <div class="flex items-center gap-3">
+                <span class="font-mono text-xs text-zinc-500 group-hover:text-violet-400 transition-colors">04.</span>
+                <h3 class="text-base font-semibold text-zinc-300 group-hover:text-white transition-colors">Instant Rollbacks</h3>
+              </div>
+              <svg class="tab-chevron h-4 w-4 text-zinc-500 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+            <div class="accordion-content pl-2">
+              <div class="accordion-inner">
+                <p class="pt-3 text-sm leading-relaxed text-zinc-400">
+                  Every deployment is immutable and versioned globally. Revert any release across all edge regions in under 400 milliseconds with zero downtime.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Sticky Custom HTML/SVG Product UI Visualizations -->
+        <div class="lg:col-span-7 lg:sticky lg:top-24">
+          <div class="relative aspect-[4/3] w-full overflow-hidden rounded-3xl border border-white/[0.1] bg-[#111115] shadow-2xl">
+
+            <!-- Visual 0: Fluid Motion Engine (Spring Curve & Interactive Dashboard Card) -->
+            <div class="visual-slide is-active p-6 sm:p-8 flex flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.18),transparent_60%)]" data-visual="0">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-zinc-700"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-zinc-700"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-zinc-700"></span>
+                  <span class="ml-2 font-mono text-xs text-zinc-400">spring-solver.kinetix</span>
+                </div>
+                <span class="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-0.5 font-mono text-[11px] text-indigo-300">120 FPS LOCKED</span>
+              </div>
+
+              <!-- Custom Spring Response SVG -->
+              <div class="my-auto py-4">
+                <svg viewBox="0 0 460 170" class="w-full h-auto" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="springGrad" x1="0" y1="0" x2="460" y2="0" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#818cf8"/>
+                      <stop offset="50%" stop-color="#a78bfa"/>
+                      <stop offset="100%" stop-color="#38bdf8"/>
+                    </linearGradient>
+                  </defs>
+                  <!-- Subtle grid lines -->
+                  <line x1="0" y1="85" x2="460" y2="85" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+                  <line x1="0" y1="35" x2="460" y2="35" stroke="rgba(255,255,255,0.04)"/>
+                  <line x1="0" y1="135" x2="460" y2="135" stroke="rgba(255,255,255,0.04)"/>
+                  <!-- Damped harmonic curve -->
+                  <path d="M 10 145 C 55 145, 70 18, 125 22 C 175 26, 185 118, 240 112 C 290 106, 305 72, 355 82 C 395 90, 415 84, 450 85" stroke="url(#springGrad)" stroke-width="3" stroke-linecap="round"/>
+                  <!-- Control nodes -->
+                  <circle cx="125" cy="22" r="5" fill="#818cf8"/>
+                  <circle cx="240" cy="112" r="5" fill="#a78bfa"/>
+                  <circle cx="355" cy="82" r="5" fill="#38bdf8"/>
+                </svg>
+              </div>
+
+              <!-- Floating Glassmorphic Status Pill -->
+              <div class="floating-card rounded-2xl border border-white/[0.12] bg-[#09090b]/80 p-4 backdrop-blur-xl">
+                <div class="grid grid-cols-3 gap-3 text-center sm:text-left">
+                  <div>
+                    <p class="text-[11px] font-mono text-zinc-500">STIFFNESS</p>
+                    <p class="text-sm font-semibold font-mono text-white">0.085 N/m</p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-mono text-zinc-500">DAMPING</p>
+                    <p class="text-sm font-semibold font-mono text-indigo-300">0.82 ζ</p>
+                  </div>
+                  <div>
+                    <p class="text-[11px] font-mono text-zinc-500">FRAME BUDGET</p>
+                    <p class="text-sm font-semibold font-mono text-emerald-400">1.4ms / 8.3ms</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual 1: Zero-Latency Edge Sync (Node Topology SVG) -->
+            <div class="visual-slide p-6 sm:p-8 flex flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,rgba(56,189,248,0.16),transparent_60%)]" data-visual="1">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs text-cyan-300">EDGE MESH TOPOLOGY</span>
+                <span class="rounded-full border border-cyan-400/30 bg-cyan-500/15 px-2.5 py-0.5 font-mono text-[11px] text-cyan-300">310 PoPs SYNCED</span>
+              </div>
+
+              <div class="my-auto py-2">
+                <svg viewBox="0 0 460 180" class="w-full h-auto" fill="none" aria-hidden="true">
+                  <!-- Mesh arcs -->
+                  <path d="M80 90 Q180 25 260 65" stroke="rgba(56,189,248,0.4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <path d="M260 65 Q340 40 400 95" stroke="rgba(56,189,248,0.4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                  <path d="M80 90 Q150 150 220 135" stroke="rgba(129,140,248,0.35)" stroke-width="1.5"/>
+                  <path d="M220 135 Q310 140 400 95" stroke="rgba(129,140,248,0.35)" stroke-width="1.5"/>
+                  <path d="M260 65 L220 135" stroke="rgba(52,211,153,0.4)" stroke-width="1.5"/>
+                  <!-- Nodes -->
+                  <g>
+                    <circle cx="80" cy="90" r="14" fill="rgba(56,189,248,0.15)"/>
+                    <circle cx="80" cy="90" r="5" fill="#38bdf8"/>
+                    <text x="80" y="118" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono" font-size="10">iad1 • 8ms</text>
+                  </g>
+                  <g>
+                    <circle cx="260" cy="65" r="16" fill="rgba(56,189,248,0.2)"/>
+                    <circle cx="260" cy="65" r="5.5" fill="#38bdf8"/>
+                    <text x="260" y="42" text-anchor="middle" fill="#e4e4e7" font-family="JetBrains Mono" font-size="10">fra1 • 11ms</text>
+                  </g>
+                  <g>
+                    <circle cx="400" cy="95" r="14" fill="rgba(129,140,248,0.18)"/>
+                    <circle cx="400" cy="95" r="5" fill="#818cf8"/>
+                    <text x="400" y="123" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono" font-size="10">hnd1 • 14ms</text>
+                  </g>
+                  <g>
+                    <circle cx="220" cy="135" r="12" fill="rgba(52,211,153,0.18)"/>
+                    <circle cx="220" cy="135" r="4.5" fill="#34d399"/>
+                    <text x="220" y="162" text-anchor="middle" fill="#a1a1aa" font-family="JetBrains Mono" font-size="10">gru1 • 19ms</text>
+                  </g>
+                </svg>
+              </div>
+
+              <div class="floating-card flex items-center justify-between rounded-2xl border border-white/[0.12] bg-[#09090b]/80 px-4 py-3.5 backdrop-blur-xl">
+                <div class="flex items-center gap-2.5">
+                  <span class="h-2 w-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                  <span class="font-mono text-xs text-zinc-200">CRDT State Convergence</span>
+                </div>
+                <span class="font-mono text-xs font-semibold text-cyan-300">11.2ms global p50</span>
+              </div>
+            </div>
+
+            <!-- Visual 2: Live Telemetry Stream (Latency Graph & Metrics) -->
+            <div class="visual-slide p-6 sm:p-8 flex flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,rgba(52,211,153,0.16),transparent_60%)]" data-visual="2">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs text-emerald-300">LIVE TELEMETRY STREAM</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  HEALTHY
+                </span>
+              </div>
+
+              <div class="my-auto py-3">
+                <svg viewBox="0 0 460 160" class="w-full h-auto" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="telArea" x1="0" y1="0" x2="0" y2="160" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="rgba(52,211,153,0.35)"/>
+                      <stop offset="100%" stop-color="rgba(52,211,153,0)"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 120 L40 112 L80 118 L120 90 L160 96 L200 72 L240 80 L280 54 L320 62 L360 44 L400 50 L460 36 L460 160 L0 160 Z" fill="url(#telArea)"/>
+                  <path d="M0 120 L40 112 L80 118 L120 90 L160 96 L200 72 L240 80 L280 54 L320 62 L360 44 L400 50 L460 36" stroke="#34d399" stroke-width="2.5" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="floating-card grid grid-cols-3 gap-3 rounded-2xl border border-white/[0.12] bg-[#09090b]/80 p-4 backdrop-blur-xl">
+                <div>
+                  <p class="text-[11px] text-zinc-400">Frame Time</p>
+                  <p class="text-sm font-semibold font-mono text-white">8.1ms</p>
+                </div>
+                <div>
+                  <p class="text-[11px] text-zinc-400">P99 Input</p>
+                  <p class="text-sm font-semibold font-mono text-white">2.4ms</p>
+                </div>
+                <div>
+                  <p class="text-[11px] text-zinc-400">Dropped</p>
+                  <p class="text-sm font-semibold font-mono text-emerald-400">0.00%</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Visual 3: Instant Rollbacks (Deployment Timeline UI) -->
+            <div class="visual-slide p-6 sm:p-8 flex flex-col justify-between bg-[radial-gradient(ellipse_at_top_right,rgba(167,139,250,0.18),transparent_60%)]" data-visual="3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs text-violet-300">IMMUTABLE RELEASES</span>
+                <span class="rounded-full border border-violet-400/30 bg-violet-500/15 px-2.5 py-0.5 font-mono text-[11px] text-violet-300">&lt; 400ms ROLLBACK</span>
+              </div>
+
+              <div class="my-auto space-y-3 py-2">
+                <div class="flex items-center justify-between rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-3">
+                  <div class="flex items-center gap-3">
+                    <span class="h-2.5 w-2.5 rounded-full bg-violet-400"></span>
+                    <div>
+                      <p class="text-xs font-semibold text-white font-mono">v3.0.4 — Production</p>
+                      <p class="text-[11px] text-zinc-400">commit 8f3a19d • 2 mins ago</p>
+                    </div>
+                  </div>
+                  <span class="rounded-md bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] text-emerald-300">ACTIVE</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+                  <div class="flex items-center gap-3">
+                    <span class="h-2.5 w-2.5 rounded-full bg-zinc-600"></span>
+                    <div>
+                      <p class="text-xs font-medium text-zinc-300 font-mono">v3.0.3 — Snapshot</p>
+                      <p class="text-[11px] text-zinc-500">commit 4c9e21b • 3 hours ago</p>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] text-zinc-400">READY</span>
+                </div>
+                <div class="flex items-center justify-between rounded-xl border border-white/[0.05] bg-white/[0.01] px-4 py-3 opacity-70">
+                  <div class="flex items-center gap-3">
+                    <span class="h-2.5 w-2.5 rounded-full bg-zinc-700"></span>
+                    <div>
+                      <p class="text-xs font-medium text-zinc-400 font-mono">v3.0.2 — Snapshot</p>
+                      <p class="text-[11px] text-zinc-500">commit 1a7b04e • yesterday</p>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] text-zinc-500">ARCHIVED</span>
+                </div>
+              </div>
+
+              <div class="floating-card flex items-center justify-between rounded-2xl border border-white/[0.12] bg-[#09090b]/80 px-4 py-3.5 backdrop-blur-xl">
+                <span class="font-mono text-xs text-zinc-300">Atomic pointer swap across 310 PoPs</span>
+                <span class="font-mono text-xs font-semibold text-violet-300">342ms</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       5. BENTO GRID CAPABILITIES SECTION (#platform)
+  ========================================================== -->
+  <section id="platform" class="reveal relative border-t border-white/[0.08] py-24 sm:py-32">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-xs font-mono uppercase tracking-widest text-indigo-400">Platform Capabilities</p>
+        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Everything you need to ship at the edge.
+        </h2>
+        <p class="mt-4 text-base text-zinc-400">
+          Built from the ground up for low-latency global delivery, ergonomic developer workflows, and enterprise compliance.
+        </p>
+      </div>
+
+      <!-- Asymmetric Bento Grid -->
+      <div class="mt-14 grid grid-cols-1 gap-5 lg:grid-cols-12">
+
+        <!-- Wide Card 1: Global Edge Network -->
+        <div class="lg:col-span-7 flex flex-col justify-between overflow-hidden rounded-3xl border border-white/[0.08] bg-[#111115] p-6 sm:p-8 transition-colors hover:border-white/[0.15]">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[11px] text-cyan-300">
+              GLOBAL EDGE NETWORK
+            </span>
+            <h3 class="mt-3 text-xl font-semibold text-white">310+ Edge Locations Worldwide</h3>
+            <p class="mt-2 max-w-lg text-sm leading-relaxed text-zinc-400">
+              Route every interaction to the nearest compute node automatically. Zero cold starts, instant failover, and deterministic latency.
+            </p>
+          </div>
+
+          <!-- Stylized Dot-Map SVG -->
+          <div class="my-6 rounded-2xl border border-white/[0.06] bg-[#09090b]/70 p-4">
+            <svg viewBox="0 0 520 150" class="w-full h-auto" fill="none" aria-hidden="true">
+              <!-- Stylized continent dot clusters -->
+              <g fill="rgba(255,255,255,0.16)">
+                <circle cx="70" cy="45" r="2"/><circle cx="84" cy="45" r="2"/><circle cx="98" cy="45" r="2"/><circle cx="112" cy="45" r="2"/>
+                <circle cx="77" cy="58" r="2"/><circle cx="91" cy="58" r="2"/><circle cx="105" cy="58" r="2"/><circle cx="119" cy="58" r="2"/>
+                <circle cx="84" cy="71" r="2"/><circle cx="98" cy="71" r="2"/><circle cx="112" cy="71" r="2"/>
+                <circle cx="135" cy="98" r="2"/><circle cx="149" cy="98" r="2"/><circle cx="142" cy="111" r="2"/><circle cx="156" cy="111" r="2"/><circle cx="149" cy="124" r="2"/>
+                <circle cx="240" cy="42" r="2"/><circle cx="254" cy="42" r="2"/><circle cx="268" cy="42" r="2"/><circle cx="282" cy="42" r="2"/>
+                <circle cx="247" cy="55" r="2"/><circle cx="261" cy="55" r="2"/><circle cx="275" cy="55" r="2"/><circle cx="289" cy="55" r="2"/>
+                <circle cx="254" cy="68" r="2"/><circle cx="268" cy="68" r="2"/><circle cx="282" cy="68" r="2"/>
+                <circle cx="261" cy="92" r="2"/><circle cx="275" cy="92" r="2"/><circle cx="268" cy="105" r="2"/>
+                <circle cx="365" cy="48" r="2"/><circle cx="379" cy="48" r="2"/><circle cx="393" cy="48" r="2"/><circle cx="407" cy="48" r="2"/><circle cx="421" cy="48" r="2"/>
+                <circle cx="372" cy="61" r="2"/><circle cx="386" cy="61" r="2"/><circle cx="400" cy="61" r="2"/><circle cx="414" cy="61" r="2"/><circle cx="428" cy="61" r="2"/>
+                <circle cx="386" cy="74" r="2"/><circle cx="400" cy="74" r="2"/><circle cx="414" cy="74" r="2"/><circle cx="428" cy="74" r="2"/>
+                <circle cx="425" cy="108" r="2"/><circle cx="439" cy="108" r="2"/><circle cx="432" cy="121" r="2"/>
+              </g>
+              <!-- Active PoP Highlights -->
+              <circle cx="105" cy="58" r="5" fill="#38bdf8"/>
+              <circle cx="105" cy="58" r="12" stroke="rgba(56,189,248,0.4)" stroke-width="1.5"/>
+              <circle cx="261" cy="55" r="5" fill="#818cf8"/>
+              <circle cx="261" cy="55" r="12" stroke="rgba(129,140,248,0.4)" stroke-width="1.5"/>
+              <circle cx="428" cy="61" r="5" fill="#34d399"/>
+              <circle cx="428" cy="61" r="12" stroke="rgba(52,211,153,0.4)" stroke-width="1.5"/>
+              <circle cx="149" cy="111" r="4.5" fill="#a78bfa"/>
+              <!-- Connecting paths -->
+              <path d="M105 58 Q183 22 261 55" stroke="rgba(56,189,248,0.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <path d="M261 55 Q344 24 428 61" stroke="rgba(129,140,248,0.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <path d="M105 58 Q120 92 149 111" stroke="rgba(167,139,250,0.45)" stroke-width="1.2" stroke-dasharray="3 3"/>
+            </svg>
+          </div>
+
+          <!-- Live Region Latency Badges -->
+          <div class="flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#09090b] px-2.5 py-1 font-mono text-xs text-zinc-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span> iad1 <strong class="text-white">8ms</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#09090b] px-2.5 py-1 font-mono text-xs text-zinc-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-indigo-400"></span> fra1 <strong class="text-white">11ms</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#09090b] px-2.5 py-1 font-mono text-xs text-zinc-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> hnd1 <strong class="text-white">14ms</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-[#09090b] px-2.5 py-1 font-mono text-xs text-zinc-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-violet-400"></span> gru1 <strong class="text-white">19ms</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Card 2: Developer-First SDK (Interactive Tabs + Copy) -->
+        <div class="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#111115] p-6 sm:p-8 transition-colors hover:border-white/[0.15]">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-2.5 py-0.5 font-mono text-[11px] text-indigo-300">
+              DEVELOPER-FIRST SDK
+            </span>
+            <h3 class="mt-3 text-xl font-semibold text-white">Drop-In Ergonomics</h3>
+            <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+              Type-safe primitives for TypeScript, React, and CLI workflows. Ship in minutes.
+            </p>
+          </div>
+
+          <div class="mt-6 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#09090b]">
+            <!-- SDK Tab Bar + Copy Button -->
+            <div class="flex items-center justify-between border-b border-white/[0.08] px-3 py-2">
+              <div class="flex items-center gap-1" role="tablist" aria-label="SDK language">
+                <button type="button" class="sdk-tab rounded-md bg-white/[0.1] px-2.5 py-1 font-mono text-xs font-medium text-white transition-colors" data-sdk="ts">TypeScript</button>
+                <button type="button" class="sdk-tab rounded-md px-2.5 py-1 font-mono text-xs font-medium text-zinc-400 hover:text-white transition-colors" data-sdk="react">React</button>
+                <button type="button" class="sdk-tab rounded-md px-2.5 py-1 font-mono text-xs font-medium text-zinc-400 hover:text-white transition-colors" data-sdk="cli">CLI</button>
+              </div>
+              <button id="copy-sdk-btn" type="button" class="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-white">
+                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                <span id="copy-sdk-label">Copy</span>
+              </button>
+            </div>
+            <!-- Code Display -->
+            <pre id="sdk-code-block" class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-zinc-300"></pre>
+          </div>
+        </div>
+
+        <!-- Card 3: Sub-Millisecond Observability -->
+        <div class="lg:col-span-5 flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#111115] p-6 sm:p-8 transition-colors hover:border-white/[0.15]">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
+              OBSERVABILITY
+            </span>
+            <h3 class="mt-3 text-xl font-semibold text-white">Sub-Millisecond Insights</h3>
+            <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+              Real-time frame pacing, edge cold-start traces, and anomaly alerts streamed directly to your dashboard.
+            </p>
+          </div>
+
+          <div class="mt-6 rounded-2xl border border-white/[0.08] bg-[#09090b] p-4">
+            <div class="flex items-baseline justify-between">
+              <div>
+                <p class="text-[11px] font-mono text-zinc-500">THROUGHPUT</p>
+                <p class="text-2xl font-semibold font-mono text-white">1.84M <span class="text-xs font-normal text-emerald-400">req/s</span></p>
+              </div>
+              <span class="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[11px] text-emerald-300">+18.4%</span>
+            </div>
+            <!-- Animated SVG Sparkline -->
+            <svg viewBox="0 0 280 64" class="mt-4 w-full h-16" fill="none" aria-hidden="true">
+              <path class="sparkline-path" d="M2 50 Q25 46, 42 36 T84 32 T126 20 T168 28 T210 14 T252 18 L278 8" stroke="#34d399" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Wide Card 4: Enterprise-Grade Security -->
+        <div class="lg:col-span-7 flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#111115] p-6 sm:p-8 transition-colors hover:border-white/[0.15]">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-violet-400/25 bg-violet-500/10 px-2.5 py-0.5 font-mono text-[11px] text-violet-300">
+              ENTERPRISE SECURITY
+            </span>
+            <h3 class="mt-3 text-xl font-semibold text-white">Hardened by Default</h3>
+            <p class="mt-2 max-w-xl text-sm leading-relaxed text-zinc-400">
+              Built for regulated teams with isolated V8 sandboxes, automatic DDoS mitigation, SAML SSO, and continuous third-party audits.
+            </p>
+          </div>
+
+          <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#09090b] p-4 text-center">
+              <svg class="h-6 w-6 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              <span class="mt-2 text-xs font-semibold text-white">SOC 2 Type II</span>
+              <span class="text-[10px] text-zinc-500">Audited</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#09090b] p-4 text-center">
+              <svg class="h-6 w-6 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              <span class="mt-2 text-xs font-semibold text-white">ISO 27001</span>
+              <span class="text-[10px] text-zinc-500">Certified</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#09090b] p-4 text-center">
+              <svg class="h-6 w-6 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064"/></svg>
+              <span class="mt-2 text-xs font-semibold text-white">GDPR Ready</span>
+              <span class="text-[10px] text-zinc-500">EU Residency</span>
+            </div>
+            <div class="flex flex-col items-center justify-center rounded-2xl border border-white/[0.08] bg-[#09090b] p-4 text-center">
+              <svg class="h-6 w-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span class="mt-2 text-xs font-semibold text-white">TLS 1.3 E2E</span>
+              <span class="text-[10px] text-zinc-500">Zero-Trust</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       6. 3-STEP WORKFLOW SECTION
+  ========================================================== -->
+  <section class="reveal relative border-t border-white/[0.08] bg-[#111115]/30 py-24 sm:py-28">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto">
+        <p class="text-xs font-mono uppercase tracking-widest text-indigo-400">Workflow</p>
+        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          From idea to global edge in minutes.
+        </h2>
+      </div>
+
+      <div class="relative mt-16 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- Connecting Horizontal Dashed Gradient Line (Desktop) -->
+        <div aria-hidden="true" class="hidden lg:block absolute top-11 left-[16%] right-[16%] h-px bg-gradient-to-r from-indigo-500/50 via-violet-400/50 to-cyan-400/50 border-t border-dashed border-white/20"></div>
+
+        <!-- Step 1 -->
+        <div class="relative rounded-2xl border border-white/[0.08] bg-[#111115] p-7">
+          <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/15 font-mono text-sm font-semibold text-indigo-300">
+            01
+          </div>
+          <h3 class="mt-5 text-lg font-semibold text-white">Install SDK</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+            Add <code class="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs text-zinc-200">@kinetix/edge</code> to any React, Next.js, Vue, or vanilla JS project with zero peer-dependency conflicts.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="relative rounded-2xl border border-white/[0.08] bg-[#111115] p-7">
+          <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-violet-400/30 bg-violet-500/15 font-mono text-sm font-semibold text-violet-300">
+            02
+          </div>
+          <h3 class="mt-5 text-lg font-semibold text-white">Define Physics &amp; Rules</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+            Configure spring stiffness, gesture bounds, and edge state synchronization rules in a single declarative TypeScript file.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="relative rounded-2xl border border-white/[0.08] bg-[#111115] p-7">
+          <div class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-500/15 font-mono text-sm font-semibold text-cyan-300">
+            03
+          </div>
+          <h3 class="mt-5 text-lg font-semibold text-white">Ship Globally</h3>
+          <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+            Run <code class="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs text-zinc-200">npx kinetix deploy</code> to publish to 310+ edge PoPs with instant preview URLs and live telemetry.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       7. CUSTOMER TESTIMONIALS SECTION (#customers)
+  ========================================================== -->
+  <section id="customers" class="reveal relative border-t border-white/[0.08] py-24 sm:py-32">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="text-xs font-mono uppercase tracking-widest text-indigo-400">Customer Stories</p>
+        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Loved by engineering teams who obsess over craft.
+        </h2>
+      </div>
+
+      <div class="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <!-- Quote 1 -->
+        <div class="flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#111115] p-7">
+          <div>
+            <span class="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 font-mono text-xs font-medium text-emerald-300">
+              -64% P95 Latency
+            </span>
+            <p class="mt-5 text-sm leading-relaxed text-zinc-300">
+              “Replacing our custom WebSocket layer and animation hooks with Kinetix cut our P95 interaction latency by 64%. Our design canvas finally feels like a native macOS app.”
+            </p>
+          </div>
+          <div class="mt-7 flex items-center gap-3 border-t border-white/[0.08] pt-5">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-semibold text-white">EL</span>
+            <div>
+              <p class="text-sm font-semibold text-white">Elena Rostova</p>
+              <p class="text-xs text-zinc-400">VP of Engineering, Vercelia</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quote 2 -->
+        <div class="flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#111115] p-7">
+          <div>
+            <span class="inline-flex rounded-full border border-indigo-400/30 bg-indigo-500/10 px-3 py-1 font-mono text-xs font-medium text-indigo-300">
+              3.2x Faster Deploys
+            </span>
+            <p class="mt-5 text-sm leading-relaxed text-zinc-300">
+              “Instant rollbacks and per-PR edge previews changed how our frontend platform team ships. We deploy 40+ times a day with complete confidence in our frame budgets.”
+            </p>
+          </div>
+          <div class="mt-7 flex items-center gap-3 border-t border-white/[0.08] pt-5">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xs font-semibold text-white">MC</span>
+            <div>
+              <p class="text-sm font-semibold text-white">Marcus Chen</p>
+              <p class="text-xs text-zinc-400">Staff Frontend Architect, Raycastro</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quote 3 -->
+        <div class="flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#111115] p-7">
+          <div>
+            <span class="inline-flex rounded-full border border-cyan-400/30 bg-cyan-500/10 px-3 py-1 font-mono text-xs font-medium text-cyan-300">
+              99.998% SLA
+            </span>
+            <p class="mt-5 text-sm leading-relaxed text-zinc-300">
+              “During our global product launch we spiked to 12M concurrent sessions. Kinetix absorbed the surge across 300+ PoPs without a single dropped frame or region blip.”
+            </p>
+          </div>
+          <div class="mt-7 flex items-center gap-3 border-t border-white/[0.08] pt-5">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-sky-500 to-blue-600 text-xs font-semibold text-white">DP</span>
+            <div>
+              <p class="text-sm font-semibold text-white">Dev Patel</p>
+              <p class="text-xs text-zinc-400">CTO, Stratos Cloud</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       8. INTERACTIVE PRICING SECTION (#pricing)
+  ========================================================== -->
+  <section id="pricing" class="reveal relative border-t border-white/[0.08] bg-[#111115]/30 py-24 sm:py-32">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-center text-center max-w-2xl mx-auto">
+        <p class="text-xs font-mono uppercase tracking-widest text-indigo-400">Pricing</p>
+        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Predictable pricing that scales with you.
+        </h2>
+
+        <!-- Monthly / Annual Billing Toggle -->
+        <div class="mt-8 inline-flex items-center gap-3 rounded-full border border-white/[0.08] bg-[#111115] p-1.5">
+          <span id="label-monthly" class="px-3 text-xs font-medium text-white transition-colors">Monthly</span>
+          <button id="billing-toggle" type="button" role="switch" aria-checked="false" aria-label="Toggle annual billing" class="relative inline-flex h-6 w-11 items-center rounded-full bg-zinc-800 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+            <span id="billing-knob" class="inline-block h-4 w-4 translate-x-1 rounded-full bg-white transition-transform duration-200"></span>
+          </button>
+          <span id="label-annual" class="flex items-center gap-1.5 pr-2 text-xs font-medium text-zinc-400 transition-colors">
+            Annual
+            <span class="rounded-full bg-indigo-500/20 px-2 py-0.5 font-mono text-[10px] font-semibold text-indigo-300">Save 20%</span>
+          </span>
+        </div>
+      </div>
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+
+      <!-- 3 Pricing Tiers -->
+      <div class="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+        <!-- Tier 1: Starter -->
+        <div class="flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#111115] p-8">
+          <div>
+            <h3 class="text-lg font-semibold text-white">Starter</h3>
+            <p class="mt-1.5 text-sm text-zinc-400">For indie builders and side projects.</p>
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="text-4xl font-semibold tracking-tight text-white">$0</span>
+              <span class="text-sm text-zinc-500">/mo</span>
+            </div>
+            <ul class="mt-7 space-y-3 text-sm text-zinc-300">
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> 1M monthly edge events</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Full Spring Physics SDK</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> 7-day telemetry retention</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Community Discord support</li>
+            </ul>
+          </div>
+          <button type="button" onclick="showToast('Starter plan selected — launching free workspace.')" class="mt-8 w-full rounded-xl border border-white/[0.12] bg-white/[0.04] py-3 text-sm font-semibold text-white transition-all hover:bg-white/[0.08]">
+            Start Free
+          </button>
+        </div>
+
+        <!-- Tier 2: Pro (Most Popular) -->
+        <div class="relative flex flex-col justify-between rounded-3xl border border-indigo-400/50 bg-[#111115] p-8 shadow-[0_0_50px_rgba(99,102,241,0.14)]">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2">
+            <span class="rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-3.5 py-1 text-[11px] font-semibold text-white shadow-lg">
+              Most Popular
+            </span>
+          </div>
+          <div>
+            <h3 class="text-lg font-semibold text-white">Pro</h3>
+            <p class="mt-1.5 text-sm text-zinc-400">For growing product &amp; engineering teams.</p>
+            <div class="mt-6 flex items-baseline gap-1">
+              <span id="pro-price" class="text-4xl font-semibold tracking-tight text-white tabular-nums">$49</span>
+              <span class="text-sm text-zinc-500">/mo</span>
+            </div>
+            <p id="pro-billing-note" class="mt-1 text-xs text-zinc-500">Billed monthly</p>
+            <ul class="mt-6 space-y-3 text-sm text-zinc-200">
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> 50M monthly edge events</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Zero-Latency Edge Sync (310 PoPs)</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Instant Rollbacks &amp; PR Previews</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> 90-day real-time telemetry</li>
+            </ul>
+          </div>
+          <button type="button" onclick="showToast('Pro 14-day free trial activated!')" class="mt-8 w-full rounded-xl bg-white py-3 text-sm font-semibold text-[#09090b] shadow-[0_0_24px_rgba(255,255,255,0.18)] transition-all hover:bg-zinc-200 active:scale-[0.98]">
+            Start 14-Day Trial
+          </button>
+        </div>
+
+        <!-- Tier 3: Enterprise -->
+        <div class="flex flex-col justify-between rounded-3xl border border-white/[0.08] bg-[#111115] p-8">
+          <div>
+            <h3 class="text-lg font-semibold text-white">Enterprise</h3>
+            <p class="mt-1.5 text-sm text-zinc-400">For mission-critical scale &amp; compliance.</p>
+            <div class="mt-6 flex items-baseline gap-1">
+              <span class="text-4xl font-semibold tracking-tight text-white">Custom</span>
+            </div>
+            <ul class="mt-7 space-y-3 text-sm text-zinc-300">
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Unlimited edge events &amp; custom PoPs</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> 99.999% uptime SLA guarantee</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> SAML SSO, SOC 2 &amp; HIPAA BAA</li>
+              <li class="flex items-center gap-2.5"><svg class="h-4 w-4 text-indigo-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Dedicated Slack &amp; solutions engineer</li>
+            </ul>
+          </div>
+          <button type="button" onclick="showToast('Enterprise sales team notified — we will reply within 2 hours.')" class="mt-8 w-full rounded-xl border border-white/[0.12] bg-white/[0.04] py-3 text-sm font-semibold text-white transition-all hover:bg-white/[0.08]">
+            Contact Sales
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- =========================================================
+       9. INTERACTIVE FAQ ACCORDION (#faq)
+  ========================================================== -->
+  <section id="faq" class="reveal relative border-t border-white/[0.08] py-24 sm:py-32">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      <div class="text-center">
+        <p class="text-xs font-mono uppercase tracking-widest text-indigo-400">FAQ</p>
+        <h2 class="mt-3 text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+          Frequently asked questions.
+        </h2>
+      </div>
+
+      <div class="mt-12 space-y-3">
+        <!-- FAQ 1 -->
+        <div class="faq-item rounded-2xl border border-white/[0.08] bg-[#111115] transition-colors">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between p-5 text-left" aria-expanded="false">
+            <span class="text-sm font-semibold text-white sm:text-base">Does Kinetix work with React, Next.js, and vanilla HTML?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-zinc-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </button>
+          <div class="accordion-content px-5">
+            <div class="accordion-inner">
+              <p class="pb-5 text-sm leading-relaxed text-zinc-400">
+                Yes. The core Kinetix engine is written in dependency-free TypeScript (4.2kb gzipped) and ships with first-class bindings for React, Next.js App Router, Vue, Svelte, and plain HTML/JS.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 2 -->
+        <div class="faq-item rounded-2xl border border-white/[0.08] bg-[#111115] transition-colors">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between p-5 text-left" aria-expanded="false">
+            <span class="text-sm font-semibold text-white sm:text-base">How does Kinetix maintain 120fps on mobile devices?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-zinc-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </button>
+          <div class="accordion-content px-5">
+            <div class="accordion-inner">
+              <p class="pb-5 text-sm leading-relaxed text-zinc-400">
+                All spring calculations execute outside the React render cycle and batch GPU-composited transforms or canvas draw calls. Kinetix also automatically respects <code class="font-mono text-xs text-zinc-300">prefers-reduced-motion</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 3 -->
+        <div class="faq-item rounded-2xl border border-white/[0.08] bg-[#111115] transition-colors">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between p-5 text-left" aria-expanded="false">
+            <span class="text-sm font-semibold text-white sm:text-base">How fast are global rollbacks if a release has a bug?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-zinc-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </button>
+          <div class="accordion-content px-5">
+            <div class="accordion-inner">
+              <p class="pb-5 text-sm leading-relaxed text-zinc-400">
+                Because every deployment is stored as an immutable snapshot at the edge, rolling back is an atomic pointer swap that propagates to all 310+ PoPs in under 400ms.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 4 -->
+        <div class="faq-item rounded-2xl border border-white/[0.08] bg-[#111115] transition-colors">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between p-5 text-left" aria-expanded="false">
+            <span class="text-sm font-semibold text-white sm:text-base">Where is our telemetry and edge state data stored?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-zinc-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </button>
+          <div class="accordion-content px-5">
+            <div class="accordion-inner">
+              <p class="pb-5 text-sm leading-relaxed text-zinc-400">
+                You can pin data residency to US, EU, or APAC regions. All traffic is encrypted end-to-end with TLS 1.3 and we maintain SOC 2 Type II and ISO 27001 certifications.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- FAQ 5 -->
+        <div class="faq-item rounded-2xl border border-white/[0.08] bg-[#111115] transition-colors">
+          <button type="button" class="faq-trigger flex w-full items-center justify-between p-5 text-left" aria-expanded="false">
+            <span class="text-sm font-semibold text-white sm:text-base">Can I switch plans or cancel at any time?</span>
+            <svg class="faq-icon h-5 w-5 shrink-0 text-zinc-400 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          </button>
+          <div class="accordion-content px-5">
+            <div class="accordion-inner">
+              <p class="pb-5 text-sm leading-relaxed text-zinc-400">
+                Absolutely. You can upgrade, downgrade, or cancel with one click from your billing settings. Unused time on annual plans is automatically prorated.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       10. FINAL CTA BANNER
+  ========================================================== -->
+  <section class="reveal relative py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="relative overflow-hidden rounded-3xl border border-white/[0.1] bg-[#111115] px-6 py-16 text-center sm:px-12 sm:py-20">
+        <!-- Dot Grid & Radial Glow -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 cta-dot-pattern opacity-40"></div>
+        <div aria-hidden="true" class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-64 w-[520px] rounded-full bg-indigo-500/20 blur-[110px]"></div>
+
+        <div class="relative z-10 mx-auto max-w-2xl">
+          <h2 class="text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+            Ready to build interfaces people can feel?
+          </h2>
+          <p class="mt-4 text-base text-zinc-400 sm:text-lg">
+            Join 12,400+ engineering teams shipping tactile, sub-15ms web experiences on Kinetix 3.0.
+          </p>
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <button type="button" onclick="showToast('Creating your free Kinetix account...')" class="w-full sm:w-auto rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-[#09090b] shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all hover:bg-zinc-200 active:scale-[0.98]">
+              Start Building Free
+            </button>
+            <button type="button" data-open-demo-modal class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.14] bg-[#09090b]/70 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition-all hover:border-white/[0.26] hover:bg-white/[0.06]">
+              <svg class="h-4 w-4 text-indigo-400" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg>
+              Watch Live Demo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       11. COMPLETE MULTI-COLUMN FOOTER
+  ========================================================== -->
+  <footer class="border-t border-white/[0.08] bg-[#09090b] pt-16 pb-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+      <!-- Top Newsletter Strip -->
+      <div class="flex flex-col justify-between gap-6 rounded-2xl border border-white/[0.08] bg-[#111115] p-6 sm:p-8 lg:flex-row lg:items-center">
+        <div>
+          <h3 class="text-base font-semibold text-white">Stay in the loop</h3>
+          <p class="mt-1 text-sm text-zinc-400">Monthly engineering deep-dives, physics recipes, and edge release notes.</p>
+        </div>
+        <form id="newsletter-form" class="flex w-full max-w-md flex-col gap-2.5 sm:flex-row" novalidate>
+          <label for="newsletter-email" class="sr-only">Email address</label>
+          <input id="newsletter-email" type="email" required placeholder="you@company.com" class="w-full rounded-xl border border-white/[0.1] bg-[#09090b] px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-indigo-400 focus:outline-none" />
+          <button type="submit" class="shrink-0 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#09090b] transition-colors hover:bg-zinc-200">
+            Subscribe
+          </button>
+        </form>
+      </div>
+
+      <!-- Main Footer Grid -->
+      <div class="mt-14 grid grid-cols-2 gap-8 md:grid-cols-6 lg:gap-12">
+        <!-- Brand Column (2 cols) -->
+        <div class="col-span-2">
+          <a href="#" class="flex items-center gap-2.5">
+            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#09090b]">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 4V20M5 12L15.5 4M9.5 10.5L19 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18.5" cy="5.5" r="2.2" fill="currentColor"/></svg>
+            </div>
+            <span class="text-base font-semibold tracking-tight text-white">Kinetix</span>
+          </a>
+          <p class="mt-4 max-w-xs text-sm leading-relaxed text-zinc-400">
+            The interactive UI engine and global edge infrastructure for teams who care about every millisecond.
+          </p>
+
+          <!-- Live Status Badge -->
+          <div class="mt-5 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+            </span>
+            All systems operational
+          </div>
+
+          <!-- Social Icon Links -->
+          <div class="mt-6 flex items-center gap-3 text-zinc-400">
+            <a href="#" onclick="showToast('Opening Kinetix GitHub organization.'); return false;" aria-label="GitHub" class="rounded-lg border border-white/[0.08] p-2 transition-colors hover:border-white/[0.2] hover:text-white">
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            </a>
+            <a href="#" onclick="showToast('Opening @kinetix_dev on X.'); return false;" aria-label="X / Twitter" class="rounded-lg border border-white/[0.08] p-2 transition-colors hover:border-white/[0.2] hover:text-white">
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="#" onclick="showToast('Joining Kinetix Discord community.'); return false;" aria-label="Discord" class="rounded-lg border border-white/[0.08] p-2 transition-colors hover:border-white/[0.2] hover:text-white">
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 00-4.885-1.515.074.074 0 00-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 00-5.487 0 12.64 12.64 0 00-.617-1.25.077.077 0 00-.079-.037A19.736 19.736 0 003.677 4.37a.07.07 0 00-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 00.031.057 19.9 19.9 0 005.993 3.03.078.078 0 00.084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 01-1.872-.892.077.077 0 01-.008-.128 10.2 10.2 0 00.372-.292.074.074 0 01.077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 01.078.01c.12.098.246.198.373.292a.077.077 0 01-.006.127 12.299 12.299 0 01-1.873.892.077.077 0 00-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 00.084.028 19.839 19.839 0 006.002-3.03.077.077 0 00.032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 00-.031-.028z"/></svg>
+            </a>
+            <a href="#" onclick="showToast('Opening Kinetix on LinkedIn.'); return false;" aria-label="LinkedIn" class="rounded-lg border border-white/[0.08] p-2 transition-colors hover:border-white/[0.2] hover:text-white">
+              <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Product -->
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Product</h4>
+          <ul class="mt-4 space-y-2.5 text-sm text-zinc-400">
+            <li><a href="#features" class="hover:text-white transition-colors">Motion Engine</a></li>
+            <li><a href="#platform" class="hover:text-white transition-colors">Edge Network</a></li>
+            <li><a href="#platform" class="hover:text-white transition-colors">Telemetry</a></li>
+            <li><a href="#pricing" class="hover:text-white transition-colors">Pricing</a></li>
+            <li><a href="#" onclick="showToast('Viewing Kinetix 3.0 changelog.'); return false;" class="hover:text-white transition-colors">Changelog</a></li>
+          </ul>
+        </div>
+
+        <!-- Developers -->
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Developers</h4>
+          <ul class="mt-4 space-y-2.5 text-sm text-zinc-400">
+            <li><a href="#" onclick="showToast('Opening Kinetix Documentation.'); return false;" class="hover:text-white transition-colors">Documentation</a></li>
+            <li><a href="#" onclick="showToast('Opening API Reference.'); return false;" class="hover:text-white transition-colors">API Reference</a></li>
+            <li><a href="#platform" class="hover:text-white transition-colors">SDKs &amp; CLI</a></li>
+            <li><a href="#" onclick="showToast('All 310 Edge PoPs operational.'); return false;" class="hover:text-white transition-colors">System Status</a></li>
+          </ul>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Company</h4>
+          <ul class="mt-4 space-y-2.5 text-sm text-zinc-400">
+            <li><a href="#" onclick="showToast('About Kinetix Labs.'); return false;" class="hover:text-white transition-colors">About</a></li>
+            <li><a href="#customers" class="hover:text-white transition-colors">Customers</a></li>
+            <li><a href="#" onclick="showToast('We are hiring! 8 open roles.'); return false;" class="hover:text-white transition-colors">Careers</a></li>
+            <li><a href="#" onclick="showToast('Opening Engineering Blog.'); return false;" class="hover:text-white transition-colors">Blog</a></li>
+          </ul>
+        </div>
+
+        <!-- Legal -->
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Legal</h4>
+          <ul class="mt-4 space-y-2.5 text-sm text-zinc-400">
+            <li><a href="#" onclick="showToast('Viewing Privacy Policy.'); return false;" class="hover:text-white transition-colors">Privacy</a></li>
+            <li><a href="#" onclick="showToast('Viewing Terms of Service.'); return false;" class="hover:text-white transition-colors">Terms</a></li>
+            <li><a href="#" onclick="showToast('Viewing Security & SOC 2 Report.'); return false;" class="hover:text-white transition-colors">Security</a></li>
+            <li><a href="#" onclick="showToast('Viewing DPA & GDPR Addendum.'); return false;" class="hover:text-white transition-colors">DPA</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom Legal Bar -->
+      <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.08] pt-8 text-xs text-zinc-500 sm:flex-row">
+        <p>© 2026 Kinetix Inc. All rights reserved.</p>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="#" onclick="showToast('Viewing Privacy Policy.'); return false;" class="hover:text-zinc-300 transition-colors">Privacy</a>
+          <a href="#" onclick="showToast('Viewing Terms of Service.'); return false;" class="hover:text-zinc-300 transition-colors">Terms</a>
+          <a href="#" onclick="showToast('Viewing Security Overview.'); return false;" class="hover:text-zinc-300 transition-colors">Security</a>
+          <span class="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 font-mono text-[11px] text-zinc-400">
+            Press <kbd class="text-white">D</kbd> for Live Demo
+          </span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       12. ACCESSIBLE POPUP VIDEO MODAL
+  ========================================================== -->
+  <div id="video-modal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="video-modal-title"
+       aria-hidden="true"
+       class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+    <div id="video-modal-backdrop" class="absolute inset-0 bg-black/80" style="backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);"></div>
+
+    <div class="modal-panel relative z-10 w-full max-w-4xl overflow-hidden rounded-2xl border border-white/[0.12] bg-[#111115] shadow-[0_24px_80px_rgba(0,0,0,0.75)]">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between border-b border-white/[0.08] px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-0.5 text-[11px] font-mono font-medium text-indigo-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+            LIVE DEMO
+          </span>
+          <h2 id="video-modal-title" class="truncate text-sm font-semibold text-white sm:text-base">
+            Kinetix 3.0 Interactive Walkthrough
+          </h2>
+        </div>
+        <button id="close-demo-modal-btn" type="button" aria-label="Close video modal" class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-zinc-400 transition-colors hover:border-white/[0.18] hover:bg-white/[0.08] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!--
+        NOTE: To swap in your own MP4 or YouTube embed, replace <canvas id="demo-video-canvas"> below with:
+          <video src="demo.mp4" controls autoplay class="h-full w-full object-cover"></video>
+        or:
+          <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID?autoplay=1" class="h-full w-full" allowfullscreen></iframe>
+      -->
+      <div id="demo-video-stage" class="group relative aspect-video w-full cursor-pointer select-none overflow-hidden bg-[#09090b]">
+        <canvas id="demo-video-canvas" class="block h-full w-full"></canvas>
+        <div id="demo-center-overlay" class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition-opacity duration-200">
+          <div class="flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white shadow-2xl backdrop-blur-md">
+            <svg class="h-7 w-7 translate-x-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Video Controls -->
+      <div class="border-t border-white/[0.08] bg-[#0d0d10] px-4 py-3.5 sm:px-6">
+        <div id="demo-timeline" role="slider" tabindex="0" aria-label="Video timeline" aria-valuemin="0" aria-valuemax="45" aria-valuenow="0" class="group relative flex h-5 w-full cursor-pointer items-center">
+          <div class="relative h-1.5 w-full overflow-hidden rounded-full bg-white/[0.12] transition-all group-hover:h-2">
+            <div class="pointer-events-none absolute top-0 bottom-0 left-1/3 z-10 w-0.5 bg-[#0d0d10]"></div>
+            <div class="pointer-events-none absolute top-0 bottom-0 left-2/3 z-10 w-0.5 bg-[#0d0d10]"></div>
+            <div id="demo-progress-fill" class="h-full w-0 rounded-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400"></div>
+          </div>
+          <div id="demo-progress-thumb" class="pointer-events-none absolute left-0 h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-white bg-indigo-500 shadow-md opacity-0 transition-opacity group-hover:opacity-100"></div>
+        </div>
+
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="demo-play-btn" type="button" aria-label="Pause video" class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#09090b] transition-all hover:bg-zinc-200 active:scale-95">
+              <svg id="demo-icon-play" class="hidden h-4 w-4 translate-x-0.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" /></svg>
+              <svg id="demo-icon-pause" class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" /></svg>
+            </button>
+            <span id="demo-timecode" class="font-mono text-xs text-zinc-300 tabular-nums">00:00 / 00:45</span>
+          </div>
+
+          <div class="order-3 sm:order-2 flex w-full sm:w-auto flex-wrap items-center gap-1.5">
+            <button type="button" class="demo-chapter-btn rounded-lg border border-indigo-400/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-medium text-white transition-colors" data-start="0">01. Spring Physics</button>
+            <button type="button" class="demo-chapter-btn rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition-colors hover:border-white/[0.18] hover:text-white" data-start="15">02. Telemetry</button>
+            <button type="button" class="demo-chapter-btn rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-400 transition-colors hover:border-white/[0.18] hover:text-white" data-start="30">03. Edge Deploy</button>
+          </div>
+
+          <div class="order-2 sm:order-3 flex items-center">
+            <button id="demo-speed-btn" type="button" aria-label="Change playback speed" class="rounded-lg border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 font-mono text-xs font-medium text-zinc-200 transition-colors hover:border-white/[0.2] hover:bg-white/[0.08]">1x</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       13. SUBTLE TOAST FEEDBACK SYSTEM
+  ========================================================== -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[110] flex items-center gap-3 rounded-xl border border-white/[0.12] bg-[#18181c]/95 px-4 py-3 text-sm text-white shadow-2xl backdrop-blur-md">
+    <span class="h-2 w-2 rounded-full bg-indigo-400"></span>
+    <span id="toast-message">Action triggered</span>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- =========================================================
+       SCRIPTS
+  ========================================================== -->
+  <script>
+    /* Toast Helper */
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    /* 1. Mobile Navigation Drawer */
+    (() => {
+      const btn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      const iconMenu = document.getElementById('icon-menu');
+      const iconClose = document.getElementById('icon-close');
+      if (!btn || !menu) return;
+
+      const toggleMenu = (forceClose = false) => {
+        const isOpen = forceClose ? false : menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !isOpen);
+        iconMenu.classList.toggle('hidden', isOpen);
+        iconClose.classList.toggle('hidden', !isOpen);
+        btn.setAttribute('aria-expanded', String(isOpen));
+      };
+
+      btn.addEventListener('click', () => toggleMenu());
+      menu.querySelectorAll('.mobile-nav-link').forEach((l) => l.addEventListener('click', () => toggleMenu(true)));
+    })();
+
+    /* 2. Hero Spring-Physics Interactive Dot Grid */
+    (() => {
+      const canvas = document.getElementById('dot-grid-canvas');
+      const hero = document.getElementById('hero');
+      if (!canvas || !hero) return;
+      const ctx = canvas.getContext('2d');
+
+      const CONFIG = {
+        spacing: 24,
+        dotRadius: 1.1,
+        activeDotRadius: 2.1,
+        color: '255, 255, 255',
+        baseAlpha: 0.14,
+        activeAlpha: 0.88,
+        radius: 170,
+        glowRadius: 210,
+        force: 1.85,
+        wake: 0.18,
+        stiffness: 0.08,
+        friction: 0.82
+      };
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = 0, height = 0, dots = [];
+      const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+
+      function buildGrid() {
+        const rect = hero.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        dots = [];
+        const cols = Math.ceil(width / CONFIG.spacing) + 1;
+        const rows = Math.ceil(height / CONFIG.spacing) + 1;
+        const offsetX = (width - (cols - 1) * CONFIG.spacing) / 2;
+        const offsetY = (height - (rows - 1) * CONFIG.spacing) / 2;
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const ox = offsetX + c * CONFIG.spacing;
+            const oy = offsetY + r * CONFIG.spacing;
+            dots.push({ ox, oy, x: ox, y: oy, vx: 0, vy: 0 });
+          }
+        }
+        if (prefersReducedMotion) drawStatic();
+      }
+
+      function drawStatic() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = `rgba(${CONFIG.color}, ${CONFIG.baseAlpha})`;
+        ctx.beginPath();
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          ctx.moveTo(d.ox + CONFIG.dotRadius, d.oy);
+          ctx.arc(d.ox, d.oy, CONFIG.dotRadius, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        const activeDots = [];
+        ctx.fillStyle = `rgba(${CONFIG.color}, ${CONFIG.baseAlpha})`;
+        ctx.beginPath();
+
+        for (let i = 0; i < dots.length; i++) {
+          const d = dots[i];
+          let mDist = Infinity;
+
+          if (pointer.active) {
+            const mdx = d.x - pointer.x;
+            const mdy = d.y - pointer.y;
+            mDist = Math.hypot(mdx, mdy);
+            if (mDist < CONFIG.radius) {
+              const influence = 1 - mDist / CONFIG.radius;
+              const smooth = influence * influence;
+              const invDist = mDist > 0.001 ? 1 / mDist : 0;
+              d.vx += mdx * invDist * smooth * CONFIG.force + pointer.vx * smooth * CONFIG.wake;
+              d.vy += mdy * invDist * smooth * CONFIG.force + pointer.vy * smooth * CONFIG.wake;
+            }
+          }
+
+          d.vx = (d.vx + (d.ox - d.x) * CONFIG.stiffness) * CONFIG.friction;
+          d.vy = (d.vy + (d.oy - d.y) * CONFIG.stiffness) * CONFIG.friction;
+          d.x += d.vx;
+          d.y += d.vy;
+
+          const disp = Math.hypot(d.x - d.ox, d.y - d.oy);
+          const proximityGlow = pointer.active && mDist < CONFIG.glowRadius
+            ? Math.pow(1 - mDist / CONFIG.glowRadius, 1.6) : 0;
+          const intensity = Math.min(1, Math.max(proximityGlow, Math.min(1, disp / 16) * 0.55));
+
+          if (intensity > 0.015) {
+            activeDots.push({ x: d.x, y: d.y, intensity });
+          } else {
+            ctx.moveTo(d.x + CONFIG.dotRadius, d.y);
+            ctx.arc(d.x, d.y, CONFIG.dotRadius, 0, Math.PI * 2);
+          }
+        }
+        ctx.fill();
+
+        for (let i = 0; i < activeDots.length; i++) {
+          const d = activeDots[i];
+          const alpha = CONFIG.baseAlpha + (CONFIG.activeAlpha - CONFIG.baseAlpha) * d.intensity;
+          const r = CONFIG.dotRadius + (CONFIG.activeDotRadius - CONFIG.dotRadius) * d.intensity;
+          ctx.fillStyle = `rgba(${CONFIG.color}, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        pointer.vx *= 0.85;
+        pointer.vy *= 0.85;
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        const rect = hero.getBoundingClientRect();
+        const localX = e.clientX - rect.left;
+        const localY = e.clientY - rect.top;
+        if (localX >= -CONFIG.glowRadius && localX <= rect.width + CONFIG.glowRadius &&
+            localY >= -CONFIG.glowRadius && localY <= rect.height + CONFIG.glowRadius) {
+          if (pointer.active) {
+            pointer.vx = Math.max(-40, Math.min(40, localX - pointer.x));
+            pointer.vy = Math.max(-40, Math.min(40, localY - pointer.y));
+          }
+          pointer.x = localX;
+          pointer.y = localY;
+          pointer.active = true;
+        } else {
+          pointer.active = false;
+        }
+      });
+      window.addEventListener('pointerleave', () => { pointer.active = false; });
+      window.addEventListener('resize', buildGrid);
+
+      buildGrid();
+      if (!prefersReducedMotion) requestAnimationFrame(animate);
+    })();
+
+    /* 3. Counter Section (IntersectionObserver + Ease-Out Cubic) */
+    (() => {
+      const counters = document.querySelectorAll('.counter');
+      if (!counters.length) return;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const formatValue = (val, decimals, suffix) =>
+        (decimals > 0 ? val.toFixed(decimals) : Math.round(val).toLocaleString('en-US')) + suffix;
+
+      function animateCounter(el) {
+        const target = parseFloat(el.dataset.target || '0');
+        const decimals = parseInt(el.dataset.decimals || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        if (prefersReducedMotion) {
+          el.textContent = formatValue(target, decimals, suffix);
+          return;
+        }
+        const duration = 1600;
+        const startTime = performance.now();
+        function step(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = formatValue(target * eased, decimals, suffix);
+          if (progress < 1) requestAnimationFrame(step);
+          else el.textContent = formatValue(target, decimals, suffix);
+        }
+        requestAnimationFrame(step);
+      }
+
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            animateCounter(entry.target);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.35 });
+      counters.forEach((c) => observer.observe(c));
+    })();
+
+    /* 4. Two-Column Hover-Activated Tabs */
+    (() => {
+      const tabs = document.querySelectorAll('.tab-item');
+      const visuals = document.querySelectorAll('.visual-slide');
+      if (!tabs.length || !visuals.length) return;
+
+      function activateTab(index) {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
+          tab.classList.toggle('border-white/[0.12]', active);
+          tab.classList.toggle('bg-[#111115]', active);
+          tab.classList.toggle('border-white/[0.06]', !active);
+          tab.classList.toggle('bg-[#111115]/40', !active);
+
+          const accent = tab.querySelector('.tab-accent');
+          if (accent) {
+            accent.classList.toggle('opacity-100', active);
+            accent.classList.toggle('opacity-0', !active);
+          }
+          const title = tab.querySelector('h3');
+          if (title) {
+            title.classList.toggle('text-white', active);
+            title.classList.toggle('text-zinc-300', !active);
+          }
+          const chevron = tab.querySelector('.tab-chevron');
+          if (chevron) {
+            chevron.classList.toggle('rotate-90', active);
+            chevron.classList.toggle('text-zinc-400', active);
+            chevron.classList.toggle('text-zinc-500', !active);
+          }
+        });
+        visuals.forEach((s, i) => s.classList.toggle('is-active', i === index));
+      }
+
+      tabs.forEach((tab, i) => {
+        tab.addEventListener('mouseenter', () => activateTab(i));
+        tab.addEventListener('click', () => activateTab(i));
+        tab.addEventListener('focus', () => activateTab(i));
+      });
+    })();
+
+    /* 5. Bento SDK Code Tabs & Copy Button */
+    (() => {
+      const snippets = {
+        ts: {
+          raw: `import { createEdgeSpring } from '@kinetix/edge';\n\nconst grid = createEdgeSpring({\n  stiffness: 0.08,\n  friction: 0.82,\n  regions: ['iad1', 'fra1', 'hnd1']\n});\n\ngrid.mount('#hero-canvas');`,
+          html: `<span class="text-violet-400">import</span> { createEdgeSpring } <span class="text-violet-400">from</span> <span class="text-emerald-300">'@kinetix/edge'</span>;\n\n<span class="text-violet-400">const</span> grid = <span class="text-sky-300">createEdgeSpring</span>({\n  stiffness: <span class="text-amber-300">0.08</span>,\n  friction: <span class="text-amber-300">0.82</span>,\n  regions: [<span class="text-emerald-300">'iad1'</span>, <span class="text-emerald-300">'fra1'</span>, <span class="text-emerald-300">'hnd1'</span>]\n});\n\ngrid.<span class="text-sky-300">mount</span>(<span class="text-emerald-300">'#hero-canvas'</span>);`
+        },
+        react: {
+          raw: `import { KinetixCanvas } from '@kinetix/react';\n\nexport function Hero() {\n  return (\n    <KinetixCanvas\n      stiffness={0.08}\n      sync="global-edge"\n    />\n  );\n}`,
+          html: `<span class="text-violet-400">import</span> { KinetixCanvas } <span class="text-violet-400">from</span> <span class="text-emerald-300">'@kinetix/react'</span>;\n\n<span class="text-violet-400">export function</span> <span class="text-sky-300">Hero</span>() {\n  <span class="text-violet-400">return</span> (\n    &lt;<span class="text-indigo-300">KinetixCanvas</span>\n      stiffness={<span class="text-amber-300">0.08</span>}\n      sync=<span class="text-emerald-300">"global-edge"</span>\n    /&gt;\n  );\n}`
+        },
+        cli: {
+          raw: `npm install @kinetix/edge\nnpx kinetix init --template=obsidian\nnpx kinetix deploy --global`,
+          html: `<span class="text-zinc-500">$</span> npm install <span class="text-emerald-300">@kinetix/edge</span>\n<span class="text-zinc-500">$</span> npx kinetix init <span class="text-sky-300">--template=obsidian</span>\n<span class="text-zinc-500">$</span> npx kinetix deploy <span class="text-indigo-300">--global</span>\n<span class="text-emerald-400">✓ Deployed to 310 edge PoPs in 1.2s</span>`
+        }
+      };
+
+      const codeBlock = document.getElementById('sdk-code-block');
+      const sdkTabs = document.querySelectorAll('.sdk-tab');
+      const copyBtn = document.getElementById('copy-sdk-btn');
+      const copyLabel = document.getElementById('copy-sdk-label');
+      if (!codeBlock || !sdkTabs.length) return;
+
+      let currentSdk = 'ts';
+      const renderSdk = (key) => {
+        currentSdk = key;
+        codeBlock.innerHTML = snippets[key].html;
+        sdkTabs.forEach((btn) => {
+          const active = btn.dataset.sdk === key;
+          btn.classList.toggle('bg-white/[0.1]', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+      };
+
+      sdkTabs.forEach((btn) => btn.addEventListener('click', () => renderSdk(btn.dataset.sdk)));
+      renderSdk('ts');
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = snippets[currentSdk].raw;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+
+          copyLabel.textContent = 'Copied!';
+          showToast('Snippet copied to clipboard.');
+          setTimeout(() => { copyLabel.textContent = 'Copy'; }, 1800);
+        });
+      }
+    })();
+
+    /* 6. Pricing Monthly / Annual Toggle */
+    (() => {
+      const toggle = document.getElementById('billing-toggle');
+      const knob = document.getElementById('billing-knob');
+      const labelMonthly = document.getElementById('label-monthly');
+      const labelAnnual = document.getElementById('label-annual');
+      const proPrice = document.getElementById('pro-price');
+      const proNote = document.getElementById('pro-billing-note');
+      if (!toggle || !proPrice) return;
+
+      let isAnnual = false;
+      toggle.addEventListener('click', () => {
+        isAnnual = !isAnnual;
+        toggle.setAttribute('aria-checked', String(isAnnual));
+        toggle.classList.toggle('bg-indigo-500', isAnnual);
+        toggle.classList.toggle('bg-zinc-800', !isAnnual);
+        knob.classList.toggle('translate-x-6', isAnnual);
+        knob.classList.toggle('translate-x-1', !isAnnual);
+
+        labelMonthly.classList.toggle('text-white', !isAnnual);
+        labelMonthly.classList.toggle('text-zinc-400', isAnnual);
+        labelAnnual.classList.toggle('text-white', isAnnual);
+        labelAnnual.classList.toggle('text-zinc-400', !isAnnual);
+
+        proPrice.textContent = isAnnual ? '$39' : '$49';
+        proNote.textContent = isAnnual ? 'Billed $468 annually (Save $120)' : 'Billed monthly';
+      });
+    })();
+
+    /* 7. FAQ Accordion */
+    (() => {
+      const items = document.querySelectorAll('.faq-item');
+      items.forEach((item) => {
+        const trigger = item.querySelector('.faq-trigger');
+        const icon = item.querySelector('.faq-icon');
+        if (!trigger) return;
+        trigger.addEventListener('click', () => {
+          const isOpen = item.classList.toggle('is-open');
+          trigger.setAttribute('aria-expanded', String(isOpen));
+          if (icon) icon.classList.toggle('rotate-45', isOpen);
+        });
+      });
+    })();
+
+    /* 8. Footer Newsletter Form */
+    (() => {
+      const form = document.getElementById('newsletter-form');
+      const input = document.getElementById('newsletter-email');
+      if (!form || !input) return;
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = input.value.trim();
+        if (!email || !email.includes('@')) {
+          showToast('Please enter a valid email address.');
+          input.focus();
+          return;
+        }
+        input.value = '';
+        showToast(`Subscribed ${email} to Kinetix release notes!`);
+      });
+    })();
+
+    /* 9. Scroll Reveal Observer */
+    (() => {
+      const els = document.querySelectorAll('.reveal');
+      if (!els.length) return;
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      els.forEach((el) => obs.observe(el));
+    })();
+
+    /* 10. Popup Video Modal & 3-Chapter Canvas Walkthrough */
+    (() => {
+      const openBtns = document.querySelectorAll('[data-open-demo-modal]');
+      const modal = document.getElementById('video-modal');
+      const backdrop = document.getElementById('video-modal-backdrop');
+      const closeBtn = document.getElementById('close-demo-modal-btn');
+      const stage = document.getElementById('demo-video-stage');
+      const canvas = document.getElementById('demo-video-canvas');
+      const centerOverlay = document.getElementById('demo-center-overlay');
+      const playBtn = document.getElementById('demo-play-btn');
+      const iconPlay = document.getElementById('demo-icon-play');
+      const iconPause = document.getElementById('demo-icon-pause');
+      const timecodeEl = document.getElementById('demo-timecode');
+      const timeline = document.getElementById('demo-timeline');
+      const progressFill = document.getElementById('demo-progress-fill');
+      const progressThumb = document.getElementById('demo-progress-thumb');
+      const speedBtn = document.getElementById('demo-speed-btn');
+      const chapterBtns = document.querySelectorAll('.demo-chapter-btn');
+
+      if (!modal || !canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      const TOTAL_DURATION = 45;
+      const SPEEDS = [1, 1.5, 2];
+      let speedIndex = 0;
+      let isOpen = false, isPlaying = false, isScrubbing = false;
+      let currentTime = 0, lastFrameTs = 0, rafId = null;
+      let cw = 960, ch = 540, lastTrigger = null;
+
+      const formatTime = (sec) => {
+        const s = Math.max(0, Math.min(TOTAL_DURATION, Math.floor(sec)));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      };
+
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = rect.width;
+        ch = rect.height;
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        renderFrame(currentTime);
+      }
+
+      function updateControlsUI() {
+        const pct = (currentTime / TOTAL_DURATION) * 100;
+        progressFill.style.width = `${pct}%`;
+        progressThumb.style.left = `${pct}%`;
+        timeline.setAttribute('aria-valuenow', String(Math.floor(currentTime)));
+        timecodeEl.textContent = `${formatTime(currentTime)} / ${formatTime(TOTAL_DURATION)}`;
+
+        iconPlay.classList.toggle('hidden', isPlaying);
+        iconPause.classList.toggle('hidden', !isPlaying);
+        playBtn.setAttribute('aria-label', isPlaying ? 'Pause video' : 'Play video');
+        centerOverlay.style.opacity = isPlaying ? '0' : '1';
+
+        const activeChapter = currentTime < 15 ? 0 : currentTime < 30 ? 1 : 2;
+        chapterBtns.forEach((btn, idx) => {
+          const active = idx === activeChapter;
+          btn.classList.toggle('border-indigo-400/40', active);
+          btn.classList.toggle('bg-indigo-500/15', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('border-white/[0.08]', !active);
+          btn.classList.toggle('bg-white/[0.03]', !active);
+          btn.classList.toggle('text-zinc-400', !active);
+        });
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function drawBottomCaption(text, color) {
+        const barH = 36;
+        const barY = ch - barH - Math.max(14, ch * 0.05);
+        const barW = Math.min(cw - 32, 520);
+        const barX = (cw - barW) / 2;
+        ctx.fillStyle = 'rgba(17, 17, 21, 0.86)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1;
+        roundRect(ctx, barX, barY, barW, barH, 10);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, cw / 2, barY + barH / 2);
+        ctx.textAlign = 'left';
+      }
+
+      function renderFrame(t) {
+        ctx.clearRect(0, 0, cw, ch);
+        const bgGrad = ctx.createLinearGradient(0, 0, cw, ch);
+        bgGrad.addColorStop(0, '#09090b');
+        bgGrad.addColorStop(1, '#111118');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        const chapter = t < 15 ? 0 : t < 30 ? 1 : 2;
+        const lt = t - chapter * 15;
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+        ctx.lineWidth = 1;
+        const step = Math.max(24, cw / 24);
+        ctx.beginPath();
+        for (let x = 0; x < cw; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, ch); }
+        for (let y = 0; y < ch; y += step) { ctx.moveTo(0, y); ctx.lineTo(cw, y); }
+        ctx.stroke();
+
+        if (chapter === 0) {
+          const px = cw * 0.5 + Math.cos(lt * 1.15) * (cw * 0.24);
+          const py = ch * 0.52 + Math.sin(lt * 2.3) * (ch * 0.18);
+          const glow = ctx.createRadialGradient(px, py, 0, px, py, cw * 0.22);
+          glow.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
+          glow.addColorStop(1, 'rgba(99, 102, 241, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, cw, ch);
+
+          const cols = 22, rows = 12, mx = cw * 0.1, my = ch * 0.18;
+          const sx = (cw - mx * 2) / (cols - 1), sy = (ch - my * 2) / (rows - 1), rad = cw * 0.18;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const ox = mx + c * sx, oy = my + r * sy;
+              const dx = ox - px, dy = oy - py, dist = Math.hypot(dx, dy);
+              let x = ox, y = oy, intensity = 0;
+              if (dist < rad && dist > 0.01) {
+                const f = Math.pow(1 - dist / rad, 1.8);
+                x += (dx / dist) * f * 28;
+                y += (dy / dist) * f * 28;
+                intensity = f;
+              }
+              ctx.fillStyle = `rgba(${Math.round(165 + intensity * 90)}, ${Math.round(180 + intensity * 75)}, 255, ${(0.22 + intensity * 0.78).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.arc(x, y, 1.6 + intensity * 2.4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(px, py, 9, 0, Math.PI * 2);
+          ctx.stroke();
+          drawBottomCaption('stiffness: 0.08  •  friction: 0.82  •  120 FPS locked', '#a5b4fc');
+        } else if (chapter === 1) {
+          const padX = cw * 0.08, topY = ch * 0.24, chartW = cw - padX * 2, chartH = ch * 0.46;
+          ctx.fillStyle = 'rgba(24, 24, 28, 0.75)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+          roundRect(ctx, padX, topY, chartW, chartH, 14);
+          ctx.fill(); ctx.stroke();
+
+          ctx.beginPath();
+          for (let i = 0; i <= 64; i++) {
+            const x = padX + 16 + (i / 64) * (chartW - 32);
+            const y = topY + chartH * 0.52 + Math.sin(i * 0.35 - lt * 4.5) * 18 + Math.cos(i * 0.18 + lt * 2.2) * 10;
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          drawBottomCaption(`Frame Rate: ${(119.8 + Math.sin(lt * 3) * 0.2).toFixed(1)} FPS  •  P99 Input: 2.3ms  •  0 Dropped Frames`, '#6ee7b7');
+        } else {
+          const nodes = [
+            { x: 0.22, y: 0.44, label: 'iad1 • 8ms' },
+            { x: 0.48, y: 0.36, label: 'fra1 • 11ms' },
+            { x: 0.76, y: 0.46, label: 'hnd1 • 14ms' },
+            { x: 0.34, y: 0.66, label: 'gru1 • 19ms' },
+            { x: 0.64, y: 0.64, label: 'sin1 • 13ms' }
+          ];
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i < nodes.length - 1; i++) {
+            ctx.beginPath();
+            ctx.moveTo(nodes[i].x * cw, nodes[i].y * ch);
+            ctx.lineTo(nodes[i + 1].x * cw, nodes[i + 1].y * ch);
+            ctx.stroke();
+          }
+          nodes.forEach((n, idx) => {
+            const nx = n.x * cw, ny = n.y * ch, pulse = (lt * 0.9 + idx * 0.28) % 1;
+            ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - pulse) * 0.6})`;
+            ctx.beginPath(); ctx.arc(nx, ny, 8 + pulse * 26, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(nx, ny, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#e4e4e7';
+            ctx.font = '500 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(n.label, nx, ny + 22);
+          });
+          ctx.textAlign = 'left';
+          drawBottomCaption('310 Global Edge PoPs Active  •  Zero-Config Deployment Complete', '#7dd3fc');
+        }
+
+        const titles = ['01. Spring Physics Engine', '02. Real-Time Telemetry', '03. One-Click Edge Deploy'];
+        const accents = ['#818cf8', '#34d399', '#38bdf8'];
+        const padX = Math.max(16, cw * 0.035), padY = Math.max(16, ch * 0.055);
+        ctx.fillStyle = 'rgba(17, 17, 21, 0.85)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        roundRect(ctx, padX, padY, 240, 34, 10);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = accents[chapter];
+        ctx.beginPath(); ctx.arc(padX + 16, padY + 17, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f4f4f5';
+        ctx.font = '600 12px Inter, system-ui, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(titles[chapter], padX + 28, padY + 17);
+      }
+
+      function tick(ts) {
+        if (!isOpen) return;
+        if (!lastFrameTs) lastFrameTs = ts;
+        const dt = (ts - lastFrameTs) / 1000;
+        lastFrameTs = ts;
+        if (isPlaying && !isScrubbing) {
+          currentTime += dt * SPEEDS[speedIndex];
+          if (currentTime >= TOTAL_DURATION) currentTime = 0;
+          updateControlsUI();
+        }
+        renderFrame(currentTime);
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function openModal(triggerEl) {
+        lastTrigger = triggerEl || document.activeElement;
+        isOpen = true;
+        isPlaying = true;
+        lastFrameTs = 0;
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        resizeCanvas();
+        updateControlsUI();
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        if (!isOpen) return;
+        isOpen = false;
+        isPlaying = false;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        cancelAnimationFrame(rafId);
+        updateControlsUI();
+        if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+      }
+
+      function togglePlay() {
+        isPlaying = !isPlaying;
+        lastFrameTs = performance.now();
+        updateControlsUI();
+      }
+
+      function scrubToClientX(clientX) {
+        const rect = timeline.getBoundingClientRect();
+        currentTime = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * TOTAL_DURATION;
+        updateControlsUI();
+        renderFrame(currentTime);
+      }
+
+      openBtns.forEach((btn) => btn.addEventListener('click', () => openModal(btn)));
+      closeBtn.addEventListener('click', closeModal);
+      backdrop.addEventListener('click', closeModal);
+      playBtn.addEventListener('click', togglePlay);
+      stage.addEventListener('click', togglePlay);
+
+      speedBtn.addEventListener('click', () => {
+        speedIndex = (speedIndex + 1) % SPEEDS.length;
+        speedBtn.textContent = `${SPEEDS[speedIndex]}x`;
+      });
+
+      chapterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTime = parseFloat(btn.dataset.start || '0');
+          isPlaying = true;
+          lastFrameTs = performance.now();
+          updateControlsUI();
+          renderFrame(currentTime);
+        });
+      });
+
+      timeline.addEventListener('pointerdown', (e) => {
+        isScrubbing = true;
+        timeline.setPointerCapture(e.pointerId);
+        scrubToClientX(e.clientX);
+      });
+      timeline.addEventListener('pointermove', (e) => { if (isScrubbing) scrubToClientX(e.clientX); });
+      timeline.addEventListener('pointerup', (e) => {
+        if (isScrubbing) {
+          isScrubbing = false;
+          timeline.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (isOpen) {
+          if (e.key === 'Escape') { e.preventDefault(); closeModal(); }
+          else if (e.key === ' ' && document.activeElement !== closeBtn && document.activeElement !== speedBtn) {
+            e.preventDefault();
+            togglePlay();
+          }
+        } else if (e.key.toLowerCase() === 'd' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+          openModal();
+        }
+      });
+
+      window.addEventListener('resize', () => { if (isOpen) resizeCanvas(); });
+    })();
+  </script>
+</body>
+</html>
