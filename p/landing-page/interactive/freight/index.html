@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KV — Freight Services</title>
+
+  <!--
+    Self-hosted latin woff2 setup:
+    Drop Anton, Archivo (400-600 variable), and JetBrains Mono (400) woff2 files
+    into ./fonts/ and uncomment the @font-face rules below. The Google Fonts link
+    acts as an immediate fallback so this single file renders out of the box.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400..600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+
+  <style>
+    /*
+    @font-face {
+      font-family: 'Anton';
+      src: url('./fonts/anton-latin-400.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Archivo';
+      src: url('./fonts/archivo-latin-var.woff2') format('woff2');
+      font-weight: 400 600;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('./fonts/jetbrains-mono-latin-400.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    */
+
+    :root {
+      --white: #fff;
+      --ink: #111;
+      --cobalt: #2f63ff;
+      --giant: #e9e9e9;
+      --u: min(calc(100vw / 1440), calc(100vh / 960));
+      --edge-px: 44.8vh;
+      --split-px: 85vh;
+      --ph: 0;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--white);
+      color: var(--ink);
+      font-family: 'Archivo', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    /* Track */
+    .track {
+      position: relative;
+      width: 100%;
+      background: var(--white);
+      min-height: 400vh;
+    }
+
+    /* Nav — absolute at top of track so it scrolls away */
+    .nav {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(26 * var(--u)) calc(52 * var(--u));
+      color: var(--ink);
+    }
+
+    .nav-brand {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 600;
+      font-size: calc(30 * var(--u));
+      letter-spacing: -0.06em;
+      line-height: 1;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: calc(32 * var(--u));
+    }
+
+    .nav-link {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 500;
+      font-size: calc(10 * var(--u));
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      text-decoration: none;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(10 * var(--u)) calc(18 * var(--u));
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    /* Sticky Viewport Scene */
+    .scene {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100lvh;
+      overflow: hidden;
+      background: linear-gradient(
+        to bottom,
+        var(--white) 0,
+        var(--white) var(--split-px),
+        var(--ink) var(--split-px),
+        var(--ink) 100%
+      );
+    }
+
+    /* Layer 1: Scrubbed Video */
+    .clip {
+      position: absolute;
+      z-index: 1;
+      display: block;
+      max-width: none;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Layer 2: Giant Letters behind truck via mix-blend-mode: darken */
+    .giant-letters {
+      position: absolute;
+      left: 0;
+      top: var(--edge-px);
+      z-index: 2;
+      font-family: 'Anton', sans-serif;
+      font-weight: 400;
+      font-size: calc(330 * var(--u));
+      line-height: 0.8;
+      color: var(--giant);
+      white-space: nowrap;
+      text-transform: uppercase;
+      mix-blend-mode: darken;
+      pointer-events: none;
+      user-select: none;
+      transform: translate3d(100vw, -100%, 0);
+      will-change: transform;
+    }
+
+    /* Layer 3: Speed Readout */
+    .readout {
+      position: absolute;
+      top: calc(26 * var(--u));
+      left: calc(52 * var(--u));
+      z-index: 3;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 400;
+      font-size: calc(10.5 * var(--u));
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      opacity: var(--ph);
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Layer 4: Dark Band Overlay (transparent bg so video shows before settling) */
+    .band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: var(--edge-px);
+      bottom: 0;
+      z-index: 4;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Horizontal Services Strip */
+    .strip {
+      position: absolute;
+      top: calc(76 * var(--u));
+      left: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: calc(120 * var(--u));
+      width: max-content;
+      color: var(--white);
+      transform: translate3d(100vw, 0, 0);
+      will-change: transform;
+      pointer-events: auto;
+    }
+
+    /* Lead Block */
+    .lead {
+      display: flex;
+      align-items: flex-start;
+      gap: calc(64 * var(--u));
+      flex-shrink: 0;
+    }
+
+    .lead-title {
+      font-family: 'Anton', sans-serif;
+      font-weight: 400;
+      font-size: calc(64 * var(--u));
+      line-height: 0.98;
+      text-transform: uppercase;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .lead-title .accent {
+      color: var(--cobalt);
+    }
+
+    .lead-copy {
+      width: calc(250 * var(--u));
+      display: flex;
+      flex-direction: column;
+      gap: calc(16 * var(--u));
+      padding-top: calc(4 * var(--u));
+    }
+
+    .lead-copy p {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 400;
+      font-size: calc(12 * var(--u));
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    /* Five Service Cards */
+    .cards {
+      display: flex;
+      align-items: stretch;
+      flex-shrink: 0;
+    }
+
+    .card {
+      width: calc(270 * var(--u));
+      padding: 0 calc(30 * var(--u));
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      --s: -40%;
+    }
+
+    .card + .card {
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .card-icon {
+      width: calc(38 * var(--u));
+      height: calc(38 * var(--u));
+      margin-bottom: calc(26 * var(--u));
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .card-title,
+    .card-body {
+      background-image: linear-gradient(
+        90deg,
+        #fff 0%,
+        #fff calc(var(--s) - 34%),
+        var(--cobalt) calc(var(--s) - 6%),
+        transparent calc(var(--s) + 26%)
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
+    .card-title {
+      font-family: 'Anton', sans-serif;
+      font-weight: 400;
+      font-size: calc(26 * var(--u));
+      line-height: 1.04;
+      text-transform: uppercase;
+      margin-bottom: calc(14 * var(--u));
+    }
+
+    .card-body {
+      font-family: 'Archivo', sans-serif;
+      font-weight: 400;
+      font-size: calc(12.4 * var(--u));
+      line-height: 1.52;
+      opacity: 0.78;
+    }
+
+    /* Bottom Outline Pill */
+    .services-pill {
+      position: absolute;
+      left: 50%;
+      bottom: calc(36 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(10 * var(--u)) calc(22 * var(--u));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      font-family: 'Archivo', sans-serif;
+      font-weight: 500;
+      font-size: calc(10 * var(--u));
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--white);
+      text-decoration: none;
+      opacity: var(--ph);
+      transform: translate3d(-50%, calc((1 - var(--ph)) * 24px), 0);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+    }
+
+    /* Phones: below 768px or any portrait screen */
+    @media (max-width: 767px), (orientation: portrait) {
+      :root {
+        --u: min(calc(100vw / 430), 1.4px);
+      }
+
+      .nav {
+        padding: 20px 22px;
+      }
+
+      .nav-follow {
+        display: none;
+      }
+
+      .nav-links {
+        gap: calc(18 * var(--u));
+      }
+
+      .giant-letters {
+        font-size: calc(180 * var(--u));
+      }
+
+      .readout {
+        top: 20px;
+        left: 22px;
+        font-size: 11px;
+      }
+
+      .strip {
+        top: calc(44 * var(--u));
+        gap: calc(56 * var(--u));
+        padding-left: 22px;
+      }
+
+      .lead {
+        flex-direction: column;
+        gap: calc(20 * var(--u));
+      }
+
+      .lead-title {
+        font-size: calc(46 * var(--u));
+      }
+
+      .lead-copy {
+        width: calc(300 * var(--u));
+        gap: calc(12 * var(--u));
+        padding-top: 0;
+      }
+
+      .lead-copy p {
+        font-size: calc(13 * var(--u));
+      }
+
+      .card {
+        width: calc(250 * var(--u));
+        padding: 0 calc(24 * var(--u));
+      }
+
+      .card-title {
+        font-size: calc(26 * var(--u));
+      }
+
+      .card-body {
+        font-size: calc(13 * var(--u));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="track" id="track">
+    <header class="nav">
+      <a href="#top" class="nav-brand">KV</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#menu" class="nav-link">&rarr; Menu</a>
+        <a href="#follow" class="nav-link nav-follow">Follow</a>
+        <a href="#contact" class="nav-link nav-pill">Work with us</a>
+      </nav>
+    </header>
+
+
+
+
+
+    
+
+    <section class="scene" id="scene" aria-label="KV freight services">
+      <video
+        id="clip"
+        class="clip"
+        muted
+        playsinline
+        preload="auto"
+        poster="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/2307e4bf-be39-42b4-b579-e168aeccabf0.jpg"
+      ></video>
+
+      <div class="giant-letters" id="giantLetters" aria-hidden="true">OUR SERVICES</div>
+
+      <div class="readout" id="readout" aria-live="off">00 KM/H</div>
+
+      <div class="band" id="band">
+        <div class="strip" id="strip">
+          <div class="lead">
+            <h1 class="lead-title">
+              EVERYTHING YOUR<br>
+              FREIGHT NEEDS.<br>
+              <span class="accent">UNDER ONE GROUP.</span>
+            </h1>
+            <div class="lead-copy">
+              <p>From air to sea, from customs clearance to the last mile, we bring decades of practice to every freight discipline.</p>
+              <p>One integrated network means one partner, one point of contact and full visibility from origin to destination.</p>
+            </div>
+          </div>
+
+          <div class="cards" id="cards">
+            <!-- 1. Air freight -->
+            <article class="card">
+              <svg class="card-icon" viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 21l11-2 9-12 3 1-4 11 9-1 3-4 2 1-2 6 2 6-2 1-3-4-9-1 4 11-3 1-9-12-11-2z"/>
+              </svg>
+              <h2 class="card-title">Air<br>freight</h2>
+              <p class="card-body">Express, priority and deferred options across global lanes, booked and tracked end to end.</p>
+            </article>
+
+            <!-- 2. Ocean freight -->
+            <article class="card">
+              <svg class="card-icon" viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 24l3 7h22l3-7-14-4-14 4z"/>
+                <path d="M10 22v-7h18v7"/>
+                <path d="M15 15V9h8v6"/>
+                <path d="M3 34c3 0 3-2 6-2s3 2 6 2 3-2 6-2 3 2 6 2 3-2 6-2 3 2 4 2"/>
+              </svg>
+              <h2 class="card-title">Ocean<br>freight</h2>
+              <p class="card-body">FCL and LCL sailings on every major trade lane, with carrier choice based on cost and transit time.</p>
+            </article>
+
+            <!-- 3. Customs brokerage -->
+            <article class="card">
+              <svg class="card-icon" viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 5h12l7 7v21H10V5z"/>
+                <path d="M22 5v7h7"/>
+                <path d="M14 23l3.5 3.5L25 19"/>
+                <path d="M14 14h5"/>
+              </svg>
+              <h2 class="card-title">Customs<br>brokerage</h2>
+              <p class="card-body">Licensed in-house brokers for classification, duties and inspections, so goods clear first time.</p>
+            </article>
+
+            <!-- 4. Warehousing and 3PL -->
+            <article class="card">
+              <svg class="card-icon" viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 15L19 6l15 9v17H4V15z"/>
+                <path d="M10 32V19h18v13"/>
+                <path d="M10 24h18"/>
+                <path d="M10 28h18"/>
+              </svg>
+              <h2 class="card-title">Warehousing<br>and 3PL</h2>
+              <p class="card-body">Bonded and general storage, pick and pack, and distribution that plugs straight into transport.</p>
+            </article>
+
+            <!-- 5. Project cargo -->
+            <article class="card">
+              <svg class="card-icon" viewBox="0 0 38 38" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 4v7"/>
+                <path d="M19 11a3 3 0 1 1-3 3"/>
+                <path d="M16 14l-7 8"/>
+                <path d="M22 14l7 8"/>
+                <rect x="7" y="22" width="24" height="10"/>
+                <path d="M13 22v10M25 22v10"/>
+              </svg>
+              <h2 class="card-title">Project<br>cargo</h2>
+              <p class="card-body">Oversized and heavy-lift moves, engineered, permitted and escorted from factory to foundation.</p>
+            </article>
+          </div>
+        </div>
+
+        <a href="#services" class="services-pill">Our services</a>
+      </div>
+    </section>
+  </div>
+
+
+
+
+
+
+
+
+  
+
+  <script>
+    (() => {
+      const SRC_1080 = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/409763c0-95f4-49d3-a601-dc564d55072b.mp4';
+      const SRC_720  = 'https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/b3718419-7a0a-478d-bfb0-0ff8bef7f3f7.mp4';
+
+      const CLIP_A = 2.4;
+      const FALLBACK_DURATION = 4.04;
+      const BAND_EDGE_RATIO = 0.448;
+      const SPLIT_RATIO = 0.85;
+
+      const root = document.documentElement;
+      const track = document.getElementById('track');
+      const scene = document.getElementById('scene');
+      const video = document.getElementById('clip');
+      const giantLetters = document.getElementById('giantLetters');
+      const strip = document.getElementById('strip');
+      const readout = document.getElementById('readout');
+      const cards = Array.from(document.querySelectorAll('.card'));
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+      let vw = window.innerWidth;
+      let vh = scene.clientHeight || window.innerHeight;
+      let stripWidth = 0;
+      let lettersWidth = 0;
+      let cardOffsets = [];
+      let B = 2.0;
+      let clipDuration = FALLBACK_DURATION;
+      let currentSrc = '';
+
+      // Scrubbing & readout state
+      let curTime = 0;
+      let targetTime = 0;
+      let prevScrollY = window.scrollY;
+      let prevFrameTs = performance.now();
+      let smoothSpeed = 0;
+      let settled = false;
+
+      // Recorder mode (?rec=1)
+      const isRec = new URLSearchParams(window.location.search).get('rec') === '1';
+      let recManualControl = false;
+
+      function chooseVideoSrc() {
+        const desired = vw <= 900 ? SRC_720 : SRC_1080;
+        if (desired !== currentSrc) {
+          const resumeTime = curTime;
+          currentSrc = desired;
+          video.src = desired;
+          video.load();
+          video.addEventListener('loadedmetadata', () => {
+            if (Number.isFinite(video.duration) && video.duration > 0) {
+              clipDuration = video.duration;
+            }
+            if (!video.seeking) {
+              video.currentTime = clamp(resumeTime, 0, Math.max(0, clipDuration - 1 / 48));
+            }
+          }, { once: true });
+        }
+      }
+
+      function layout() {
+        vw = window.innerWidth;
+        vh = scene.clientHeight || window.innerHeight;
+
+        chooseVideoSrc();
+
+        // Position & size <video>
+        const isNarrowOrPortrait = vw < 768 || vw <= vh;
+        let vidW, vidH, vidLeft, vidTop;
+
+        if (isNarrowOrPortrait) {
+          vidW = 1.55 * vw;
+          vidH = vidW * (1080 / 1920);
+          vidLeft = 0.5 * vw - 0.40 * vidW;
+          vidTop = 0.36 * vh - BAND_EDGE_RATIO * vidH;
+        } else {
+          const scale = Math.max(vw / 1920, vh / 1080);
+          vidW = 1920 * scale;
+          vidH = 1080 * scale;
+          vidLeft = (vw - vidW) * 0.5;
+          vidTop = (vh - vidH) * 0.5;
+        }
+
+        video.style.width = `${vidW}px`;
+        video.style.height = `${vidH}px`;
+        video.style.left = `${vidLeft}px`;
+        video.style.top = `${vidTop}px`;
+
+        const edgePx = vidTop + BAND_EDGE_RATIO * vidH;
+        const splitPx = vidTop + SPLIT_RATIO * vidH;
+        root.style.setProperty('--edge-px', `${edgePx}px`);
+        root.style.setProperty('--split-px', `${splitPx}px`);
+
+        // Measure strip, letters, and card offsets relative to strip
+        stripWidth = strip.scrollWidth;
+        lettersWidth = giantLetters.scrollWidth;
+
+        const stripRectLeft = strip.getBoundingClientRect().left;
+        cardOffsets = cards.map((card) => card.getBoundingClientRect().left - stripRectLeft);
+
+        B = ((stripWidth + 0.45 * vw) / vw) * 1.1;
+        track.style.height = `${(1 + CLIP_A + B) * vh}px`;
+      }
+
+      function trySeek() {
+        if (video.readyState < 1 || video.seeking) return;
+        const maxT = Math.max(0, clipDuration - 1 / 48);
+        const clamped = clamp(curTime, 0, maxT);
+        if (Math.abs(video.currentTime - clamped) > 1 / 60) {
+          video.currentTime = clamped;
+        }
+      }
+
+      video.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(video.duration) && video.duration > 0) {
+          clipDuration = video.duration;
+        }
+        trySeek();
+      });
+
+      video.addEventListener('seeked', () => {
+        trySeek();
+      });
+
+      function formatSpeed(kmh) {
+        const clamped = Math.min(99, Math.max(0, Math.round(kmh)));
+        return `${String(clamped).padStart(2, '0')} KM/H`;
+      }
+
+      function applyScrollVisuals(scrollY) {
+        const aPx = CLIP_A * vh;
+        const bPx = B * vh;
+
+        const q = clamp(scrollY / aPx, 0, 1);
+        const r = clamp((scrollY - aPx) / bPx, 0, 1);
+
+        // Settled flag
+        const isSettled = q >= 0.94;
+        if (isSettled !== settled) {
+          settled = isSettled;
+          root.style.setProperty('--ph', settled ? '1' : '0');
+        }
+
+        // Strip & giant letters transforms
+        const stripX = vw - r * (stripWidth + 0.45 * vw);
+        const lettersX = vw - r * (lettersWidth + vw);
+
+        strip.style.transform = `translate3d(${stripX}px, 0, 0)`;
+        giantLetters.style.transform = `translate3d(${lettersX}px, -100%, 0)`;
+
+        // Card sweep reveal
+        for (let i = 0; i < cards.length; i++) {
+          const cardLeft = stripX + cardOffsets[i];
+          const s = clamp((0.98 - cardLeft / vw) / 0.3, -0.4, 1.6) * 100;
+          cards[i].style.setProperty('--s', `${s.toFixed(2)}%`);
+        }
+
+        return q;
+      }
+
+      // Cubic-bezier evaluator matching cubic-bezier(0.4, 0.05, 0.55, 0.95)
+      function cubicBezierY(x, x1, y1, x2, y2) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        const sampleX = (t) => ((1 - 3 * x2 + 3 * x1) * t + (3 * x2 - 6 * x1)) * t * t + 3 * x1 * t;
+        const sampleDX = (t) => (3 * (1 - 3 * x2 + 3 * x1) * t + 2 * (3 * x2 - 6 * x1)) * t + 3 * x1;
+        const sampleY = (t) => ((1 - 3 * y2 + 3 * y1) * t + (3 * y2 - 6 * y1)) * t * t + 3 * y1 * t;
+
+        let t = x;
+        for (let i = 0; i < 8; i++) {
+          const err = sampleX(t) - x;
+          if (Math.abs(err) < 1e-6) break;
+          const d = sampleDX(t);
+          if (Math.abs(d) < 1e-6) break;
+          t -= err / d;
+        }
+        return sampleY(clamp(t, 0, 1));
+      }
+
+      const REC_DURATION = 11; // seconds
+
+      function recProgressAt(tSec) {
+        const u = clamp(tSec / REC_DURATION, 0, 1);
+        if (u <= 0.04) return 0;
+        if (u >= 0.96) return 1;
+        const local = (u - 0.04) / 0.92;
+        return cubicBezierY(local, 0.4, 0.05, 0.55, 0.95);
+      }
+
+      // Optional 11s Web Animation for live recorder playback (?rec=1)
+      let recAnim = null;
+      if (isRec) {
+        const recDriver = document.createElement('div');
+        recDriver.style.cssText = 'position:fixed;width:0;height:0;opacity:0;pointer-events:none;';
+        document.body.appendChild(recDriver);
+        recAnim = recDriver.animate(
+          [
+            { opacity: 0, offset: 0 },
+            { opacity: 0, offset: 0.04, easing: 'cubic-bezier(0.4, 0.05, 0.55, 0.95)' },
+            { opacity: 1, offset: 0.96 },
+            { opacity: 1, offset: 1 }
+          ],
+          { duration: REC_DURATION * 1000, fill: 'both' }
+        );
+      }
+
+      // Deterministic frame-by-frame recorder hook
+      window.__recTime = (vidEl, tSec) => {
+        recManualControl = true;
+        if (recAnim) {
+          recAnim.pause();
+          recAnim.currentTime = clamp(tSec, 0, REC_DURATION) * 1000;
+        }
+
+        const maxScroll = (CLIP_A + B) * vh;
+        const p = recProgressAt(tSec);
+        const y = p * maxScroll;
+
+        // Scripted speed via central difference
+        const eps = 1 / 120;
+        const y0 = recProgressAt(Math.max(0, tSec - eps)) * maxScroll;
+        const y1 = recProgressAt(Math.min(REC_DURATION, tSec + eps)) * maxScroll;
+        const dt = Math.max(1e-4, Math.min(REC_DURATION, tSec + eps) - Math.max(0, tSec - eps));
+        const scriptedKmh = Math.abs(y1 - y0) / dt / 32;
+
+        window.scrollTo(0, y);
+        const q = applyScrollVisuals(y);
+        readout.textContent = formatSpeed(scriptedKmh);
+
+        const maxT = Math.max(0, clipDuration - 1 / 48);
+        const clipT = q * maxT;
+        curTime = clipT;
+        targetTime = clipT;
+
+        if (vidEl && vidEl.readyState >= 1) {
+          vidEl.currentTime = clipT;
+        }
+        return clipT;
+      };
+
+      function tick(now) {
+        const dt = Math.max(0.001, (now - prevFrameTs) / 1000);
+        prevFrameTs = now;
+
+        if (isRec && recAnim && !recManualControl) {
+          const tSec = (Number(recAnim.currentTime) || 0) / 1000;
+          const maxScroll = (CLIP_A + B) * vh;
+          const p = recProgressAt(tSec);
+          const y = p * maxScroll;
+
+          const eps = 1 / 120;
+          const y0 = recProgressAt(Math.max(0, tSec - eps)) * maxScroll;
+          const y1 = recProgressAt(Math.min(REC_DURATION, tSec + eps)) * maxScroll;
+          const span = Math.max(1e-4, Math.min(REC_DURATION, tSec + eps) - Math.max(0, tSec - eps));
+          const scriptedKmh = Math.abs(y1 - y0) / span / 32;
+
+          window.scrollTo(0, y);
+          const q = applyScrollVisuals(y);
+          readout.textContent = formatSpeed(scriptedKmh);
+
+          const maxT = Math.max(0, clipDuration - 1 / 48);
+          targetTime = q * maxT;
+          curTime = targetTime;
+          trySeek();
+        } else if (!recManualControl) {
+          const scrollY = window.scrollY;
+          const q = applyScrollVisuals(scrollY);
+
+          // Eased clip scrubbing
+          const maxT = Math.max(0, clipDuration - 1 / 48);
+          targetTime = q * maxT;
+          curTime += (targetTime - curTime) * 0.2;
+          trySeek();
+
+          // Smoothed scroll speed readout
+          const dy = Math.abs(scrollY - prevScrollY);
+          prevScrollY = scrollY;
+          const instantKmh = (dy / dt) / 32;
+          smoothSpeed += (instantKmh - smoothSpeed) * 0.16;
+          readout.textContent = formatSpeed(smoothSpeed);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      // Initialize once layout and fonts are ready
+      layout();
+      applyScrollVisuals(window.scrollY);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          layout();
+          applyScrollVisuals(window.scrollY);
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        layout();
+        applyScrollVisuals(window.scrollY);
+      });
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
