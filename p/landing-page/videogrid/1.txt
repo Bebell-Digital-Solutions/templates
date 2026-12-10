@@ -1,0 +1,3029 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VidoGrid — AI Video & Image Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bgBase: '#07080a',
+            surface: '#101214',
+            surfaceLight: '#171a1d',
+            limeAccent: '#d4f329',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @property --beam-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --bg: #07080a;
+      --surface: #101214;
+      --bg-card: #111411;
+      --bg-surface: #181c18;
+      --bg-surface-hover: #212721;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --lime: #c4ff2e;
+      --lime-bright: #e4ff99;
+      --lime-dim: rgba(196, 255, 46, 0.12);
+      --lime-border: rgba(196, 255, 46, 0.32);
+      --text-primary: #f5f7f5;
+      --text-secondary: #9da69f;
+      --text-muted: #6c756e;
+      --radius-card: 20px;
+      --radius-video: 14px;
+      --radius-pill: 10px;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: #f4f5f6;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Subtle dot/grid background */
+    .bg-grid-subtle {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+
+    /* Rich dark fallback gradient for images */
+    .img-wrap {
+      background: radial-gradient(circle at 30% 25%, #1d2226 0%, #0d0f11 100%);
+    }
+
+    /* =========================================================
+       1. POPUP MODAL OVERLAY & ANIMATION (HIDDEN ON LOAD)
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(3, 5, 3, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-shell {
+      width: 100%;
+      max-width: 440px;
+      margin: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(196, 255, 46, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.is-open .modal-shell {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 12px;
+    }
+
+    .header-tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .nav-pill:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-pill.is-active {
+      color: var(--text-primary);
+      background: rgba(196, 255, 46, 0.07);
+      border-color: var(--lime-border);
+      box-shadow: 0 0 20px rgba(196, 255, 46, 0.08);
+    }
+
+    .nav-pill.is-active svg {
+      color: var(--lime);
+    }
+
+    .badge-new {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--lime-dim);
+      color: var(--lime);
+      border: 1px solid rgba(196, 255, 46, 0.28);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .modal-discord-body {
+      padding: 24px 22px;
+      display: none;
+    }
+
+    .modal-discord-body.is-active {
+      display: block;
+    }
+
+    .modal-body.is-hidden {
+      display: none;
+    }
+
+    .media-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .video-beam-wrap {
+      position: relative;
+      border-radius: calc(var(--radius-video) + 2px);
+      padding: 1.75px;
+      background: conic-gradient(
+        from var(--beam-angle),
+        rgba(255, 255, 255, 0.08) 0deg,
+        rgba(255, 255, 255, 0.08) 250deg,
+        rgba(196, 255, 46, 0.25) 300deg,
+        var(--lime) 344deg,
+        var(--lime-bright) 354deg,
+        rgba(255, 255, 255, 0.08) 360deg
+      );
+      animation: rotateBeam 8s linear infinite;
+      isolation: isolate;
+    }
+
+    .video-beam-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      background: conic-gradient(
+        from var(--beam-angle),
+        transparent 0deg,
+        transparent 255deg,
+        rgba(196, 255, 46, 0.18) 305deg,
+        rgba(196, 255, 46, 0.72) 348deg,
+        rgba(228, 255, 153, 0.85) 355deg,
+        transparent 360deg
+      );
+      filter: blur(18px);
+      opacity: 0.68;
+      z-index: -1;
+      animation: rotateBeam 8s linear infinite;
+      pointer-events: none;
+    }
+
+    .video-beam-wrap:hover::before {
+      opacity: 0.92;
+    }
+
+    @keyframes rotateBeam {
+      from { --beam-angle: 0deg; }
+      to { --beam-angle: 360deg; }
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9.4;
+      border-radius: var(--radius-video);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(196, 255, 46, 0.18), transparent 52%),
+        radial-gradient(circle at 80% 70%, rgba(120, 180, 40, 0.14), transparent 55%),
+        linear-gradient(135deg, #161d11 0%, #0c0f0b 55%, #11150e 100%);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .video-poster {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .poster-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      z-index: 2;
+      padding-top: 18px;
+    }
+
+    .poster-kicker {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .poster-kicker strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .poster-title {
+      font-size: clamp(18px, 4.4vw, 24px);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .poster-title span {
+      color: var(--lime);
+    }
+
+    .poster-meta {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .poster-nodes {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 1;
+    }
+
+    .node-card {
+      width: 100%;
+      max-width: 170px;
+      border-radius: 10px;
+      background: rgba(18, 22, 17, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+    }
+
+    .node-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at 60% 35%, rgba(255, 200, 130, 0.45), transparent 55%),
+        linear-gradient(145deg, #2d3e2b 0%, #1d261c 55%, #121712 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .node-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--text-secondary);
+    }
+
+    .node-caption .tag {
+      color: var(--lime);
+      background: rgba(196, 255, 46, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .feature-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: #0b0e08;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 18px rgba(196, 255, 46, 0.35);
+    }
+
+    .feature-badge::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #0b0e08;
+    }
+
+    .duration-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(10, 12, 10, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+    }
+
+    .play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: var(--lime);
+      color: #0b0e08;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(196, 255, 46, 0.55);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .play-btn svg {
+      margin-left: 3px;
+    }
+
+    .play-btn:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 0 40px rgba(196, 255, 46, 0.78);
+    }
+
+    .play-btn::before,
+    .play-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(196, 255, 46, 0.65);
+      animation: pulseRing 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+      pointer-events: none;
+    }
+
+    .play-btn::after {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    .video-player-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: #080a08;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-player-overlay.is-playing {
+      display: flex;
+    }
+
+    .video-player-overlay video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .stop-video-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 7;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(12, 14, 12, 0.8);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .video-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .video-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: fit-content;
+      max-width: 100%;
+      gap: 10px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .video-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .video-tab.is-active {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+
+    .video-tab .tab-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .video-tab.is-active .tab-time {
+      color: var(--text-secondary);
+    }
+
+    .copy-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .headline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .modal-title .accent {
+      color: var(--lime);
+    }
+
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--lime);
+      color: #0b0e08;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(196, 255, 46, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-primary:hover {
+      background: #d2ff57;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(196, 255, 46, 0.42);
+    }
+
+    .modal-subtitle {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #e2e7e3;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .feature-item:hover {
+      background: rgba(196, 255, 46, 0.04);
+      border-color: rgba(196, 255, 46, 0.22);
+    }
+
+    .feature-item svg {
+      color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .step-counter {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .step-counter strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+    }
+
+    .btn-next {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-next:hover {
+      background: var(--bg-surface-hover);
+      border-color: rgba(196, 255, 46, 0.45);
+      transform: translateX(1px);
+    }
+
+    @media (min-width: 900px) {
+      .modal-backdrop {
+        padding: 32px;
+      }
+
+      .modal-shell {
+        max-width: 960px;
+      }
+
+      .modal-header {
+        padding: 16px 26px;
+      }
+
+      .modal-body {
+        padding: 32px 28px;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 36px;
+        align-items: center;
+      }
+
+      .copy-column {
+        order: 1;
+        gap: 18px;
+      }
+
+      .media-column {
+        order: 2;
+      }
+
+      .headline-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .modal-title {
+        font-size: 36px;
+        line-height: 1.08;
+      }
+
+      .video-tabs {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .poster-title {
+        font-size: 24px;
+      }
+
+      .play-btn {
+        width: 64px;
+        height: 64px;
+      }
+
+      .modal-footer {
+        padding: 16px 26px;
+      }
+    }
+
+    /* =========================================================
+       2. CROSS-BROWSER ROTATING BORDER BEAM & BREATHING AURA
+       ========================================================= */
+    @keyframes spinBeam {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulseAura {
+      0%, 100% { opacity: 0.45; transform: scale(0.97); }
+      50% { opacity: 0.85; transform: scale(1.04); }
+    }
+
+    .monitor-aura {
+      position: absolute;
+      inset: -22px;
+      border-radius: 30px;
+      background: radial-gradient(
+        ellipse at center,
+        rgba(212, 243, 41, 0.28) 0%,
+        rgba(132, 204, 22, 0.14) 42%,
+        rgba(16, 185, 129, 0.06) 65%,
+        transparent 78%
+      );
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+      animation: pulseAura 4s ease-in-out infinite;
+    }
+
+    .monitor-shell {
+      position: relative;
+      border-radius: 18px;
+      padding: 2px;
+      overflow: hidden;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 36px rgba(212, 243, 41, 0.12);
+    }
+
+    .monitor-shell::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: conic-gradient(
+        from 0deg,
+        transparent 0%,
+        transparent 55%,
+        rgba(212, 243, 41, 0.15) 70%,
+        #d4f329 85%,
+        #ffffff 92%,
+        #d4f329 96%,
+        transparent 100%
+      );
+      animation: spinBeam 4s linear infinite;
+      pointer-events: none;
+    }
+
+    .monitor-inner {
+      position: relative;
+      z-index: 2;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0c0e10;
+    }
+
+    /* Ken Burns subtle zoom/pan on active video frame */
+    @keyframes kenBurns {
+      0% { transform: scale(1.0) translate3d(0, 0, 0); }
+      50% { transform: scale(1.07) translate3d(-1.2%, -0.8%, 0); }
+      100% { transform: scale(1.0) translate3d(0, 0, 0); }
+    }
+    .ken-burns {
+      animation: kenBurns 14s ease-in-out infinite;
+    }
+
+    /* Subtle scanlines & vignette */
+    .monitor-scanlines {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Pulsing REC dot */
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px #ef4444; }
+      50% { opacity: 0.3; box-shadow: none; }
+    }
+    .rec-dot {
+      animation: recPulse 1.2s ease-in-out infinite;
+    }
+
+    /* Blinking typewriter cursor */
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .type-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 0.95em;
+      background-color: #d4f329;
+      margin-left: 2px;
+      vertical-align: -2px;
+      animation: blinkCursor 0.8s infinite;
+    }
+
+    /* Smooth neon-lime bottom progress bar */
+    @keyframes progressLoop {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .monitor-progress-bar {
+      animation: progressLoop 8s linear infinite;
+    }
+
+    /* =========================================================
+       3. FLANKING 35MM FILMSTRIPS & FLOATING PREVIEW CARDS
+       ========================================================= */
+    @keyframes filmUp {
+      0% { transform: translateY(0); }
+      100% { transform: translateY(-50%); }
+    }
+    @keyframes filmDown {
+      0% { transform: translateY(-50%); }
+      100% { transform: translateY(0); }
+    }
+    .film-track-up {
+      animation: filmUp 26s linear infinite;
+    }
+    .film-track-down {
+      animation: filmDown 26s linear infinite;
+    }
+    .film-sprockets {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.18) 0px,
+        rgba(255, 255, 255, 0.18) 6px,
+        transparent 6px,
+        transparent 15px
+      );
+    }
+
+    @keyframes floatLeftCard {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(-2.5deg); }
+    }
+    @keyframes floatRightCard {
+      0%, 100% { transform: translateY(0px) rotate(4deg); }
+      50% { transform: translateY(12px) rotate(2.5deg); }
+    }
+    .float-left-card {
+      animation: floatLeftCard 6s ease-in-out infinite;
+    }
+    .float-right-card {
+      animation: floatRightCard 6.5s ease-in-out infinite;
+    }
+    .float-left-card:hover,
+    .float-right-card:hover {
+      animation-play-state: paused;
+    }
+
+    /* Marquee for model pills */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 32s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #07080a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #23272c;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #363c44;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-limeAccent selection:text-black">
+
+  <!-- ========================================================= -->
+  <!-- TOAST NOTIFICATION (NO ALERT/CONFIRM)                     -->
+  <!-- ========================================================= -->
+  <div id="toastBox" class="fixed top-5 right-5 z-[90] pointer-events-none opacity-0 translate-y-[-8px] transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-xl bg-[#14171a] border border-limeAccent/40 text-xs font-medium text-white shadow-2xl flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-limeAccent"></span>
+      <span id="toastMsg">Action completed</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- FLOATING "WHAT'S NEW" BUTTON (BOTTOM-RIGHT)               -->
+  <!-- ========================================================= -->
+  <button
+    data-open-modal
+    class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#121518]/95 hover:bg-[#191d21] border border-white/15 hover:border-limeAccent/60 text-xs font-semibold text-white shadow-2xl backdrop-blur-md transition group"
+    aria-label="Open What's New Modal"
+  >
+    <span class="w-2 h-2 rounded-full bg-limeAccent animate-pulse"></span>
+    <span>What's New</span>
+  </button>
+
+  <!-- =========================================
+       POPUP MODAL WINDOW (AI CANVAS - 5S DELAY)
+       ========================================= -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeading" aria-hidden="true">
+    <section class="modal-shell" id="modalShell">
+      <!-- Top Header Bar -->
+      <header class="modal-header">
+        <div class="header-tabs">
+          <button class="nav-pill is-active" id="navPillCanvas" type="button" onclick="switchModalTab('canvas')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            AI Canvas
+            <span class="badge-new">NEW</span>
+          </button>
+
+          <a class="nav-pill" id="navPillDiscord" href="#discord" onclick="event.preventDefault(); switchModalTab('discord')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+            </svg>
+            Discord
+          </a>
+        </div>
+
+        <button class="close-btn" id="closeBtn" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Modal Body (AI Canvas) -->
+      <div class="modal-body" id="modalCanvasBody">
+        <!-- Video Column -->
+        <div class="media-column">
+          <div class="video-beam-wrap" id="videoBeamWrap">
+            <div class="video-frame" id="videoFrame">
+              <span class="feature-badge" id="videoBadge">NEW FEATURE</span>
+
+              <div class="video-poster" id="videoPoster">
+                <div class="poster-copy">
+                  <div class="poster-kicker"><strong>AI Canvas</strong> on VidGrid</div>
+                  <div class="poster-title" id="posterTitle">
+                    Grok on<br />AI Canvas.<br /><span>100% free.</span>
+                  </div>
+                  <div class="poster-meta">image • video • vidgrid.ai</div>
+                </div>
+
+                <div class="poster-nodes">
+                  <div class="node-card">
+                    <div class="node-thumb"></div>
+                    <div class="node-caption">
+                      <span id="nodeLabel">Grok Imagine Video</span>
+                      <span class="tag">1.0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="play-btn" id="playBtn" type="button" aria-label="Play video">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+              </button>
+
+              <div class="duration-pill">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="M10 9l5 3-5 3V9z"></path>
+                </svg>
+                <span id="videoDuration">1:00</span>
+              </div>
+
+              <div class="video-player-overlay" id="videoPlayerOverlay">
+                <button class="stop-video-btn" id="stopVideoBtn" type="button">✕ Close</button>
+                <video id="heroVideo" controls playsinline muted>
+                  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4" />
+                </video>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-tabs" role="tablist" aria-label="Feature demos">
+            <button class="video-tab is-active" type="button" role="tab" aria-selected="true" data-slide="0">
+              <span>Grok on Canvas</span>
+              <span class="tab-time">1:00</span>
+            </button>
+            <button class="video-tab" type="button" role="tab" aria-selected="false" data-slide="1">
+              <span>One character, every scene</span>
+              <span class="tab-time">0:58</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Copy Column -->
+        <div class="copy-column">
+          <div class="headline-row">
+            <h2 class="modal-title" id="modalHeading"><span class="accent">AI Canvas</span> is here</h2>
+            <a href="#try-canvas" class="cta-primary" onclick="event.preventDefault(); closeModal(); showToast('Opening AI Canvas Studio...')">
+              Try AI Canvas
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </a>
+          </div>
+
+          <p class="modal-subtitle">
+            Wire images, prompts and models together on one board. Run the flow once and get every image and video.
+          </p>
+
+          <ul class="feature-list">
+            <li class="feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="18" r="2.5"></circle>
+                <circle cx="18" cy="6" r="2.5"></circle>
+                <path d="M6 15.5V12a4 4 0 0 1 4-4h5.5"></path>
+              </svg>
+              Drag and connect nodes
+            </li>
+            <li class="feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="3.5"></circle>
+                <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
+              </svg>
+              Same character in every scene
+            </li>
+            <li class="feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              Run the whole flow at once
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Modal Body (Discord Community Tab) -->
+      <div class="modal-discord-body" id="modalDiscordBody">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 font-mono text-[10px] tracking-wider text-zinc-300 mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#c4ff2e]"></span>
+          COMMUNITY
+        </div>
+        
+        
+          <div class="w-12 h-12 rounded-xl bg-[#c4ff2e]/15 border border-[#c4ff2e]/30 flex items-center justify-center mb-4">
+          
+  <svg class="w-7 h-7 text-[#c4ff2e]" viewBox="0 0 24 24" fill="currentColor">
+  
+    <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z" />
+  </svg>
+</div>
+
+        <h3 class="text-xl font-bold text-white mb-2">Join Our Discord Community!</h3>
+        <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed mb-5">
+          Connect with us on Discord to receive instant bug fixes and new feature updates. Get faster support, claim benefits easily, and be the first to know about exciting updates!
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-2.5 text-xs text-zinc-200">
+            <span class="text-limeAccent font-bold">✓</span>
+            <span>Instant fixes and first look at new features</span>
+          </div>
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-2.5 text-xs text-zinc-200">
+            <span class="text-limeAccent font-bold">✓</span>
+            <span>Faster support from the team</span>
+          </div>
+          
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-2.5 text-xs text-zinc-200">
+            <span class="text-limeAccent font-bold">✓</span>
+            <span>Exclusive community perks and credits</span>
+          </div>
+          
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-2.5 text-xs text-zinc-200">
+            <span class="text-limeAccent font-bold">✓</span>
+            <span>Exclusive community perks and credits</span>
+          </div>
+          
+          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-2.5 text-xs text-zinc-200">
+            <span class="text-limeAccent font-bold">✓</span>
+            <span>Exclusive community perks and credits</span>
+          </div>
+        </div>
+
+        <button type="button" class="cta-primary" onclick="showToast('Opening VidoGrid Discord invite...')">
+          Join Discord ↗
+        </button>
+      </div>
+
+      <!-- Footer Bar -->
+      <footer class="modal-footer">
+        <div class="step-counter" id="stepCounter"><strong>01</strong> / 02</div>
+        <div class="footer-actions">
+        
+          <button class="btn-ghost" id="dismissBtn" type="button">
+          <label class="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-white cursor-pointer select-none">
+              <input type="checkbox" class="dont-show-checkbox accent-[#d4f329] rounded cursor-pointer" onchange="syncDontShowCheckbox(this.checked)" />
+<span>Don't show again</span>
+            </label>
+          </button>
+          
+          <button class="btn-next" id="nextBtn" type="button">
+            Next
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+        
+      </footer>
+    </section>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- ========================================================= -->
+  <!-- 1. STICKY GLASSMORPHIC NAVBAR                             -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 bg-[#07080a]/80 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <!-- Brand -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg bg-limeAccent flex items-center justify-center text-black shadow-[0_0_20px_rgba(212,243,41,0.35)]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="3" width="8" height="8" rx="1.5" />
+            <rect x="13" y="3" width="8" height="8" rx="1.5" opacity="0.55" />
+            <rect x="3" y="13" width="8" height="8" rx="1.5" opacity="0.55" />
+            <rect x="13" y="13" width="8" height="8" rx="1.5" />
+          </svg>
+        </div>
+        <span class="font-bold text-base tracking-tight text-white">VidoGrid</span>
+      </a>
+
+
+
+
+      <!-- Desktop Links -->
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-zinc-400">
+        <a href="#studio" class="hover:text-white transition">Studio</a>
+        <a href="#pricing" class="hover:text-white transition">Pricing</a>
+        <a href="#models" class="hover:text-white transition">Status</a>
+        <a href="#faq" class="hover:text-white transition">Contact</a>
+        <a href="#api" class="hover:text-white transition">MCP</a>
+        <a href="#api" class="hover:text-white transition">API Docs</a>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="hidden md:flex items-center gap-3">
+        <div class="relative">
+          <button
+            onclick="toggleLangMenu()"
+            class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-zinc-300 hover:text-white hover:bg-white/5 transition"
+          >
+            <svg class="w-3.5 h-3.5 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span id="currentLang">English</span>
+            <svg class="w-3 h-3 text-zinc-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+          <div id="langMenu" class="hidden absolute right-0 mt-2 w-36 rounded-xl bg-[#111316] border border-white/10 shadow-2xl py-1 text-xs">
+            <button onclick="setLang('English')" class="w-full text-left px-3 py-2 hover:bg-white/5 text-white">English</button>
+            <button onclick="setLang('Español')" class="w-full text-left px-3 py-2 hover:bg-white/5 text-zinc-300">Español</button>
+            <button onclick="setLang('日本語')" class="w-full text-left px-3 py-2 hover:bg-white/5 text-zinc-300">日本語</button>
+            <button onclick="setLang('Deutsch')" class="w-full text-left px-3 py-2 hover:bg-white/5 text-zinc-300">Deutsch</button>
+          </div>
+        </div>
+
+        <button
+          onclick="showToast('Redirecting to VidoGrid Sign In...')"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-limeAccent hover:bg-[#e1fb50] text-black text-xs font-bold transition shadow-[0_0_20px_rgba(212,243,41,0.25)]"
+        >
+          <span>Log in</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <button
+        id="menuToggle"
+        aria-expanded="false"
+        class="md:hidden w-9 h-9 rounded-lg border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white"
+        aria-label="Toggle Menu"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Menu Drawer -->
+    <div id="mobileDrawer" class="hidden md:hidden border-t border-white/10 bg-[#0b0d10] px-4 py-4 space-y-3 text-sm">
+      <a href="#studio" onclick="toggleMobileMenu()" class="block text-zinc-300 hover:text-white">Studio</a>
+      <a href="#pricing" onclick="toggleMobileMenu()" class="block text-zinc-300 hover:text-white">Pricing</a>
+      <a href="#models" onclick="toggleMobileMenu()" class="block text-zinc-300 hover:text-white">Status</a>
+      <a href="#faq" onclick="toggleMobileMenu()" class="block text-zinc-300 hover:text-white">Contact</a>
+      <a href="#api" onclick="toggleMobileMenu()" class="block text-zinc-300 hover:text-white">MCP &amp; API Docs</a>
+      <button
+        data-open-modal
+        class="w-full mt-2 py-2.5 rounded-lg bg-limeAccent text-black font-bold text-xs"
+      >
+        Watch AI Canvas Demo →
+      </button>
+    </div>
+  </header>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- ========================================================= -->
+  <!-- 2. HERO SECTION WITH ANIMATED CINEMA MONITOR              -->
+  <!-- ========================================================= -->
+  <section class="relative pt-14 sm:pt-20 pb-20 overflow-hidden bg-grid-subtle">
+    <!-- Top Ambient Spotlight -->
+    <div class="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[340px] bg-[radial-gradient(ellipse_at_top,rgba(212,243,41,0.12)_0%,transparent_70%)]"></div>
+
+    <!-- Left Tilted (-10deg) Scrolling 35mm Filmstrip -->
+    <div
+      class="hidden xl:block pointer-events-none absolute -top-12 -bottom-12 left-4 w-16 overflow-hidden opacity-45"
+      style="transform: rotate(-10deg); mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);"
+    >
+      <div class="film-track-up flex flex-col gap-2 py-2">
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+      </div>
+    </div>
+
+    <!-- Right Tilted (+10deg) Scrolling 35mm Filmstrip -->
+    <div
+      class="hidden xl:block pointer-events-none absolute -top-12 -bottom-12 right-4 w-16 overflow-hidden opacity-45"
+      style="transform: rotate(10deg); mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 18%, black 82%, transparent);"
+    >
+      <div class="film-track-down flex flex-col gap-2 py-2">
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+        <div class="flex items-stretch gap-1 h-16"><div class="w-2 film-sprockets"></div><div class="flex-1 rounded-sm bg-zinc-900 border border-white/15 overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=140&q=55" alt="" class="w-full h-full object-cover opacity-65" onerror="this.style.opacity='0'" /></div><div class="w-2 film-sprockets"></div></div>
+      </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+      <!-- Hero Headline -->
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.2em] uppercase text-zinc-400 mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>
+          AI VIDEO &amp; IMAGE STUDIO
+        </div>
+
+        <h1 class="text-5xl sm:text-6xl md:text-7xl font-extrabold tracking-tight text-white leading-[1.03]">
+          Turn words into<br />
+          <span class="text-limeAccent">cinema.</span>
+        </h1>
+
+        <p class="mt-5 text-sm sm:text-base text-zinc-400 leading-relaxed max-w-xl mx-auto">
+          VidoGrid puts Veo 3.1, Seedance, Grok, Nano Banana and GPT Image 2.5 in one precise studio. Write a prompt, add a frame or a reference, and render cinematic video and images in minutes.
+        </p>
+
+        <!-- Hero CTAs -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="#studio"
+            data-open-modal
+            data-autoplay="true"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-limeAccent hover:bg-[#e1fb50] text-black text-xs sm:text-sm font-bold shadow-[0_0_28px_rgba(212,243,41,0.3)] transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+            <span>Create a video</span>
+          </a>
+          <a
+            href="#capabilities"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white text-xs sm:text-sm font-semibold transition"
+          >
+            <svg class="w-4 h-4 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <path d="M21 15l-5-5L5 21" />
+            </svg>
+            <span>Create an image</span>
+          </a>
+        </div>
+
+        <div class="mt-4">
+          <button onclick="showToast('Free account signup includes starter credits!')" class="text-xs text-zinc-400 hover:text-limeAccent transition">
+            New here? <span class="underline underline-offset-4">Create a free account →</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- INTERACTIVE CINEMA MONITOR STAGE                          -->
+      <!-- ========================================================= -->
+      <div class="mt-14 relative max-w-5xl mx-auto">
+        <div class="relative flex items-center justify-center">
+
+          <!-- Left Floating Preview Card -->
+          <div class="hidden lg:block absolute -left-8 xl:-left-14 bottom-12 z-20 w-44 float-left-card">
+            <div class="rounded-xl overflow-hidden bg-[#101214] border border-white/15 shadow-2xl">
+              <div class="relative aspect-[3/4] img-wrap">
+                <img
+                  src="https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=400&q=80"
+                  alt="Sink surfers"
+                  class="w-full h-full object-cover"
+                  onerror="this.style.opacity='0'"
+                />
+                <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/95 via-black/60 to-transparent">
+                  <div class="font-mono text-[9px] text-limeAccent tracking-wider">GPT 1.5</div>
+                  <div class="text-xs font-semibold text-white">Sink surfers</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Cinema Monitor with Rotating Conic Border Beam & Breathing Aura -->
+          <div class="w-full max-w-3xl relative">
+            <!-- Unclipped Breathing Ambient Aura -->
+            <div class="monitor-aura"></div>
+
+            <!-- Cross-Browser Rotating Conic Border-Beam Shell -->
+            <div class="monitor-shell">
+              <div class="monitor-inner">
+                <!-- Monitor Top Metadata Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-[#0b0d0f] border-b border-white/10 font-mono text-[10px] sm:text-[11px]">
+                  <div class="flex items-center gap-3">
+                    <span class="flex items-center gap-1.5 text-red-400 font-semibold">
+                      <span class="w-2 h-2 rounded-full bg-red-500 rec-dot"></span>
+                      REC
+                    </span>
+                    <span id="monitorSceneLabel" class="text-zinc-300">SCENE 01 · TAKE 01</span>
+                  </div>
+                  <div class="flex items-center gap-2 text-zinc-400">
+                    <span id="monitorModelLabel" class="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-zinc-200">GEMINI VEO 3.1 FLASH</span>
+                    <span>16:9</span>
+                    <span id="monitorTimecode" class="text-limeAccent font-semibold tabular-nums">00:00:00:00</span>
+                  </div>
+                </div>
+
+                <!-- Monitor Viewport -->
+                <div class="relative aspect-[16/9] bg-black overflow-hidden img-wrap">
+                  <img
+                    id="monitorImage"
+                    src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85"
+                    alt="Cinema Preview"
+                    class="w-full h-full object-cover ken-burns transition-opacity duration-300"
+                    onerror="this.style.opacity='0'"
+                  />
+
+                  <!-- Scanline & Vignette Overlay -->
+                  <div class="monitor-scanlines pointer-events-none absolute inset-0 opacity-70"></div>
+                  <div class="pointer-events-none absolute inset-0 shadow-[inset_0_0_70px_rgba(0,0,0,0.75)]"></div>
+
+                  <!-- 4 Corner Viewfinder Brackets -->
+                  <div class="pointer-events-none absolute top-3.5 left-3.5 w-4 h-4 border-t-2 border-l-2 border-limeAccent/80"></div>
+                  <div class="pointer-events-none absolute top-3.5 right-3.5 w-4 h-4 border-t-2 border-r-2 border-limeAccent/80"></div>
+                  <div class="pointer-events-none absolute bottom-16 left-3.5 w-4 h-4 border-b-2 border-l-2 border-white/40"></div>
+                  <div class="pointer-events-none absolute bottom-16 right-3.5 w-4 h-4 border-b-2 border-r-2 border-white/40"></div>
+
+                  <!-- Live Typewriter Prompt Overlay -->
+                  <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 bg-gradient-to-t from-black/95 via-black/75 to-transparent">
+                    <div class="flex items-center gap-2 font-mono text-[10px] text-limeAccent mb-1">
+                      <span>PROMPT</span>
+                      <span class="text-zinc-500">·</span>
+                      <span class="text-zinc-300">WRITING PROMPT</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-100 leading-relaxed max-w-2xl min-h-[2.4rem]">
+                      <span id="monitorPrompt"></span><span class="type-cursor"></span>
+                    </p>
+                  </div>
+
+                  <!-- Smooth Neon-Lime Bottom Progress Bar -->
+                  <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/15">
+                    <div id="monitorProgressBar" class="h-full bg-limeAccent monitor-progress-bar shadow-[0_0_12px_#d4f329]"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Clickable Scene Thumbnails -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-3.5 relative z-10">
+              <button onclick="selectHeroScene(0)" class="hero-thumb group text-left rounded-xl overflow-hidden bg-[#101214] border border-limeAccent p-1.5 transition">
+                <div class="aspect-video rounded-lg overflow-hidden mb-1.5 img-wrap">
+                  <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=400&q=75" alt="Coastal run" class="w-full h-full object-cover group-hover:scale-105 transition" onerror="this.style.opacity='0'" />
+                </div>
+                <div class="text-[11px] font-medium text-white truncate px-0.5">Coastal run</div>
+              </button>
+
+              <button onclick="selectHeroScene(1)" class="hero-thumb group text-left rounded-xl overflow-hidden bg-[#101214] border border-white/10 hover:border-white/25 p-1.5 transition">
+                <div class="aspect-video rounded-lg overflow-hidden mb-1.5 img-wrap">
+                  <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=400&q=75" alt="Misty peaks" class="w-full h-full object-cover group-hover:scale-105 transition" onerror="this.style.opacity='0'" />
+                </div>
+                <div class="text-[11px] font-medium text-zinc-300 group-hover:text-white truncate px-0.5">Misty peaks</div>
+              </button>
+
+              <button onclick="selectHeroScene(2)" class="hero-thumb group text-left rounded-xl overflow-hidden bg-[#101214] border border-white/10 hover:border-white/25 p-1.5 transition">
+                <div class="aspect-video rounded-lg overflow-hidden mb-1.5 img-wrap">
+                  <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&q=75" alt="Sunrise to starlight" class="w-full h-full object-cover group-hover:scale-105 transition" onerror="this.style.opacity='0'" />
+                </div>
+                <div class="text-[11px] font-medium text-zinc-300 group-hover:text-white truncate px-0.5">Sunrise to starlight</div>
+              </button>
+
+              <button onclick="selectHeroScene(3)" class="hero-thumb group text-left rounded-xl overflow-hidden bg-[#101214] border border-white/10 hover:border-white/25 p-1.5 transition">
+                <div class="aspect-video rounded-lg overflow-hidden mb-1.5 img-wrap">
+                  <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=400&q=75" alt="Bistro steam" class="w-full h-full object-cover group-hover:scale-105 transition" onerror="this.style.opacity='0'" />
+                </div>
+                <div class="text-[11px] font-medium text-zinc-300 group-hover:text-white truncate px-0.5">Bistro steam</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Floating Preview Card -->
+          <div class="hidden lg:block absolute -right-8 xl:-right-14 bottom-12 z-20 w-44 float-right-card">
+            <div class="rounded-xl overflow-hidden bg-[#101214] border border-white/15 shadow-2xl">
+              <div class="relative aspect-[3/4] img-wrap">
+                <img
+                  src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=400&q=80"
+                  alt="Night walk"
+                  class="w-full h-full object-cover grayscale contrast-125"
+                  onerror="this.style.opacity='0'"
+                />
+                <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/95 via-black/60 to-transparent">
+                  <div class="font-mono text-[9px] text-limeAccent tracking-wider">GROK 2</div>
+                  <div class="text-xs font-semibold text-white">Night walk</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 3. STATS BAR & MODEL PILLS MARQUEE                        -->
+  <!-- ========================================================= -->
+  <section class="border-y border-white/10 bg-[#0a0c0e]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 divide-y md:divide-y-0 md:divide-x divide-white/10">
+        <div class="pt-2 md:pt-0 md:px-6 text-center md:text-left">
+          <div class="text-3xl sm:text-4xl font-extrabold text-white">15+</div>
+          <div class="font-mono text-[10px] tracking-widest text-zinc-500 mt-1">AI MODELS</div>
+        </div>
+        <div class="pt-2 md:pt-0 md:px-6 text-center md:text-left">
+          <div class="text-3xl sm:text-4xl font-extrabold text-limeAccent">4K</div>
+          <div class="font-mono text-[10px] tracking-widest text-zinc-500 mt-1">MAX RESOLUTION</div>
+        </div>
+        <div class="pt-4 md:pt-0 md:px-6 text-center md:text-left">
+          <div class="text-3xl sm:text-4xl font-extrabold text-white">8</div>
+          <div class="font-mono text-[10px] tracking-widest text-zinc-500 mt-1">LANGUAGES</div>
+        </div>
+        <div class="pt-4 md:pt-0 md:px-6 text-center md:text-left">
+          <div class="text-3xl sm:text-4xl font-extrabold text-white">~60s</div>
+          <div class="font-mono text-[10px] tracking-widest text-zinc-500 mt-1">AVERAGE RENDER TIME</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Model Pills Marquee -->
+    <div class="border-t border-white/10 py-4 overflow-hidden">
+      <div class="marquee-track gap-3">
+        <!-- Set 1 -->
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Veo 3.1</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Gemini Grok 1.1 Flash</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Seedance 2.0</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Grok</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Nano Banana Pro</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>GPT Image 2.5</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Kling 4K</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>MiniMax H3</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Flux 2</span>
+        <!-- Set 2 (duplicate for seamless loop) -->
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Veo 3.1</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Gemini Grok 1.1 Flash</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Seedance 2.0</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Grok</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Nano Banana Pro</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>GPT Image 2.5</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Kling 4K</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>MiniMax H3</span>
+        <span class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-medium text-zinc-300 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-limeAccent"></span>Flux 2</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 4. TWO STUDIOS. ONE BALANCE.                              -->
+  <!-- ========================================================= -->
+  <section id="studio" class="py-24 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-3">THE STUDIO</div>
+      <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+        Two studios. <span class="text-limeAccent">One balance.</span>
+      </h2>
+      <p class="mt-3 text-sm text-zinc-400">
+        Video and image tools share one account, one library and one credit balance. Switch models without switching tabs.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- 01 Direct every shot -->
+      <div class="rounded-2xl bg-[#101214] border border-white/10 overflow-hidden flex flex-col">
+        <div class="aspect-[16/10] relative overflow-hidden img-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80"
+            alt="Direct every shot"
+            class="w-full h-full object-cover"
+            onerror="this.style.opacity='0'"
+          />
+          <div class="absolute top-3 left-3 px-2.5 py-1 rounded bg-black/75 border border-white/10 font-mono text-[10px] text-limeAccent">
+            VIDEO STUDIO · 16:9
+          </div>
+        </div>
+        <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-[11px] text-zinc-500 mb-1">01 · VIDEO STUDIO</div>
+            <h3 class="text-2xl font-bold text-white mb-2">Direct every shot</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 mb-5">
+              6 model families for text, image and reference-to-video, from quick social clips to 1080p hero shots.
+            </p>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-zinc-300 mb-6">
+              <li class="flex items-start gap-2"><span class="text-limeAccent">•</span>Text, image, first + last frame &amp; reference modes</li>
+              <li class="flex items-start gap-2"><span class="text-limeAccent">•</span>720p to 1080p video, formats from 9:16 to 21:9</li>
+              <li class="flex items-start gap-2"><span class="text-limeAccent">•</span>Extend Veo and Grok takes into a storyboard</li>
+              <li class="flex items-start gap-2"><span class="text-limeAccent">•</span>Remove the logo from Veo &amp; Omni renders</li>
+            </ul>
+          </div>
+          <button
+            onclick="showToast('Launching Video Studio...')"
+            class="self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-limeAccent hover:bg-[#e1fb50] text-black text-xs font-bold transition"
+          >
+            <span>Create a video</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 02 Design every frame -->
+      <div class="rounded-2xl bg-[#101214] border border-white/10 overflow-hidden flex flex-col">
+        <div class="aspect-[16/10] grid grid-cols-3 gap-1 p-1 bg-[#0b0d0f]">
+          <div class="rounded-lg overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=75" alt="" class="w-full h-full object-cover" onerror="this.style.opacity='0'" /></div>
+          <div class="rounded-lg overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?auto=format&fit=crop&w=400&q=75" alt="" class="w-full h-full object-cover" onerror="this.style.opacity='0'" /></div>
+          <div class="rounded-lg overflow-hidden img-wrap"><img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=400&q=75" alt="" class="w-full h-full object-cover" onerror="this.style.opacity='0'" /></div>
+        </div>
+        <div class="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-[11px] text-zinc-500 mb-1">02 · IMAGE STUDIO</div>
+            <h3 class="text-2xl font-bold text-white mb-2">Design every frame</h3>
+            <p class="text-xs sm:text-sm text-zinc-400 mb-5">
+              Generate, restyle and edit stills with Nano Banana, GPT Image 2.5, Grok Image and Veta.
+            </p>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-zinc-300 mb-6">
+              <li class="flex items-start gap-2"><span class="text-limeAccent">•</span>Four image engines in one unified picker</li>
+              <li class="flex items-start gap-2"><span class="text-limeAccent">•</span>1K, 2K and 4K on Nano Banana Pro</li>
+              <li class="flex items-start gap-2"><span class="text-limeAccent">•</span>Edit with reference images &amp; try on products</li>
+              <li class="flex items-start gap-2"><span class="text-limeAccent">•</span>Up to 10 reference images with GPT Image 2.5</li>
+            </ul>
+          </div>
+          <button
+            onclick="showToast('Launching Image Studio...')"
+            class="self-start inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold transition"
+          >
+            <span>Create an image</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 5. EVERY WAY TO DIRECT A SHOT (BENTO + EDITING LAB)       -->
+  <!-- ========================================================= -->
+  <section id="capabilities" class="py-24 border-t border-white/10 bg-[#090b0d]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-3">CAPABILITIES</div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+          Every way to <span class="text-limeAccent">direct a shot.</span>
+        </h2>
+        <p class="mt-3 text-sm text-zinc-400">
+          Start from words, a still, a set of references or two keyframes. Then extend, edit and clean up, all in the same studio.
+        </p>
+      </div>
+
+      <!-- Bento Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+        <!-- 01 Text to video -->
+        <div class="md:col-span-7 rounded-2xl bg-[#101214] border border-white/10 overflow-hidden flex flex-col">
+          <div class="relative aspect-[16/10] img-wrap">
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80" alt="Text to video" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+            <div class="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-black/80 backdrop-blur border border-white/10 text-xs text-zinc-200">
+              <span class="font-mono text-[10px] text-limeAccent block mb-0.5">PROMPT</span>
+              A drone shot of a mountain landscape at sunrise, mist rolling through the pine forest.
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="font-mono text-[11px] text-limeAccent mb-1">01</div>
+            <h3 class="text-lg font-bold text-white">Text to video</h3>
+            <p class="text-xs text-zinc-400 mt-1">Describe subject, motion, camera and mood. Pick an engine and get a cinematic take, with no timeline and no editing.</p>
+          </div>
+        </div>
+
+        <!-- 02 Reference to video -->
+        <div class="md:col-span-5 rounded-2xl bg-[#101214] border border-white/10 overflow-hidden flex flex-col">
+          <div class="relative aspect-[16/10] md:aspect-auto md:flex-1 img-wrap">
+            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=700&q=80" alt="Reference to video" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+            <div class="absolute top-3 right-3 flex gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-black/80 border border-white/15 font-mono text-[10px] text-limeAccent">@char1</span>
+              <span class="px-2 py-0.5 rounded bg-black/80 border border-white/15 font-mono text-[10px] text-white">@style</span>
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="font-mono text-[11px] text-limeAccent mb-1">02</div>
+            <h3 class="text-lg font-bold text-white">Reference to video</h3>
+            <p class="text-xs text-zinc-400 mt-1">Attach reference images and tag them in the prompt to keep characters, products and style consistent.</p>
+          </div>
+        </div>
+
+        <!-- 03 First + last frame -->
+        <div class="md:col-span-6 rounded-2xl bg-[#101214] border border-white/10 overflow-hidden">
+          <div class="relative aspect-[16/9] img-wrap">
+            <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" alt="First + last frame" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between text-[10px] font-mono bg-black/75 px-3 py-1.5 rounded-lg border border-white/10">
+              <span class="text-limeAccent">● FIRST FRAME</span>
+              <span class="text-zinc-400">──────────</span>
+              <span class="text-white">LAST FRAME ●</span>
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="font-mono text-[11px] text-limeAccent mb-1">03</div>
+            <h3 class="text-lg font-bold text-white">First + last frame</h3>
+            <p class="text-xs text-zinc-400 mt-1">Lock where the shot starts and ends, and let the model write the motion in between.</p>
+          </div>
+        </div>
+
+        <!-- 04 Scene extension -->
+        <div class="md:col-span-6 rounded-2xl bg-[#101214] border border-white/10 overflow-hidden">
+          <div class="relative aspect-[16/9] img-wrap">
+            <img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=800&q=80" alt="Scene extension" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+            <div class="absolute bottom-3 left-3 px-2.5 py-1 rounded bg-black/80 border border-white/10 font-mono text-[10px] text-limeAccent">
+              00:08 → 00:16 EXTENDED
+            </div>
+          </div>
+          <div class="p-5">
+            <div class="font-mono text-[11px] text-limeAccent mb-1">04</div>
+            <h3 class="text-lg font-bold text-white">Scene extension</h3>
+            <p class="text-xs text-zinc-400 mt-1">Continue a Veo or Grok take from where it ends and keep the story going seamlessly.</p>
+          </div>
+        </div>
+
+        <!-- 05 Storyboard & multiple takes -->
+        <div class="md:col-span-4 rounded-2xl bg-[#101214] border border-white/10 p-5 flex flex-col justify-between">
+          <div>
+            <div class="grid grid-cols-3 gap-1.5 mb-4">
+              <div class="aspect-video rounded-md overflow-hidden border border-limeAccent/60 img-wrap"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=300&q=70" alt="" class="w-full h-full object-cover" onerror="this.style.opacity='0'" /></div>
+              <div class="aspect-video rounded-md overflow-hidden border border-white/15 img-wrap"><img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=300&q=70" alt="" class="w-full h-full object-cover" onerror="this.style.opacity='0'" /></div>
+              <div class="aspect-video rounded-md overflow-hidden border border-white/15 img-wrap"><img src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=300&q=70" alt="" class="w-full h-full object-cover" onerror="this.style.opacity='0'" /></div>
+            </div>
+            <div class="h-1.5 rounded-full bg-white/10 overflow-hidden mb-5">
+              <div class="h-full w-2/3 bg-limeAccent rounded-full"></div>
+            </div>
+            <div class="font-mono text-[11px] text-limeAccent mb-1">05</div>
+            <h3 class="text-lg font-bold text-white">Storyboard &amp; multiple takes</h3>
+            <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
+              Chain two or three scenes into one 30-second Grok story, or render several takes of one prompt in a single run.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/10 font-mono text-[10px] text-zinc-500">
+            UP TO 30S CONTINUOUS FLOW
+          </div>
+        </div>
+
+        <!-- 07 Image editing lab (Interactive Before/After Slider) -->
+        <div class="md:col-span-8 rounded-2xl bg-[#101214] border border-white/10 p-5 sm:p-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <!-- Left Mode Tabs -->
+            <div class="lg:col-span-5 flex flex-col justify-between">
+              <div>
+                <div class="font-mono text-[11px] text-limeAccent mb-1">07</div>
+                <h3 class="text-xl font-bold text-white mb-1.5">Image editing lab</h3>
+                <p class="text-xs text-zinc-400 mb-4">
+                  Sketch to render, style transfer, targeted edits, new objects and virtual try-on with Nano Banana. Drag to compare.
+                </p>
+
+                <div class="space-y-1.5" id="labTabs">
+                  <button onclick="selectLabMode(0)" class="lab-tab w-full text-left px-3 py-2 rounded-lg text-xs font-semibold bg-limeAccent/15 text-limeAccent border border-limeAccent/40 transition">Sketch to render</button>
+                  <button onclick="selectLabMode(1)" class="lab-tab w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.02] border border-transparent transition">Style transfer</button>
+                  <button onclick="selectLabMode(2)" class="lab-tab w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.02] border border-transparent transition">Targeted edit</button>
+                  <button onclick="selectLabMode(3)" class="lab-tab w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.02] border border-transparent transition">Add an object</button>
+                  <button onclick="selectLabMode(4)" class="lab-tab w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white bg-white/[0.02] border border-transparent transition">Virtual try-on</button>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-white/10">
+                <div class="font-mono text-[10px] text-zinc-500 mb-1">PROMPT</div>
+                <p id="labPrompt" class="text-[11px] text-zinc-300 leading-relaxed">
+                  Turn this rough pencil sketch of a futuristic car into a polished studio render with metallic cobalt paint and neon rim lighting.
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Draggable Before/After Slider -->
+            <div class="lg:col-span-7 flex flex-col">
+              <div
+                id="compareContainer"
+                class="relative flex-1 min-h-[260px] rounded-xl overflow-hidden border border-white/15 select-none cursor-ew-resize img-wrap"
+              >
+                <!-- AFTER Image (Full width underneath) -->
+                <img
+                  id="labAfterImg"
+                  src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=900&q=85"
+                  alt="After render"
+                  class="absolute inset-0 w-full h-full object-cover pointer-events-none"
+                  onerror="this.style.opacity='0'"
+                />
+
+                <!-- BEFORE Image (Clipped wrapper) -->
+                <div id="compareBeforeWrap" class="absolute inset-y-0 left-0 w-1/2 overflow-hidden pointer-events-none">
+                  <img
+                    id="labBeforeImg"
+                    src="https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=900&q=85"
+                    alt="Before sketch"
+                    class="h-full max-w-none object-cover grayscale contrast-150 brightness-90"
+                    onerror="this.style.opacity='0'"
+                  />
+                </div>
+
+                <!-- Labels -->
+                <span class="absolute top-3 left-3 px-2 py-0.5 rounded bg-black/75 border border-white/15 font-mono text-[10px] text-zinc-200 pointer-events-none">BEFORE</span>
+                <span class="absolute top-3 right-3 px-2 py-0.5 rounded bg-black/75 border border-limeAccent/40 font-mono text-[10px] text-limeAccent pointer-events-none">AFTER</span>
+
+                <!-- Vertical Divider & Handle -->
+                <div id="compareDivider" class="absolute inset-y-0 left-1/2 -translate-x-1/2 w-0.5 bg-limeAccent shadow-[0_0_12px_#d4f329] pointer-events-none">
+                  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-limeAccent text-black flex items-center justify-center shadow-lg font-bold text-xs">
+                    ⇄
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 flex items-center justify-between font-mono text-[10px] text-zinc-500">
+                <span>DRAG TO COMPARE</span>
+                <span id="labModeBadge" class="text-limeAccent">NANO BANANA PRO</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 6. FROM IDEA TO RENDER IN THREE STEPS                     -->
+  <!-- ========================================================= -->
+  <section class="py-24 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-3">WORKFLOW</div>
+      <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+        From idea to render in <span class="text-limeAccent">three steps.</span>
+      </h2>
+      <p class="mt-3 text-sm text-zinc-400">No timeline, no learning curve. Just direct.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Step 01 -->
+      <div class="rounded-2xl bg-[#101214] border border-white/10 p-6">
+        <div class="font-mono text-xs text-limeAccent mb-4">01</div>
+        <div class="rounded-xl bg-[#0a0c0e] border border-white/10 p-4 mb-5 font-mono text-[11px] text-zinc-300 leading-relaxed">
+          "An elegant butterfly flaps its wings and flies out of the French doors into a sunlit garden."
+          <div class="mt-3 flex items-center gap-2 text-[10px] text-zinc-500">
+            <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10">+ Reference</span>
+          </div>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-1.5">Describe the shot</h3>
+        <p class="text-xs text-zinc-400 leading-relaxed">Write what you want to see: subject, motion, camera and mood. Add a frame or reference images for more control.</p>
+      </div>
+
+      <!-- Step 02 -->
+      <div class="rounded-2xl bg-[#101214] border border-white/10 p-6">
+        <div class="font-mono text-xs text-limeAccent mb-4">02</div>
+        <div class="rounded-xl bg-[#0a0c0e] border border-white/10 p-4 mb-5 space-y-2.5">
+          <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-white/5 border border-limeAccent/40 text-xs text-white font-medium">
+            <span>Veo 3.1</span>
+            <span class="text-limeAccent text-[10px] font-mono">SELECTED</span>
+          </div>
+          <div class="flex gap-2 font-mono text-[10px]">
+            <span class="px-2.5 py-1 rounded bg-limeAccent text-black font-bold">16:9</span>
+            <span class="px-2.5 py-1 rounded bg-white/5 text-zinc-300">1080p</span>
+            <span class="px-2.5 py-1 rounded bg-white/5 text-zinc-300">8s</span>
+          </div>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-1.5">Choose model and format</h3>
+        <p class="text-xs text-zinc-400 leading-relaxed">Pick an engine, aspect ratio, resolution and length. The exact credit cost is shown before you generate.</p>
+      </div>
+
+      <!-- Step 03 -->
+      <div class="rounded-2xl bg-[#101214] border border-white/10 p-6">
+        <div class="font-mono text-xs text-limeAccent mb-4">03</div>
+        <div class="rounded-xl overflow-hidden bg-[#0a0c0e] border border-white/10 mb-5 relative aspect-[16/9] img-wrap">
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=75" alt="Render output" class="w-full h-full object-cover" onerror="this.style.opacity='0'" />
+          <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-limeAccent text-black font-mono text-[10px] font-bold">READY · MP4</div>
+        </div>
+        <h3 class="text-lg font-bold text-white mb-1.5">Render and export</h3>
+        <p class="text-xs text-zinc-400 leading-relaxed">Watch it render, then download, extend or restyle. Every take is saved automatically to your library.</p>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ========================================================= -->
+  <!-- 7. MODEL LINEUP TABLE (VIDEO / IMAGE TOGGLE)              -->
+  <!-- ========================================================= -->
+  <section id="models" class="py-24 border-t border-white/10 bg-[#090b0d]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-2">MODEL LINEUP</div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            The right engine <span class="text-zinc-400">for every shot.</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-zinc-400 mt-2">Specs as they appear in the studio, side by side.</p>
+        </div>
+
+        <!-- Video / Image Toggle -->
+        <div class="inline-flex p-1 rounded-xl bg-[#101214] border border-white/10 self-start">
+          <button
+            id="lineupBtnVideo"
+            onclick="switchLineup('video')"
+            class="px-4 py-1.5 rounded-lg text-xs font-bold bg-limeAccent text-black transition"
+          >
+            Video
+          </button>
+          <button
+            id="lineupBtnImage"
+            onclick="switchLineup('image')"
+            class="px-4 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition"
+          >
+            Image
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Table -->
+      <div class="rounded-2xl bg-[#101214] border border-white/10 overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-white/10 font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
+              <th class="py-3.5 px-5">Model</th>
+              <th class="py-3.5 px-5">Modes</th>
+              <th class="py-3.5 px-5">Formats</th>
+              <th class="py-3.5 px-5">Length / Refs</th>
+              <th class="py-3.5 px-5 text-right">Res</th>
+            </tr>
+          </thead>
+          <tbody id="lineupBody" class="divide-y divide-white/5 text-xs"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 8. SHOWCASE GALLERY (ALL / VIDEO / IMAGE FILTERS)         -->
+  <!-- ========================================================= -->
+  <section class="py-24 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-2">SHOWCASE</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          Made with the models <span class="text-limeAccent">inside the studio.</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-2">Hover any clip to read its prompt, then open it in the studio.</p>
+      </div>
+
+      <div class="inline-flex p-1 rounded-xl bg-[#101214] border border-white/10 self-start">
+        <button onclick="renderShowcase('all')" data-filter="all" class="showcase-filter px-3.5 py-1.5 rounded-lg text-xs font-bold bg-limeAccent text-black transition">All</button>
+        <button onclick="renderShowcase('video')" data-filter="video" class="showcase-filter px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition">Video</button>
+        <button onclick="renderShowcase('image')" data-filter="image" class="showcase-filter px-3.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition">Image</button>
+      </div>
+    </div>
+
+    <div id="showcaseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- 9. USE CASES SWITCHER (01/05 TO 05/05)                    -->
+  <!-- ========================================================= -->
+  <section class="py-24 border-t border-white/10 bg-[#090b0d]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="mb-12">
+        <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-2">USE CASES</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          Built for <span class="text-limeAccent">real production work.</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-2">From a campaign hero shot to a lesson explainer, pick a starting point.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left List -->
+        <div id="useCaseList" class="lg:col-span-5 space-y-2"></div>
+
+        <!-- Right Dynamic Preview -->
+        <div class="lg:col-span-7 rounded-2xl bg-[#101214] border border-white/10 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 border-b border-white/10 font-mono text-[10px]">
+            <span id="useCaseTag" class="text-limeAccent">ADS &amp; MARKETING</span>
+            <span id="useCaseCounter" class="text-zinc-500">01 / 05</span>
+          </div>
+          <div class="relative aspect-[16/10] img-wrap">
+            <img id="useCaseImg" src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" alt="Use case preview" class="w-full h-full object-cover transition duration-300" onerror="this.style.opacity='0'" />
+            <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/95 via-black/65 to-transparent flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p id="useCaseCaption" class="text-xs text-zinc-200">Render a 16:9 hero and a 9:16 cutdown from the same prompt.</p>
+              <button onclick="showToast('Opening Video Studio template...')" class="shrink-0 px-3.5 py-1.5 rounded-lg bg-limeAccent text-black text-xs font-bold">
+                Open video studio →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ========================================================= -->
+  <!-- 10. PRICING SECTION ($1 -> 200 CREDITS)                   -->
+  <!-- ========================================================= -->
+  <section id="pricing" class="py-24 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="rounded-3xl bg-[#101214] border border-white/10 p-6 sm:p-10 bg-grid-subtle">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5">
+          <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-3">PRICING</div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white leading-tight">
+            Pay per render.<br /><span class="text-limeAccent">Start free.</span>
+          </h2>
+          <p class="mt-3 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            Top up once and spend credits on any video, image or editing model. No subscriptions: you only pay for what you render.
+          </p>
+
+          <div class="mt-6 flex items-baseline gap-2.5">
+            <span class="text-4xl font-extrabold text-white">$1</span>
+            <span class="text-zinc-500 text-xl">→</span>
+            <span class="text-4xl font-extrabold text-limeAccent">200</span>
+            <span class="font-mono text-xs text-zinc-400 uppercase">credits</span>
+          </div>
+
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button onclick="showToast('Viewing full credit pricing table...')" class="px-5 py-2.5 rounded-xl bg-limeAccent hover:bg-[#e1fb50] text-black text-xs font-bold transition">
+              See pricing →
+            </button>
+            <button onclick="showToast('Creating your free VidoGrid account...')" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white text-xs font-semibold transition">
+              Create free account
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-[#0a0c0e] border border-white/10">
+            <div class="w-8 h-8 rounded-lg bg-limeAccent/15 text-limeAccent flex items-center justify-center font-bold text-sm mb-3">✓</div>
+            <h3 class="text-sm font-bold text-white mb-1">Free plan</h3>
+            <p class="text-xs text-zinc-400">Select video and image models at no cost, forever.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#0a0c0e] border border-white/10">
+            <div class="w-8 h-8 rounded-lg bg-limeAccent/15 text-limeAccent flex items-center justify-center font-bold text-sm mb-3">$</div>
+            <h3 class="text-sm font-bold text-white mb-1">Cost before you click</h3>
+            <p class="text-xs text-zinc-400">Every render shows its exact credit cost before you generate.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#0a0c0e] border border-white/10">
+            <div class="w-8 h-8 rounded-lg bg-limeAccent/15 text-limeAccent flex items-center justify-center font-bold text-sm mb-3">↺</div>
+            <h3 class="text-sm font-bold text-white mb-1">Failed renders are free</h3>
+            <p class="text-xs text-zinc-400">Credits are only counted when a render succeeds.</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#0a0c0e] border border-white/10">
+            <div class="w-8 h-8 rounded-lg bg-limeAccent/15 text-limeAccent flex items-center justify-center font-bold text-sm mb-3">∞</div>
+            <h3 class="text-sm font-bold text-white mb-1">Credits never expire</h3>
+            <p class="text-xs text-zinc-400">Purchased credits stay on your balance until you use them.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ========================================================= -->
+  <!-- 11. DEVELOPER API SECTION                                 -->
+  <!-- ========================================================= -->
+  <section id="api" class="py-24 border-t border-white/10 bg-[#090b0d]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-5">
+          <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-2">FOR DEVELOPERS</div>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+            Build on the <span class="text-limeAccent">same engine.</span>
+          </h2>
+          <p class="mt-3 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+            Generate video and images from your own backend with a REST API, and get results through webhooks instead of polling.
+          </p>
+
+          <div class="mt-6 space-y-3 text-xs">
+            <div class="flex gap-3">
+              <span class="font-mono text-limeAccent">01</span>
+              <div><strong class="text-white">Create a key</strong> — Generate an API key and store it on your server.</div>
+            </div>
+            <div class="flex gap-3">
+              <span class="font-mono text-limeAccent">02</span>
+              <div><strong class="text-white">Call the API</strong> — Send generation requests from your backend.</div>
+            </div>
+            <div class="flex gap-3">
+              <span class="font-mono text-limeAccent">03</span>
+              <div><strong class="text-white">Receive results</strong> — Add a webhook to get results without polling.</div>
+            </div>
+          </div>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            <button onclick="showToast('Opening API Key dashboard...')" class="px-5 py-2.5 rounded-xl bg-limeAccent hover:bg-[#e1fb50] text-black text-xs font-bold transition">
+              Get an API key
+            </button>
+            <button onclick="showToast('Opening API Documentation...')" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white text-xs font-semibold transition">
+              Read the API docs →
+            </button>
+          </div>
+        </div>
+
+        <!-- Syntax-highlighted curl terminal -->
+        <div class="lg:col-span-7 rounded-2xl bg-[#0c0e11] border border-white/12 overflow-hidden shadow-2xl">
+          <div class="flex items-center justify-between px-4 py-3 bg-[#121519] border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-yellow-500/80"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+              <span class="ml-2 font-mono text-[11px] text-zinc-400">request.sh · cURL</span>
+            </div>
+            <button
+              id="copyApiBtn"
+              onclick="copyApiSnippet()"
+              class="px-3 py-1 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 font-mono text-[10px] text-zinc-200 transition"
+            >
+              Copy
+            </button>
+          </div>
+          <pre id="apiCodeBlock" class="p-5 font-mono text-xs leading-relaxed overflow-x-auto text-zinc-300"><code><span class="text-zinc-500"># Create a key under API &amp; Webhooks in your account</span>
+<span class="text-limeAccent">export</span> VIDOGRID_API_KEY=<span class="text-emerald-300">"your_api_key"</span>
+
+<span class="text-zinc-500"># Send a generation request from your backend</span>
+<span class="text-sky-300">curl</span> -X POST <span class="text-emerald-300">"https://api.vidogrid.ai/v1/video/gen"</span> \
+  -H <span class="text-emerald-300">"Authorization: Bearer $VIDOGRID_API_KEY"</span> \
+  -F <span class="text-emerald-300">'model="veo-3.1"'</span> \
+  -F <span class="text-emerald-300">'prompt="A drone shot of a mountain landscape at sunrise"'</span> \
+  -F <span class="text-emerald-300">'aspect_ratio="16:9"'</span> \
+  -F <span class="text-emerald-300">'resolution="1080p"'</span></code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ========================================================= -->
+  <!-- 12. FAQ ACCORDION (11 ITEMS)                              -->
+  <!-- ========================================================= -->
+  <section id="faq" class="py-24 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <!-- Sticky Left Contact Card -->
+      <div class="lg:col-span-4 lg:sticky lg:top-24 self-start">
+        <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-2">FAQ</div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+          Questions, <span class="text-zinc-400">answered.</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-2 mb-6">Everything you need to know before your first render.</p>
+
+        <div class="p-5 rounded-2xl bg-[#101214] border border-white/10">
+          <div class="text-sm font-bold text-white mb-1">Still have questions?</div>
+          <p class="text-xs text-zinc-400 mb-4">Our support team is ready to help you 24/7.</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="showToast('Contact email: contact@vidogrid.ai')" class="px-3.5 py-2 rounded-lg bg-limeAccent text-black text-xs font-bold">
+              Send Email
+            </button>
+            <button onclick="openModal(); switchModalTab('discord');" class="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-medium">
+              Join Discord
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 11-Item Accordion -->
+      <div id="faqList" class="lg:col-span-8 divide-y divide-white/10 border-y border-white/10"></div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ========================================================= -->
+  <!-- 13. FINAL CTA BANNER                                      -->
+  <!-- ========================================================= -->
+  <section class="pb-24 max-w-6xl mx-auto px-4 sm:px-6">
+    <div class="relative rounded-3xl overflow-hidden bg-[#101214] border border-white/12 px-6 py-16 sm:py-20 text-center">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,243,41,0.12)_0%,transparent_68%)]"></div>
+      <div class="relative z-10 max-w-xl mx-auto">
+        <div class="font-mono text-[11px] tracking-[0.2em] text-limeAccent uppercase mb-3">START NOW</div>
+        <h2 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+          Your next shot is<br /><span class="text-limeAccent">one prompt away.</span>
+        </h2>
+        <p class="mt-3 text-xs sm:text-sm text-zinc-400">
+          Create a free account and render your first video in minutes.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <button onclick="showToast('Creating your free account...')" class="px-6 py-3 rounded-xl bg-limeAccent hover:bg-[#e1fb50] text-black text-xs sm:text-sm font-bold shadow-[0_0_24px_rgba(212,243,41,0.3)] transition">
+            Create free account →
+          </button>
+          <a href="#pricing" class="px-6 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-white text-xs sm:text-sm font-semibold transition">
+            View pricing
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+  <!-- ========================================================= -->
+  <!-- 14. 4-COLUMN FOOTER                                       -->
+  <!-- ========================================================= -->
+  <footer class="border-t border-white/10 bg-[#060709] pt-14 pb-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 pb-12 border-b border-white/10">
+        <div class="col-span-2 md:col-span-1">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-7 h-7 rounded-lg bg-limeAccent flex items-center justify-center text-black font-bold text-xs">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="3" y="3" width="8" height="8" rx="1.5" />
+            <rect x="13" y="3" width="8" height="8" rx="1.5" opacity="0.55" />
+            <rect x="3" y="13" width="8" height="8" rx="1.5" opacity="0.55" />
+            <rect x="13" y="13" width="8" height="8" rx="1.5" />
+          </svg>
+            
+            </div>
+            
+            
+            
+            
+            
+            <span class="font-bold text-white">VidoGrid</span>
+          </div>
+          <p class="text-xs text-zinc-400 leading-relaxed mb-3">
+            The AI studio for cinematic video, images and sound — every frontier model, one precise workspace.
+          </p>
+          <div class="font-mono text-[11px] text-zinc-500">contact@vidogrid.ai</div>
+        </div>
+
+        <div>
+          <div class="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-3">Product</div>
+          <ul class="space-y-2 text-xs text-zinc-400">
+            <li><a href="#studio" class="hover:text-white transition">Video</a></li>
+            <li><a href="#studio" class="hover:text-white transition">Image</a></li>
+            <li><a href="#pricing" class="hover:text-white transition">Pricing</a></li>
+            <li><a href="#models" class="hover:text-white transition">Status</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-3">Developers</div>
+          <ul class="space-y-2 text-xs text-zinc-400">
+            <li><a href="#api" class="hover:text-white transition">API &amp; Webhooks</a></li>
+            <li><a href="#api" class="hover:text-white transition">MCP Connector</a></li>
+            <li><a href="#api" class="hover:text-white transition">API Docs</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="font-mono text-[10px] tracking-widest text-zinc-500 uppercase mb-3">Company</div>
+          <ul class="space-y-2 text-xs text-zinc-400">
+            <li><a href="#faq" class="hover:text-white transition">Contact</a></li>
+            <li><a href="#" onclick="event.preventDefault(); showToast('Terms of Service')" class="hover:text-white transition">Terms</a></li>
+            <li><a href="#" onclick="event.preventDefault(); showToast('Privacy Policy')" class="hover:text-white transition">Privacy</a></li>
+            <li><a href="#" onclick="event.preventDefault(); openModal(); switchModalTab('discord');" class="hover:text-white transition">Discord</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-zinc-500">
+        <div>© 2026 VidoGrid. All rights reserved.</div>
+        <div class="flex items-center gap-2 font-mono text-[10px] text-emerald-400">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>ALL SYSTEMS OPERATIONAL</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- VANILLA JAVASCRIPT (CLEAN, SELF-CONTAINED)                -->
+  <!-- ========================================================= -->
+  <script>
+    /* =========================================================
+       TOAST HELPER
+       ========================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastMsg');
+      if (!box || !text) return;
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-[-8px]');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-[-8px]');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    /* =========================================================
+       NAVBAR HELPERS
+       ========================================================= */
+    const menuToggle = document.getElementById('menuToggle');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+
+    function toggleMobileMenu() {
+      const isHidden = mobileDrawer.classList.toggle('hidden');
+      menuToggle.setAttribute('aria-expanded', String(!isHidden));
+    }
+    if (menuToggle) {
+      menuToggle.addEventListener('click', toggleMobileMenu);
+    }
+    function toggleLangMenu() {
+      document.getElementById('langMenu').classList.toggle('hidden');
+    }
+    function setLang(lang) {
+      document.getElementById('currentLang').textContent = lang;
+      document.getElementById('langMenu').classList.add('hidden');
+      showToast('Language set to ' + lang);
+    }
+
+    /* =========================================================
+       1. AI CANVAS POPUP MODAL (5-SECOND DELAYED AUTO-OPEN)
+       ========================================================= */
+    const MODAL_STORAGE_KEY = 'vidogrid_hide_modal_v4';
+    const slides = [
+      {
+        badge: 'NEW FEATURE',
+        titleHTML: 'Grok on<br />AI Canvas.<br /><span>100% free.</span>',
+        nodeLabel: 'Grok Imagine Video',
+        duration: '1:00',
+        videoSrc: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+      },
+      {
+        badge: 'CONSISTENT CAST',
+        titleHTML: 'One character,<br />every scene.<br /><span>Zero drift.</span>',
+        nodeLabel: 'Character Lock Node',
+        duration: '0:58',
+        videoSrc: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4'
+      }
+    ];
+
+    let currentSlide = 0;
+    let modalAutoTimer = null;
+    let modalUserInteracted = false;
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const openTriggers = document.querySelectorAll('[data-open-modal]');
+    const tabs = document.querySelectorAll('.video-tab');
+    const videoBadge = document.getElementById('videoBadge');
+    const posterTitle = document.getElementById('posterTitle');
+    const nodeLabel = document.getElementById('nodeLabel');
+    const videoDuration = document.getElementById('videoDuration');
+    const stepCounter = document.getElementById('stepCounter');
+    const nextBtn = document.getElementById('nextBtn');
+    const playBtn = document.getElementById('playBtn');
+    const videoFrame = document.getElementById('videoFrame');
+    const stopVideoBtn = document.getElementById('stopVideoBtn');
+    const videoOverlay = document.getElementById('videoPlayerOverlay');
+    const heroVideo = document.getElementById('heroVideo');
+
+    function openModal(autoplay = false) {
+      modalUserInteracted = true;
+      if (modalAutoTimer) {
+        clearTimeout(modalAutoTimer);
+        modalAutoTimer = null;
+      }
+      if (mobileDrawer) mobileDrawer.classList.add('hidden');
+      if (menuToggle) menuToggle.setAttribute('aria-expanded', 'false');
+
+      modalBackdrop.classList.add('is-open');
+      modalBackdrop.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+
+      if (autoplay) {
+        switchModalTab('canvas');
+        startPlayback();
+      }
+    }
+
+    function closeModal() {
+      modalUserInteracted = true;
+      if (modalAutoTimer) {
+        clearTimeout(modalAutoTimer);
+        modalAutoTimer = null;
+      }
+      stopPlayback();
+      modalBackdrop.classList.remove('is-open');
+      modalBackdrop.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    }
+
+    function switchModalTab(tab) {
+      const canvasBody = document.getElementById('modalCanvasBody');
+      const discordBody = document.getElementById('modalDiscordBody');
+      const pillCanvas = document.getElementById('navPillCanvas');
+      const pillDiscord = document.getElementById('navPillDiscord');
+
+      if (tab === 'discord') {
+        stopPlayback();
+        canvasBody.classList.add('is-hidden');
+        discordBody.classList.add('is-active');
+        pillCanvas.classList.remove('is-active');
+        pillDiscord.classList.add('is-active');
+      } else {
+        canvasBody.classList.remove('is-hidden');
+        discordBody.classList.remove('is-active');
+        pillCanvas.classList.add('is-active');
+        pillDiscord.classList.remove('is-active');
+      }
+    }
+
+    openTriggers.forEach((trigger) => {
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        const shouldAutoplay = trigger.dataset.autoplay === 'true';
+        openModal(shouldAutoplay);
+      });
+    });
+
+    document.getElementById('closeBtn').addEventListener('click', closeModal);
+    document.getElementById('dismissBtn').addEventListener('click', () => {
+      try {
+        localStorage.setItem(MODAL_STORAGE_KEY, 'true');
+      } catch (e) {}
+      closeModal();
+      showToast('Preference saved. Use "What\'s New" anytime to reopen.');
+    });
+
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalBackdrop.classList.contains('is-open')) {
+        closeModal();
+      }
+    });
+
+    function setSlide(index) {
+      currentSlide = index % slides.length;
+      const data = slides[currentSlide];
+
+      stopPlayback();
+
+      videoBadge.textContent = data.badge;
+      posterTitle.innerHTML = data.titleHTML;
+      nodeLabel.textContent = data.nodeLabel;
+      videoDuration.textContent = data.duration;
+      stepCounter.innerHTML = `<strong>0${currentSlide + 1}</strong> / 0${slides.length}`;
+
+      tabs.forEach((tab, i) => {
+        const active = i === currentSlide;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+    }
+
+    function startPlayback() {
+      const data = slides[currentSlide];
+      const sourceEl = heroVideo.querySelector('source');
+      if (sourceEl && sourceEl.src !== data.videoSrc) {
+        sourceEl.src = data.videoSrc;
+        heroVideo.load();
+      }
+      videoOverlay.classList.add('is-playing');
+      heroVideo.play().catch(() => {});
+    }
+
+    function stopPlayback() {
+      if (!heroVideo) return;
+      heroVideo.pause();
+      heroVideo.currentTime = 0;
+      videoOverlay.classList.remove('is-playing');
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => setSlide(Number(tab.dataset.slide)));
+    });
+
+    nextBtn.addEventListener('click', () => {
+      switchModalTab('canvas');
+      setSlide(currentSlide + 1);
+    });
+
+    playBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      startPlayback();
+    });
+
+    videoFrame.addEventListener('click', (e) => {
+      if (!videoOverlay.classList.contains('is-playing') && !e.target.closest('button')) {
+        startPlayback();
+      }
+    });
+
+    stopVideoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      stopPlayback();
+    });
+
+    // Fallback beam rotation for browsers without CSS @property
+    if (typeof CSS === 'undefined' || !CSS.registerProperty) {
+      let angle = 0;
+      const wrap = document.getElementById('videoBeamWrap');
+      function tickBeam() {
+        angle = (angle + 0.75) % 360;
+        if (wrap) wrap.style.setProperty('--beam-angle', `${angle}deg`);
+        requestAnimationFrame(tickBeam);
+      }
+      requestAnimationFrame(tickBeam);
+    }
+
+    /* =========================================================
+       2. HERO CINEMA MONITOR (SCENES, TYPEWRITER, 24FPS TIMECODE)
+       ========================================================= */
+    const heroScenes = [
+      {
+        scene: 'SCENE 01 · TAKE 01',
+        model: 'GEMINI VEO 3.1 FLASH',
+        prompt: 'A silver sports car cruises a coastal highway at golden hour, the sun falling over the ocean, smooth tracking shot.',
+        img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        scene: 'SCENE 02 · TAKE 04',
+        model: 'VEO 3.1 CINEMA',
+        prompt: 'A drone shot of a jagged mountain landscape at sunrise, low mist rolling silently through the pine forest below.',
+        img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        scene: 'SCENE 03 · TAKE 02',
+        model: 'SEEDANCE 2.0',
+        prompt: 'Mirror-still alpine lake reflecting violet dawn clouds and fading starlight, slow push-in over the water.',
+        img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=85',
+      },
+      {
+        scene: 'SCENE 04 · TAKE 03',
+        model: 'GROK VIDEO',
+        prompt: 'Close-up of artisan espresso pouring into a ceramic cup inside a warm Parisian bistro, rising steam in morning light.',
+        img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85',
+      },
+    ];
+
+    let typewriterTimer = null;
+    function typeHeroPrompt(text) {
+      const target = document.getElementById('monitorPrompt');
+      if (!target) return;
+      clearInterval(typewriterTimer);
+      target.textContent = '';
+      let idx = 0;
+      typewriterTimer = setInterval(() => {
+        target.textContent += text.charAt(idx);
+        idx++;
+        if (idx >= text.length) clearInterval(typewriterTimer);
+      }, 24);
+    }
+
+    function restartMonitorProgressBar() {
+      const bar = document.getElementById('monitorProgressBar');
+      if (!bar) return;
+      bar.classList.remove('monitor-progress-bar');
+      void bar.offsetWidth; // trigger reflow
+      bar.classList.add('monitor-progress-bar');
+    }
+
+    function selectHeroScene(index) {
+      const s = heroScenes[index];
+      document.getElementById('monitorSceneLabel').textContent = s.scene;
+      document.getElementById('monitorModelLabel').textContent = s.model;
+      const imgEl = document.getElementById('monitorImage');
+      imgEl.style.opacity = '0.35';
+      setTimeout(() => {
+        imgEl.src = s.img;
+        imgEl.style.opacity = '1';
+      }, 140);
+
+      typeHeroPrompt(s.prompt);
+      restartMonitorProgressBar();
+
+      document.querySelectorAll('.hero-thumb').forEach((btn, i) => {
+        if (i === index) {
+          btn.classList.add('border-limeAccent');
+          btn.classList.remove('border-white/10');
+        } else {
+          btn.classList.remove('border-limeAccent');
+          btn.classList.add('border-white/10');
+        }
+      });
+    }
+
+    // Live 24fps SMPTE Timecode
+    let smpteFrames = 0;
+    function startTimecode() {
+      const tcEl = document.getElementById('monitorTimecode');
+      if (!tcEl) return;
+      setInterval(() => {
+        smpteFrames++;
+        const f = smpteFrames % 24;
+        const totalSec = Math.floor(smpteFrames / 24);
+        const s = totalSec % 60;
+        const m = Math.floor(totalSec / 60) % 60;
+        const h = Math.floor(totalSec / 3600);
+        tcEl.textContent =
+          String(h).padStart(2, '0') + ':' +
+          String(m).padStart(2, '0') + ':' +
+          String(s).padStart(2, '0') + ':' +
+          String(f).padStart(2, '0');
+      }, 1000 / 24);
+    }
+
+    /* =========================================================
+       3. IMAGE EDITING LAB (BEFORE/AFTER DRAGGABLE SLIDER)
+       ========================================================= */
+    const labModes = [
+      {
+        badge: 'NANO BANANA PRO',
+        prompt: 'Turn this rough pencil sketch of a futuristic car into a polished studio render with metallic cobalt paint and neon rim lighting.',
+        img: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=900&q=85',
+      },
+      {
+        badge: 'STYLE TRANSFER',
+        prompt: 'Restyle the coastal road into a hand-painted anime twilight with warm amber reflections and cinematic lens bloom.',
+        img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=85',
+      },
+      {
+        badge: 'TARGETED EDIT',
+        prompt: 'Replace the overcast sky with dramatic golden-hour clouds while keeping the foreground lighting and reflections intact.',
+        img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85',
+      },
+      {
+        badge: 'ADD AN OBJECT',
+        prompt: 'Place a minimalist matte-black espresso machine on the marble counter with realistic soft shadows.',
+        img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=85',
+      },
+      {
+        badge: 'VIRTUAL TRY-ON',
+        prompt: 'Swap the jacket for a tailored charcoal trench coat while preserving pose, lighting, and natural fabric folds.',
+        img: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=85',
+      },
+    ];
+
+    function selectLabMode(idx) {
+      const m = labModes[idx];
+      document.getElementById('labPrompt').textContent = m.prompt;
+      document.getElementById('labModeBadge').textContent = m.badge;
+      document.getElementById('labBeforeImg').src = m.img;
+      document.getElementById('labAfterImg').src = m.img;
+
+      document.querySelectorAll('.lab-tab').forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('bg-limeAccent/15', 'text-limeAccent', 'border-limeAccent/40', 'font-semibold');
+          btn.classList.remove('text-zinc-400', 'bg-white/[0.02]', 'border-transparent', 'font-medium');
+        } else {
+          btn.classList.remove('bg-limeAccent/15', 'text-limeAccent', 'border-limeAccent/40', 'font-semibold');
+          btn.classList.add('text-zinc-400', 'bg-white/[0.02]', 'border-transparent', 'font-medium');
+        }
+      });
+    }
+
+    const compareContainer = document.getElementById('compareContainer');
+    const compareBeforeWrap = document.getElementById('compareBeforeWrap');
+    const compareDivider = document.getElementById('compareDivider');
+    const labBeforeImg = document.getElementById('labBeforeImg');
+    let isDraggingCompare = false;
+
+    function syncBeforeWidth() {
+      if (compareContainer && labBeforeImg) {
+        labBeforeImg.style.width = compareContainer.offsetWidth + 'px';
+      }
+    }
+
+    function updateComparePos(clientX) {
+      const rect = compareContainer.getBoundingClientRect();
+      let pct = ((clientX - rect.left) / rect.width) * 100;
+      pct = Math.max(4, Math.min(96, pct));
+      compareBeforeWrap.style.width = pct + '%';
+      compareDivider.style.left = pct + '%';
+    }
+
+    compareContainer.addEventListener('mousedown', (e) => {
+      isDraggingCompare = true;
+      updateComparePos(e.clientX);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (isDraggingCompare) updateComparePos(e.clientX);
+    });
+    window.addEventListener('mouseup', () => {
+      isDraggingCompare = false;
+    });
+    compareContainer.addEventListener('touchstart', (e) => {
+      isDraggingCompare = true;
+      if (e.touches[0]) updateComparePos(e.touches[0].clientX);
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (isDraggingCompare && e.touches[0]) updateComparePos(e.touches[0].clientX);
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      isDraggingCompare = false;
+    });
+    window.addEventListener('resize', syncBeforeWidth);
+
+    /* =========================================================
+       4. MODEL LINEUP TABLE (VIDEO / IMAGE)
+       ========================================================= */
+    const lineupData = {
+      video: [
+        { name: 'Veo 3.1', desc: 'Google flagship video model with frame control & audio', modes: 'Text · First + last frame · References', formats: '16:9 · 9:16', len: '4–8s', res: '1080p' },
+        { name: 'Omni 1.1 Flash', desc: 'Fast multi-modal video model with image & video refs', modes: 'Text · Image · Video ref', formats: '16:9 · 9:16', len: '4–12s', res: '1080p' },
+        { name: 'Kling 4K', desc: 'Cinematic motion control & multi-shot video editing', modes: 'Text · First + last frame · Motion', formats: '16:9 · 9:16 · 1:1', len: '5–10s', res: '4K' },
+        { name: 'Seedance 2.0', desc: 'High-consistency reference video up to 15s', modes: 'Text · Reference images', formats: '16:9 · 9:16 · 1:1', len: '5–15s', res: '720p' },
+        { name: 'Grok', desc: 'xAI video with audio, flex formats & storyboards', modes: 'Text · Image · Storyboard', formats: '16:9 · 9:16 · 1:1', len: '5–10s', res: '1080p' },
+        { name: 'MiniMax H3', desc: 'Multi-reference video with character & audio lock', modes: 'Text · Reference images · Audio', formats: '16:9 · 9:16', len: '6–10s', res: '2K' },
+      ],
+      image: [
+        { name: 'Nano Banana Pro', desc: 'Ultra-sharp stills, sketch-to-render & targeted edits', modes: 'Text · Edit · Style · Try-on', formats: 'All ratios', len: 'Up to 6 refs', res: '4K' },
+        { name: 'GPT Image 2.5', desc: 'Photorealistic typography & multi-reference composition', modes: 'Text · Multi-ref · Inpaint', formats: '1:1 · 16:9 · 9:16', len: 'Up to 10 refs', res: '2K' },
+        { name: 'Grok Image', desc: 'Fast batch generation up to 6 images per prompt', modes: 'Text · Batch variations', formats: '1:1 · 16:9 · 3:4', len: '6x batch', res: '2K' },
+        { name: 'Flux 2', desc: 'Black Forest Labs editorial & architectural realism', modes: 'Text · Reference · Control', formats: 'All ratios', len: 'Up to 4 refs', res: '4K' },
+      ],
+    };
+
+    function switchLineup(type) {
+      const btnV = document.getElementById('lineupBtnVideo');
+      const btnI = document.getElementById('lineupBtnImage');
+      if (type === 'video') {
+        btnV.classList.add('bg-limeAccent', 'text-black', 'font-bold');
+        btnV.classList.remove('text-zinc-400', 'font-medium');
+        btnI.classList.remove('bg-limeAccent', 'text-black', 'font-bold');
+        btnI.classList.add('text-zinc-400', 'font-medium');
+      } else {
+        btnI.classList.add('bg-limeAccent', 'text-black', 'font-bold');
+        btnI.classList.remove('text-zinc-400', 'font-medium');
+        btnV.classList.remove('bg-limeAccent', 'text-black', 'font-bold');
+        btnV.classList.add('text-zinc-400', 'font-medium');
+      }
+
+      const tbody = document.getElementById('lineupBody');
+      tbody.innerHTML = lineupData[type]
+        .map(
+          (m) => `
+          <tr class="hover:bg-white/[0.02] transition">
+            <td class="py-4 px-5">
+              <div class="font-semibold text-white">${m.name}</div>
+              <div class="text-[11px] text-zinc-500 mt-0.5">${m.desc}</div>
+            </td>
+            <td class="py-4 px-5 text-zinc-300">${m.modes}</td>
+            <td class="py-4 px-5 font-mono text-[11px] text-zinc-400">${m.formats}</td>
+            <td class="py-4 px-5 font-mono text-[11px] text-zinc-400">${m.len}</td>
+            <td class="py-4 px-5 text-right">
+              <span class="px-2 py-0.5 rounded bg-limeAccent/15 border border-limeAccent/30 font-mono text-[10px] font-bold text-limeAccent">${m.res}</span>
+            </td>
+          </tr>`
+        )
+        .join('');
+    }
+
+    /* =========================================================
+       5. SHOWCASE GALLERY
+       ========================================================= */
+    const showcaseItems = [
+      { title: 'Coastal run', type: 'video', model: 'VEO 3.1', prompt: 'Silver coupe racing along coastal cliffs at sunset.', img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=500&q=75' },
+      { title: 'Misty peaks', type: 'video', model: 'OMNI 1.1', prompt: 'Aerial sweep through foggy alpine ridges at dawn.', img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=500&q=75' },
+      { title: 'Night walk', type: 'video', model: 'GROK 2', prompt: 'Monochrome noir figure walking through neon rain.', img: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=500&q=75' },
+      { title: 'Cobalt coupe', type: 'image', model: 'NANO BANANA', prompt: 'Studio product render of a futuristic electric sports car.', img: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=500&q=75' },
+      { title: 'Sink surfers', type: 'image', model: 'GPT IMAGE 2.5', prompt: 'Miniature surfers riding waves inside a porcelain sink.', img: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=500&q=75' },
+      { title: 'Alpine mirror', type: 'video', model: 'SEEDANCE 2.0', prompt: 'Still glacial lake reflecting twilight stars and peaks.', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=500&q=75' },
+      { title: 'Bistro steam', type: 'video', model: 'KLING 4K', prompt: 'Slow-motion espresso crema and rising morning steam.', img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=500&q=75' },
+      { title: 'Editorial portrait', type: 'image', model: 'FLUX 2', prompt: 'High-fashion studio portrait with sculptural shadows.', img: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=500&q=75' },
+    ];
+
+    function renderShowcase(filter) {
+      document.querySelectorAll('.showcase-filter').forEach((btn) => {
+        if (btn.dataset.filter === filter) {
+          btn.classList.add('bg-limeAccent', 'text-black', 'font-bold');
+          btn.classList.remove('text-zinc-400', 'font-medium');
+        } else {
+          btn.classList.remove('bg-limeAccent', 'text-black', 'font-bold');
+          btn.classList.add('text-zinc-400', 'font-medium');
+        }
+      });
+
+      const list = filter === 'all' ? showcaseItems : showcaseItems.filter((item) => item.type === filter);
+      document.getElementById('showcaseGrid').innerHTML = list
+        .map(
+          (item) => `
+          <div class="group relative rounded-2xl overflow-hidden bg-[#101214] border border-white/10 aspect-[4/3] img-wrap cursor-pointer" onclick="showToast('Opening \\'${item.title}\\' in Studio...')">
+            <img src="${item.img}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.style.opacity='0'" />
+            <div class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-black/75 border border-white/15 font-mono text-[9px] text-limeAccent">${item.model}</div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/40 to-transparent opacity-80 group-hover:opacity-100 transition p-3.5 flex flex-col justify-end">
+              <div class="text-xs font-bold text-white">${item.title}</div>
+              <div class="text-[11px] text-zinc-300 mt-0.5 line-clamp-2 opacity-0 group-hover:opacity-100 transition duration-300">${item.prompt}</div>
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    /* =========================================================
+       6. USE CASES SWITCHER (01/05 TO 05/05)
+       ========================================================= */
+    const useCases = [
+      { num: '01', title: 'Ads & marketing', desc: 'Product hero shots, launch teasers and A/B variants in every placement format.', tag: 'ADS & MARKETING', caption: 'Render a 16:9 hero and a 9:16 cutdown from the same prompt.', img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80' },
+      { num: '02', title: 'Social content', desc: 'Daily vertical reels, hooks and stylized transitions without a camera crew.', tag: 'SOCIAL CONTENT', caption: 'Generate 9:16 vertical clips ready for Reels, TikTok and Shorts.', img: 'https://images.unsplash.com/photo-1502680390469-be75c86b636f?auto=format&fit=crop&w=900&q=80' },
+      { num: '03', title: 'Film previs', desc: 'Block camera moves, lighting and storyboards before stepping on set.', tag: 'FILM PREVIS', caption: 'Lock first + last frames to preview complex dolly shots.', img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80' },
+      { num: '04', title: 'E-commerce product shots', desc: 'Place products in studio or lifestyle scenes with consistent geometry.', tag: 'E-COMMERCE', caption: 'Keep product labels sharp using reference-locked renders.', img: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80' },
+      { num: '05', title: 'Education & explainers', desc: 'Visualize scientific concepts, history and tutorials in clear motion.', tag: 'EDUCATION', caption: 'Turn complex scripts into clear, engaging visual sequences.', img: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80' },
+    ];
+
+    function renderUseCases(activeIdx) {
+      document.getElementById('useCaseList').innerHTML = useCases
+        .map(
+          (u, i) => `
+          <button onclick="renderUseCases(${i})" class="w-full text-left p-4 rounded-xl border transition ${
+            i === activeIdx
+              ? 'bg-[#101214] border-limeAccent/50'
+              : 'bg-transparent border-white/5 hover:border-white/15'
+          }">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-xs ${i === activeIdx ? 'text-limeAccent' : 'text-zinc-500'}">${u.num}</span>
+              <span class="text-sm font-bold ${i === activeIdx ? 'text-white' : 'text-zinc-300'}">${u.title}</span>
+            </div>
+            ${i === activeIdx ? `<p class="text-xs text-zinc-400 mt-2 pl-7">${u.desc}</p>` : ''}
+          </button>`
+        )
+        .join('');
+
+      const active = useCases[activeIdx];
+      document.getElementById('useCaseTag').textContent = active.tag;
+      document.getElementById('useCaseCounter').textContent = active.num + ' / 05';
+      document.getElementById('useCaseCaption').textContent = active.caption;
+      document.getElementById('useCaseImg').src = active.img;
+    }
+
+    /* =========================================================
+       7. COPY API SNIPPET (IFRAME-SAFE)
+       ========================================================= */
+    function copyApiSnippet() {
+      const code = document.getElementById('apiCodeBlock').innerText;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const btn = document.getElementById('copyApiBtn');
+        btn.textContent = 'Copied ✓';
+        showToast('cURL snippet copied to clipboard');
+        setTimeout(() => (btn.textContent = 'Copy'), 2000);
+      } catch (e) {
+        showToast('Select and copy the code manually');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* =========================================================
+       8. 11-ITEM FAQ ACCORDION
+       ========================================================= */
+    const faqItems = [
+      { q: 'What can I create with VidoGrid?', a: 'Cinematic videos and still images from text, images or references, using models such as Veo 3.1, Seedance, Grok, Nano Banana and GPT Image 2.5, all in one studio.' },
+      { q: 'Which AI models are available?', a: 'We host 15+ frontier models including Veo 3.1, Gemini Omni 1.1 Flash, Kling 4K, Seedance 2.0, Grok, MiniMax H3, Flux 2, Nano Banana Pro, and GPT Image 2.5.' },
+      { q: 'How are credits charged?', a: 'Every render displays its exact credit cost before you click generate. Credits are only deducted when a render completes successfully.' },
+      { q: 'Do credits expire?', a: 'No. Purchased credits stay in your VidoGrid balance forever until you spend them.' },
+      { q: 'Is there a free plan?', a: 'Yes! Select video and image models—including Grok on AI Canvas—are available on our free tier.' },
+      { q: 'Can I start from an image or keep a character consistent?', a: 'Yes. Upload reference images, lock first and last frames, or wire character nodes together inside AI Canvas.' },
+      { q: 'Which resolutions and formats are supported?', a: 'Video supports 720p, 1080p, 2K and 4K across 16:9, 9:16, 1:1 and 21:9. Images support up to 4K.' },
+      { q: 'Can I use the results commercially?', a: 'Yes. Paid renders include full commercial usage rights for ads, client projects, films, and e-commerce.' },
+      { q: 'Is my content private?', a: 'All renders in your studio library are private by default and never shared publicly unless you choose to publish them.' },
+      { q: 'Do you offer an API?', a: 'Yes. Use our REST API and webhooks to automate video and image generation directly from your backend.' },
+      { q: 'Which languages can I use?', a: 'The studio interface supports 8 languages and prompts work in virtually any language.' },
+    ];
+
+    function renderFaq() {
+      const container = document.getElementById('faqList');
+      container.innerHTML = faqItems
+        .map(
+          (item, i) => `
+          <div class="py-4">
+            <button onclick="toggleFaq(${i})" class="w-full flex items-center justify-between gap-4 text-left group">
+              <div class="flex items-center gap-3.5">
+                <span class="font-mono text-xs text-limeAccent">${String(i + 1).padStart(2, '0')}</span>
+                <span class="text-sm font-semibold text-white group-hover:text-limeAccent transition">${item.q}</span>
+              </div>
+              <span id="faqIcon${i}" class="text-zinc-400 font-mono text-base transition">${i === 0 ? '−' : '+'}</span>
+            </button>
+            <div id="faqAns${i}" class="${i === 0 ? '' : 'hidden'} mt-2.5 pl-8 text-xs sm:text-sm text-zinc-400 leading-relaxed">
+              ${item.a}
+            </div>
+          </div>`
+        )
+        .join('');
+    }
+
+    function toggleFaq(idx) {
+      const ans = document.getElementById('faqAns' + idx);
+      const icon = document.getElementById('faqIcon' + idx);
+      const isHidden = ans.classList.contains('hidden');
+      ans.classList.toggle('hidden');
+      icon.textContent = isHidden ? '−' : '+';
+    }
+
+    /* =========================================================
+       INIT ON DOM READY
+       ========================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      switchLineup('video');
+      renderShowcase('all');
+      renderUseCases(0);
+      renderFaq();
+      syncBeforeWidth();
+      startTimecode();
+      typeHeroPrompt(heroScenes[0].prompt);
+
+      // Modal stays completely hidden on load; opens after exactly 5000ms
+      let hideModal = false;
+      try {
+        hideModal = localStorage.getItem(MODAL_STORAGE_KEY) === 'true';
+      } catch (e) {}
+
+      if (!hideModal) {
+        modalAutoTimer = setTimeout(() => {
+          if (!modalUserInteracted) {
+            openModal(false);
+          }
+        }, 5000);
+      }
+    });
+  </script>
+</body>
+</html>
