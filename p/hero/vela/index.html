@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>vela — in your terms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --u: min(calc(100vw / 1440), calc(100vh / 960));
+      --ink: #0D0D0C;
+      --ink-56: rgba(13, 13, 12, 0.56);
+      --ink-42: rgba(13, 13, 12, 0.42);
+      --ink-10: rgba(13, 13, 12, 0.1);
+      --cream: #FBF6EF;
+      --font: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    /* Hidden clock anchor for single-timeline Web Animation */
+    #clock {
+      position: fixed;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--cream);
+    }
+
+    /* ── HERO PANEL (top 75%) ── */
+    .hero {
+      position: relative;
+      height: 75%;
+      width: 100%;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    /* Stacked pastel gradient layers */
+    .bg-stack {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      will-change: opacity, transform;
+      transform: scale(1.08);
+    }
+
+    .bg-layer[data-theme="message"] {
+      opacity: 1;
+      background:
+        radial-gradient(62% 72% at 86% 76%, rgba(246, 222, 104, 0.88) 0%, rgba(246, 222, 104, 0) 70%),
+        radial-gradient(56% 58% at 32% 105%, rgba(246, 222, 104, 0.52) 0%, rgba(246, 222, 104, 0) 72%),
+        linear-gradient(180deg, #F2ECDF 0%, #F4EBC6 100%);
+    }
+
+    .bg-layer[data-theme="browse"] {
+      background:
+        radial-gradient(62% 72% at 86% 76%, rgba(249, 150, 84, 0.82) 0%, rgba(249, 150, 84, 0) 70%),
+        radial-gradient(56% 58% at 32% 105%, rgba(249, 150, 84, 0.48) 0%, rgba(249, 150, 84, 0) 72%),
+        linear-gradient(180deg, #F8DCC7 0%, #F9CBA9 100%);
+    }
+
+    .bg-layer[data-theme="transact"] {
+      background:
+        radial-gradient(62% 72% at 86% 76%, rgba(150, 206, 150, 0.84) 0%, rgba(150, 206, 150, 0) 70%),
+        radial-gradient(56% 58% at 32% 105%, rgba(150, 206, 150, 0.48) 0%, rgba(150, 206, 150, 0) 72%),
+        linear-gradient(180deg, #E9EBE0 0%, #DFE9D4 100%);
+    }
+
+    .bg-layer[data-theme="build"] {
+      background:
+        radial-gradient(62% 72% at 86% 76%, rgba(222, 150, 200, 0.84) 0%, rgba(222, 150, 200, 0) 70%),
+        radial-gradient(56% 58% at 32% 105%, rgba(222, 150, 200, 0.48) 0%, rgba(222, 150, 200, 0) 72%),
+        linear-gradient(180deg, #F0E4E6 0%, #ECD6E2 100%);
+    }
+
+    /* Fine SVG fractal-noise grain */
+    .grain {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.18;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 220px 220px;
+    }
+
+    /* ── NAV (80u tall) ── */
+    .nav {
+      position: relative;
+      z-index: 3;
+      height: calc(80 * var(--u));
+      padding: 0 calc(48 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--ink-10);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(11 * var(--u));
+      text-decoration: none;
+      color: var(--ink);
+      font-size: calc(25 * var(--u));
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+
+    .brand-dot {
+      width: calc(13 * var(--u));
+      height: calc(13 * var(--u));
+      border-radius: 50%;
+      background: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: calc(42 * var(--u));
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: calc(42 * var(--u));
+      list-style: none;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(6 * var(--u));
+      text-decoration: none;
+      color: var(--ink);
+      font-size: calc(17 * var(--u));
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-link:hover {
+      opacity: 0.65;
+    }
+
+    .chevron {
+      width: calc(10 * var(--u));
+      height: calc(10 * var(--u));
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+
+    .btn-join {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(48 * var(--u));
+      padding: 0 calc(22 * var(--u));
+      border: 1.4px solid var(--ink);
+      border-radius: calc(7 * var(--u));
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: calc(17 * var(--u));
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .btn-join:hover {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    /* ── HERO CONTENT ── */
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: calc(100% - 80 * var(--u));
+    }
+
+    .headline {
+      position: absolute;
+      left: calc(112 * var(--u));
+      top: calc(110 * var(--u)); /* 190u from top of viewport minus 80u nav */
+      font-size: calc(172 * var(--u));
+      font-weight: 500;
+      line-height: 0.86;
+      letter-spacing: -0.032em;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .headline-slot {
+      position: relative;
+      display: block;
+      height: 1.02em;
+    }
+
+    .word-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.13em;
+      white-space: nowrap;
+      opacity: 0;
+      will-change: transform, opacity, filter;
+      transform-origin: left center;
+    }
+
+    /* Icon tinting wrapper */
+    .icon-wrap {
+      position: relative;
+      display: inline-block;
+      width: 1.02em;
+      height: 1.02em;
+      flex-shrink: 0;
+      isolation: isolate;
+      will-change: transform, opacity;
+      transform-origin: center center;
+    }
+
+    .icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: grayscale(1) brightness(1.1) contrast(1.08);
+      pointer-events: none;
+    }
+
+    .icon-tint {
+      position: absolute;
+      inset: 0;
+      background: var(--tint);
+      mix-blend-mode: color;
+      pointer-events: none;
+      -webkit-mask-image: var(--icon);
+      -webkit-mask-position: center;
+      -webkit-mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-image: var(--icon);
+      mask-position: center;
+      mask-size: contain;
+      mask-repeat: no-repeat;
+    }
+
+    .word-text {
+      display: inline-block;
+      line-height: 0.86;
+    }
+
+    .headline-static {
+      display: block;
+      margin-top: -0.02em;
+    }
+
+    /* ── CTA ROW (top 578u from viewport = 498u below 80u nav) ── */
+    .cta-row {
+      position: absolute;
+      left: calc(112 * var(--u));
+      top: calc(498 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(36 * var(--u));
+    }
+
+    .store-buttons {
+      display: flex;
+      align-items: center;
+      gap: calc(14 * var(--u));
+    }
+
+    .store-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(10 * var(--u));
+      height: calc(58 * var(--u));
+      padding: 0 calc(24 * var(--u));
+      border: 1.4px solid var(--ink);
+      border-radius: calc(8 * var(--u));
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: calc(18 * var(--u));
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.24s ease, color 0.24s ease;
+    }
+
+    .store-btn:hover,
+    .store-btn.is-filled {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    .store-icon {
+      width: calc(20 * var(--u));
+      height: calc(20 * var(--u));
+      flex-shrink: 0;
+    }
+
+    .cta-caption {
+      font-size: calc(18.5 * var(--u));
+      font-weight: 400;
+      line-height: 1.38;
+      letter-spacing: -0.01em;
+      color: var(--ink-56);
+    }
+
+    /* ── STATS STRIP (bottom 25%, cream) ── */
+    .strip {
+      position: relative;
+      height: 25%;
+      width: 100%;
+      background: var(--cream);
+      display: flex;
+      align-items: center;
+      z-index: 4;
+    }
+
+    .notch-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% - 1px);
+      height: calc(62 * var(--u));
+      pointer-events: none;
+    }
+
+    .notch-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      left: calc(1178 / 1440 * 100%);
+      width: calc(262 / 1440 * 100%);
+      top: calc(19 * var(--u));
+      text-align: center;
+      font-size: calc(15 * var(--u));
+      font-weight: 400;
+      letter-spacing: -0.01em;
+      color: var(--ink-42);
+      white-space: nowrap;
+    }
+
+    .strip-inner {
+      width: 100%;
+      padding: 0 calc(112 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(40 * var(--u));
+    }
+
+    .strip-lead {
+      font-size: calc(29 * var(--u));
+      font-weight: 500;
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .stats-grid {
+      display: flex;
+      align-items: flex-start;
+      gap: calc(74 * var(--u));
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-num {
+      font-size: calc(54 * var(--u));
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .stat-label {
+      margin-top: calc(6 * var(--u));
+      font-size: calc(16.5 * var(--u));
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      color: var(--ink-56);
+    }
+
+    .sprout {
+      width: calc(46 * var(--u));
+      height: calc(52 * var(--u));
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    /* ── PHONES (<= 760px) ── */
+    @media (max-width: 760px) {
+      html, body {
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .page {
+        height: auto;
+        min-height: 100dvh;
+        width: 100%;
+      }
+
+      .hero {
+        height: auto;
+        min-height: 76svh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .nav {
+        height: 64px;
+        padding: 0 20px;
+      }
+
+      .brand {
+        font-size: 21px;
+        gap: 9px;
+      }
+
+      .brand-dot {
+        width: 11px;
+        height: 11px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .btn-join {
+        height: 38px;
+        padding: 0 16px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+
+      .hero-inner {
+        height: auto;
+        flex: 1;
+        padding: 44px 20px 64px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 36px;
+      }
+
+      .headline {
+        position: static;
+        font-size: clamp(52px, 15.5vw, 88px);
+        line-height: 0.9;
+      }
+
+      .cta-row {
+        position: static;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+      }
+
+      .store-buttons {
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .store-btn {
+        height: 48px;
+        padding: 0 18px;
+        border-radius: 7px;
+        font-size: 15px;
+        gap: 8px;
+      }
+
+      .store-icon {
+        width: 18px;
+        height: 18px;
+      }
+
+      .cta-caption {
+        font-size: 15px;
+        line-height: 1.45;
+      }
+
+      .cta-caption br {
+        display: none;
+      }
+
+      .strip {
+        height: auto;
+        padding: 28px 20px 36px;
+      }
+
+      .notch-wrap {
+        height: 32px;
+      }
+
+      .scroll-hint {
+        display: none;
+      }
+
+      .strip-inner {
+        padding: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 24px;
+      }
+
+      .strip-lead {
+        font-size: 24px;
+      }
+
+      .strip-bottom-mobile {
+        width: 100%;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 24px;
+        flex: 1;
+      }
+
+      .stat-num {
+        font-size: 34px;
+      }
+
+      .stat-label {
+        font-size: 13.5px;
+        margin-top: 4px;
+      }
+
+      .sprout {
+        width: 38px;
+        height: 44px;
+        align-self: flex-end;
+      }
+    }
+
+    /* Desktop helper so .strip-bottom-mobile doesn't break desktop flex alignment */
+    @media (min-width: 761px) {
+      .strip-bottom-mobile {
+        display: contents;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="clock" aria-hidden="true"></div>
+
+  <main class="page">
+    <!-- TOP 75%: HERO PANEL -->
+    <section class="hero" aria-label="Vela introduction">
+      <div class="bg-stack" aria-hidden="true">
+        <div class="bg-layer" data-theme="message"></div>
+        <div class="bg-layer" data-theme="browse"></div>
+        <div class="bg-layer" data-theme="transact"></div>
+        <div class="bg-layer" data-theme="build"></div>
+      </div>
+      <div class="grain" aria-hidden="true"></div>
+
+      <header class="nav">
+        <a href="#" class="brand" aria-label="vela home">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>vela</span>
+        </a>
+
+        <div class="nav-right">
+          <ul class="nav-links">
+            <li>
+              <a href="#products" class="nav-link">
+                Products
+                <svg class="chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a href="#company" class="nav-link">
+                Company
+                <svg class="chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+            <li>
+              <a href="#docs" class="nav-link">
+                Docs
+                <svg class="chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+          </ul>
+          <a href="#join" class="btn-join">Join Vela</a>
+        </div>
+      </header>
+
+      <div class="hero-inner">
+        <h1 class="headline">
+          <span class="headline-slot" aria-live="polite">
+            <span class="word-item" data-index="0">
+              <span class="icon-wrap">
+                <img
+                  src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/83de7c35-dd91-4e56-bfb8-0ffafc83d0e0.webp"
+                  alt=""
+                  width="320"
+                  height="320"
+                />
+                <span
+                  class="icon-tint"
+                  style="--tint:#E9C22E; --icon:url('https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/83de7c35-dd91-4e56-bfb8-0ffafc83d0e0.webp');"
+                ></span>
+              </span>
+              <span class="word-text">Message</span>
+            </span>
+
+            <span class="word-item" data-index="1">
+              <span class="icon-wrap">
+                <img
+                  src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4d952211-0474-48cc-af48-58f68b3b7525.webp"
+                  alt=""
+                  width="320"
+                  height="320"
+                />
+                <span
+                  class="icon-tint"
+                  style="--tint:#F2772F; --icon:url('https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/4d952211-0474-48cc-af48-58f68b3b7525.webp');"
+                ></span>
+              </span>
+              <span class="word-text">Browse</span>
+            </span>
+
+            <span class="word-item" data-index="2">
+              <span class="icon-wrap">
+                <img
+                  src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/e2e91fca-5b3f-4e0e-a437-8a581592e407.webp"
+                  alt=""
+                  width="320"
+                  height="320"
+                />
+                <span
+                  class="icon-tint"
+                  style="--tint:#3FB874; --icon:url('https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/e2e91fca-5b3f-4e0e-a437-8a581592e407.webp');"
+                ></span>
+              </span>
+              <span class="word-text">Transact</span>
+            </span>
+
+            <span class="word-item" data-index="3">
+              <span class="icon-wrap">
+                <img
+                  src="https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/6b32bb47-4ad6-4938-a637-c997b373c68b.webp"
+                  alt=""
+                  width="320"
+                  height="320"
+                />
+                <span
+                  class="icon-tint"
+                  style="--tint:#C564C4; --icon:url('https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/6b32bb47-4ad6-4938-a637-c997b373c68b.webp');"
+                ></span>
+              </span>
+              <span class="word-text">Build web</span>
+            </span>
+          </span>
+          <span class="headline-static">in your terms</span>
+        </h1>
+
+        <div class="cta-row">
+          <div class="store-buttons">
+            <a href="#app-store" class="store-btn" id="app-store-btn">
+              <!-- Neutral line fruit glyph -->
+              <svg class="store-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 7.5C9.2 7.5 6.5 9.8 6.5 13.8C6.5 17.5 8.8 20.5 11.2 20.5C11.7 20.5 11.8 20.2 12 20.2C12.2 20.2 12.3 20.5 12.8 20.5C15.2 20.5 17.5 17.5 17.5 13.8C17.5 9.8 14.8 7.5 12 7.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                <path d="M12 7.5C12 5.4 13.4 3.6 15.4 3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <span>App Store</span>
+            </a>
+
+            <a href="#google-play" class="store-btn">
+              <!-- Neutral line play-triangle glyph -->
+              <svg class="store-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M7.5 5.6C7.5 4.8 8.38 4.32 9.05 4.74L18.45 10.64C19.08 11.04 19.08 11.96 18.45 12.36L9.05 18.26C8.38 18.68 7.5 18.2 7.5 17.4V5.6Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              </svg>
+              <span>Google Play</span>
+            </a>
+          </div>
+
+          <p class="cta-caption">
+            Vela is a secure messaging app, crypto wallet, and<br />
+            Web3 browser built with state of the art technology.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM 25%: CREAM STATS STRIP -->
+    <section class="strip" aria-label="Vela network stats">
+      <div class="notch-wrap" aria-hidden="true">
+        <svg class="notch-svg" viewBox="0 0 1440 62" preserveAspectRatio="none">
+          <path d="M0 62 H1062 C1092 62 1098 54 1116 34 C1138 9 1146 1 1178 1 H1440 V62 Z" fill="#FBF6EF" />
+        </svg>
+        <span class="scroll-hint">↓ Scroll to learn more</span>
+      </div>
+
+      <div class="strip-inner">
+        <h2 class="strip-lead">Nothing great is<br />made alone</h2>
+
+        <div class="strip-bottom-mobile">
+          <div class="stats-grid">
+            <div class="stat">
+              <span class="stat-num">11.5M+</span>
+              <span class="stat-label">Active accounts</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">$0.0002</span>
+              <span class="stat-label">Average cost per transaction</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">80+</span>
+              <span class="stat-label">Dapps integrations</span>
+            </div>
+          </div>
+
+          <!-- Thin line-art sprout -->
+          <svg class="sprout" viewBox="0 0 48 54" fill="none" aria-hidden="true">
+            <path d="M24 46V21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M24 28C16 28 11 22.5 11 14C18.5 14 24 19.2 24 28Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M24 24C31.5 24 37 18.5 37 10C29.5 10 24 15.2 24 24Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M12 46H36" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const SLOT_MS = 1750;
+      const COUNT = 4;
+      const CYCLE_MS = SLOT_MS * COUNT; // 7000ms
+      const ENTER_MS = 500;
+      const ICON_DELAY_MS = 60;
+      const LEAVE_MS = 420;
+      const FADE_HALF_MS = 385; // 0.77s crossfade straddling each boundary
+
+      const bgLayers = Array.from(document.querySelectorAll('.bg-layer'));
+      const wordItems = Array.from(document.querySelectorAll('.word-item'));
+      const iconWraps = wordItems.map((el) => el.querySelector('.icon-wrap'));
+      const appStoreBtn = document.getElementById('app-store-btn');
+      const clockEl = document.getElementById('clock');
+
+      const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
+      const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+      const easeInCubic = (p) => p * p * p;
+      const smoothstep = (p) => p * p * (3 - 2 * p);
+
+      const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // Single master Web Animation clock so frame-by-frame recorders can seek currentTime
+      const clockAnim = clockEl.animate(
+        [{ opacity: 1 }, { opacity: 1 }],
+        {
+          duration: CYCLE_MS * 10000,
+          iterations: Infinity,
+          easing: 'linear'
+        }
+      );
+
+      function renderReduced() {
+        // Still "Browse" state (index 1)
+        bgLayers.forEach((layer, i) => {
+          layer.style.opacity = i === 1 ? '1' : '0';
+          layer.style.transform = 'scale(1.08)';
+        });
+
+        wordItems.forEach((item, i) => {
+          const active = i === 1;
+          item.style.opacity = active ? '1' : '0';
+          item.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          item.style.filter = 'blur(0px)';
+          item.style.pointerEvents = active ? 'auto' : 'none';
+          iconWraps[i].style.opacity = active ? '1' : '0';
+          iconWraps[i].style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+        });
+
+        appStoreBtn.classList.remove('is-filled');
+      }
+
+      function renderAt(t) {
+        const safeT = Math.max(0, t);
+        const cycleT = safeT % CYCLE_MS;
+
+        // 1. Panel colour crossfade (0.77s window straddling each word change)
+        const bgOpacity = [0, 0, 0, 0];
+
+        if (safeT < FADE_HALF_MS) {
+          // Pure lemon cream on initial load
+          bgOpacity[0] = 1;
+        } else {
+          // Find which slot we're in and whether we're inside a straddling crossfade window
+          const slotIdx = Math.floor(cycleT / SLOT_MS);
+          const local = cycleT - slotIdx * SLOT_MS;
+
+          if (local < FADE_HALF_MS) {
+            // Second half of transition from previous slot -> current slot
+            const prevIdx = (slotIdx + COUNT - 1) % COUNT;
+            const p = smoothstep((local + FADE_HALF_MS) / (FADE_HALF_MS * 2));
+            bgOpacity[prevIdx] = 1 - p;
+            bgOpacity[slotIdx] = p;
+          } else if (local > SLOT_MS - FADE_HALF_MS) {
+            // First half of transition from current slot -> next slot
+            const nextIdx = (slotIdx + 1) % COUNT;
+            const p = smoothstep((local - (SLOT_MS - FADE_HALF_MS)) / (FADE_HALF_MS * 2));
+            bgOpacity[slotIdx] = 1 - p;
+            bgOpacity[nextIdx] = p;
+          } else {
+            bgOpacity[slotIdx] = 1;
+          }
+        }
+
+        // Apply panel opacity + slow ambient drift (±2.2% / ±1.6% at scale 1.08)
+        for (let i = 0; i < COUNT; i++) {
+          const dx = Math.sin(safeT * 0.00042 + i * 1.7) * 2.2;
+          const dy = Math.cos(safeT * 0.00033 + i * 2.1) * 1.6;
+          bgLayers[i].style.opacity = bgOpacity[i].toFixed(4);
+          bgLayers[i].style.transform = `translate3d(${dx.toFixed(3)}%, ${dy.toFixed(3)}%, 0) scale(1.08)`;
+        }
+
+        // 2. Word & icon slots
+        const activeSlot = Math.floor(cycleT / SLOT_MS);
+        const slotLocal = cycleT - activeSlot * SLOT_MS;
+
+        for (let i = 0; i < COUNT; i++) {
+          const item = wordItems[i];
+          const icon = iconWraps[i];
+
+          if (i !== activeSlot) {
+            item.style.opacity = '0';
+            item.style.pointerEvents = 'none';
+            continue;
+          }
+
+          item.style.pointerEvents = 'auto';
+
+          // Word enter (0..500ms) and leave (1330..1750ms)
+          let wordOpacity = 1;
+          let wordY = 0;
+          let wordBlur = 0;
+          let wordScale = 1;
+
+          if (slotLocal < ENTER_MS) {
+            const p = easeOutCubic(clamp(slotLocal / ENTER_MS, 0, 1));
+            wordOpacity = p;
+            wordY = (1 - p) * 0.32;
+            wordBlur = (1 - p) * 10;
+            wordScale = 0.96 + 0.04 * p;
+          } else if (slotLocal > SLOT_MS - LEAVE_MS) {
+            const p = easeInCubic(clamp((slotLocal - (SLOT_MS - LEAVE_MS)) / LEAVE_MS, 0, 1));
+            wordOpacity = 1 - p;
+            wordY = -0.16 * p;
+            wordBlur = 8 * p;
+          }
+
+          item.style.opacity = wordOpacity.toFixed(4);
+          item.style.transform = `translate3d(0, ${wordY.toFixed(4)}em, 0) scale(${wordScale.toFixed(4)})`;
+          item.style.filter = wordBlur > 0.02 ? `blur(${wordBlur.toFixed(2)}px)` : 'none';
+
+          // Icon pop-in (60ms after word) + gentle idle float (±0.028em, ±3°)
+          const iconEnterP = easeOutCubic(clamp((slotLocal - ICON_DELAY_MS) / ENTER_MS, 0, 1));
+          const bobY = Math.sin(safeT * 0.0024 + i * 1.6) * 0.028;
+          const bobRot = Math.cos(safeT * 0.0019 + i * 1.1) * 3;
+
+          const iconScale = 0.7 + 0.3 * iconEnterP;
+          const iconRot = (1 - iconEnterP) * -14 + bobRot * iconEnterP;
+
+          icon.style.opacity = iconEnterP.toFixed(4);
+          icon.style.transform = `translate3d(0, ${(bobY * iconEnterP).toFixed(4)}em, 0) scale(${iconScale.toFixed(4)}) rotate(${iconRot.toFixed(2)}deg)`;
+        }
+
+        // 3. App Store button fills black while "Build web" (slot 3) holds
+        const isBuildHold = activeSlot === 3 && slotLocal >= 340 && slotLocal <= 1340;
+        appStoreBtn.classList.toggle('is-filled', isBuildHold);
+      }
+
+      function tick() {
+        if (reducedQuery.matches) {
+          renderReduced();
+        } else {
+          const t = typeof clockAnim.currentTime === 'number' ? clockAnim.currentTime : 0;
+          renderAt(t);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function syncPlayback() {
+        if (document.hidden || reducedQuery.matches) {
+          clockAnim.pause();
+        } else {
+          clockAnim.play();
+        }
+      }
+
+      document.addEventListener('visibilitychange', syncPlayback);
+      reducedQuery.addEventListener('change', () => {
+        syncPlayback();
+        if (reducedQuery.matches) renderReduced();
+      });
+
+      syncPlayback();
+      if (reducedQuery.matches) {
+        renderReduced();
+      } else {
+        renderAt(0);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
