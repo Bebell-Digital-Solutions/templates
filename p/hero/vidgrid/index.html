@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VidGrid — AI Canvas Hero & Feature Modal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       CSS Houdini @property for smooth conic rotation
+       ========================================= */
+    @property --beam-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --bg-page: #070807;
+      --bg-card: #101210;
+      --bg-surface: #161916;
+      --bg-surface-hover: #1d211d;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --lime: #c4ff2e;
+      --lime-bright: #e4ff99;
+      --lime-dim: rgba(196, 255, 46, 0.14);
+      --lime-border: rgba(196, 255, 46, 0.35);
+      --text-primary: #f4f6f4;
+      --text-secondary: #98a09a;
+      --text-muted: #5e6660;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+      --radius-card: 20px;
+      --radius-video: 16px;
+      --radius-pill: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* =========================================
+       TOP NAVIGATION BAR
+       ========================================= */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 72px;
+      background: rgba(7, 8, 7, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--lime) 0%, #86cc16 100%);
+      color: #090b08;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(196, 255, 46, 0.28);
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+    }
+
+    .nav-actions {
+      display: none;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-login {
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav-login:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--lime);
+      color: #0b0e08;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(196, 255, 46, 0.22);
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .nav-cta:hover {
+      background: #d2ff57;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 26px rgba(196, 255, 46, 0.4);
+    }
+
+    /* Mobile Hamburger */
+    .menu-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 72px;
+      left: 0;
+      right: 0;
+      z-index: 99;
+      background: rgba(12, 14, 12, 0.96);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 18px 20px 24px;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mobile-drawer.is-open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .mobile-drawer .nav-cta {
+      width: 100%;
+      justify-content: center;
+      padding: 12px 16px;
+      margin-top: 6px;
+    }
+
+    /* =========================================
+       HERO SECTION
+       ========================================= */
+    .hero-section {
+      position: relative;
+      min-height: 100vh;
+      padding: 132px 20px 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(820px 460px at 50% 8%, rgba(196, 255, 46, 0.12), transparent 68%),
+        radial-gradient(600px 400px at 85% 85%, rgba(130, 195, 40, 0.06), transparent 65%),
+        var(--bg-page);
+    }
+
+    /* Subtle architectural grid background */
+    .hero-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .hero-container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 920px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Announcement Pill */
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px 6px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(196, 255, 46, 0.28);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 28px;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .hero-pill:hover {
+      background: rgba(196, 255, 46, 0.08);
+      border-color: var(--lime);
+      transform: translateY(-1px);
+    }
+
+    .pill-tag {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: #0b0e08;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .hero-heading {
+      font-size: clamp(36px, 7vw, 68px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: #ffffff;
+      max-width: 15ch;
+      margin-bottom: 22px;
+    }
+
+    .hero-heading .highlight {
+      color: var(--lime);
+      text-shadow: 0 0 42px rgba(196, 255, 46, 0.22);
+    }
+
+    .hero-desc {
+      font-size: clamp(15.5px, 2.2vw, 18.5px);
+      line-height: 1.6;
+      color: var(--text-secondary);
+      max-width: 56ch;
+      margin-bottom: 36px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      width: 100%;
+      margin-bottom: 52px;
+    }
+
+    .btn-hero-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 15px 26px;
+      border-radius: 12px;
+      border: none;
+      background: var(--lime);
+      color: #090c07;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 32px rgba(196, 255, 46, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-hero-primary:hover {
+      background: #d4ff61;
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(196, 255, 46, 0.45);
+    }
+
+    .btn-hero-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 15px 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-hero-secondary:hover {
+      border-color: rgba(196, 255, 46, 0.45);
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .btn-hero-secondary svg {
+      color: var(--lime);
+    }
+
+    /* Subtle Hero Feature Strip */
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 720px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(16, 18, 16, 0.72);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(10px);
+    }
+
+    .metric-box {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .metric-value span {
+      color: var(--lime);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================
+       POPUP MODAL OVERLAY & ANIMATION
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(3, 5, 3, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Modal Window Card */
+    .modal-shell {
+      width: 100%;
+      max-width: 440px;
+      margin: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-card);
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(196, 255, 46, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.is-open .modal-shell {
+      transform: translateY(0) scale(1);
+    }
+
+    /* =========================================
+       MODAL HEADER
+       ========================================= */
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 12px;
+    }
+
+    .header-tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .nav-pill:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-pill.is-active {
+      color: var(--text-primary);
+      background: rgba(196, 255, 46, 0.07);
+      border-color: var(--lime-border);
+      box-shadow: 0 0 20px rgba(196, 255, 46, 0.08);
+    }
+
+    .nav-pill.is-active svg {
+      color: var(--lime);
+    }
+
+    .badge-new {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--lime-dim);
+      color: var(--lime);
+      border: 1px solid rgba(196, 255, 46, 0.28);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    /* =========================================
+       MODAL BODY
+       ========================================= */
+    .modal-body {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    /* =========================================
+       VIDEO COMPONENT + ANIMATED BORDER BEAM
+       ========================================= */
+    .media-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .video-beam-wrap {
+      position: relative;
+      border-radius: calc(var(--radius-video) + 2px);
+      padding: 1.75px;
+      background: conic-gradient(
+        from var(--beam-angle),
+        rgba(255, 255, 255, 0.08) 0deg,
+        rgba(255, 255, 255, 0.08) 250deg,
+        rgba(196, 255, 46, 0.25) 300deg,
+        var(--lime) 344deg,
+        var(--lime-bright) 354deg,
+        rgba(255, 255, 255, 0.08) 360deg
+      );
+      animation: rotateBeam 8s linear infinite;
+      isolation: isolate;
+    }
+
+    .video-beam-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: inherit;
+      background: conic-gradient(
+        from var(--beam-angle),
+        transparent 0deg,
+        transparent 255deg,
+        rgba(196, 255, 46, 0.18) 305deg,
+        rgba(196, 255, 46, 0.72) 348deg,
+        rgba(228, 255, 153, 0.85) 355deg,
+        transparent 360deg
+      );
+      filter: blur(18px);
+      opacity: 0.68;
+      z-index: -1;
+      animation: rotateBeam 8s linear infinite;
+      pointer-events: none;
+    }
+
+    .video-beam-wrap:hover::before {
+      opacity: 0.92;
+    }
+
+    @keyframes rotateBeam {
+      from { --beam-angle: 0deg; }
+      to { --beam-angle: 360deg; }
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9.4;
+      border-radius: var(--radius-video);
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(196, 255, 46, 0.18), transparent 52%),
+        radial-gradient(circle at 80% 70%, rgba(120, 180, 40, 0.14), transparent 55%),
+        linear-gradient(135deg, #161d11 0%, #0c0f0b 55%, #11150e 100%);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .video-poster {
+      position: absolute;
+      inset: 0;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .poster-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      z-index: 2;
+      padding-top: 18px;
+    }
+
+    .poster-kicker {
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .poster-kicker strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .poster-title {
+      font-size: clamp(18px, 4.4vw, 24px);
+      line-height: 1.08;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .poster-title span {
+      color: var(--lime);
+    }
+
+    .poster-meta {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      opacity: 0.8;
+      margin-top: 2px;
+    }
+
+    .poster-nodes {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      z-index: 1;
+    }
+
+    .node-card {
+      width: 100%;
+      max-width: 170px;
+      border-radius: 10px;
+      background: rgba(18, 22, 17, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(8px);
+    }
+
+    .node-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at 60% 35%, rgba(255, 200, 130, 0.45), transparent 55%),
+        linear-gradient(145deg, #2d3e2b 0%, #1d261c 55%, #121712 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .node-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--text-secondary);
+    }
+
+    .node-caption .tag {
+      color: var(--lime);
+      background: rgba(196, 255, 46, 0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .feature-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: #0b0e08;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 18px rgba(196, 255, 46, 0.35);
+    }
+
+    .feature-badge::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #0b0e08;
+    }
+
+    .duration-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(10, 12, 10, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+    }
+
+    .play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: none;
+      background: var(--lime);
+      color: #0b0e08;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(196, 255, 46, 0.55);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .play-btn svg {
+      margin-left: 3px;
+    }
+
+    .play-btn:hover {
+      transform: translate(-50%, -50%) scale(1.08);
+      box-shadow: 0 0 40px rgba(196, 255, 46, 0.78);
+    }
+
+    .play-btn::before,
+    .play-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(196, 255, 46, 0.65);
+      animation: pulseRing 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+      pointer-events: none;
+    }
+
+    .play-btn::after {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+
+    .video-player-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: #080a08;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-player-overlay.is-playing {
+      display: flex;
+    }
+
+    .video-player-overlay video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .stop-video-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 7;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(12, 14, 12, 0.8);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Video Switcher Tabs */
+    .video-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .video-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: fit-content;
+      max-width: 100%;
+      gap: 10px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .video-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .video-tab.is-active {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+
+    .video-tab .tab-time {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .video-tab.is-active .tab-time {
+      color: var(--text-secondary);
+    }
+
+    /* Modal Copy Column */
+    .copy-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .headline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .modal-title .accent {
+      color: var(--lime);
+    }
+
+    .cta-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--lime);
+      color: #0b0e08;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(196, 255, 46, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .cta-primary:hover {
+      background: #d2ff57;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(196, 255, 46, 0.42);
+    }
+
+    .modal-subtitle {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #e2e7e3;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .feature-item:hover {
+      background: rgba(196, 255, 46, 0.04);
+      border-color: rgba(196, 255, 46, 0.22);
+    }
+
+    .feature-item svg {
+      color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    /* Modal Footer */
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .step-counter {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .step-counter strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-ghost {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text-primary);
+    }
+
+    .btn-next {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-next:hover {
+      background: var(--bg-surface-hover);
+      border-color: rgba(196, 255, 46, 0.45);
+      transform: translateX(1px);
+    }
+
+    /* =========================================
+       DESKTOP BREAKPOINT (>= 900px)
+       ========================================= */
+    @media (min-width: 900px) {
+      .nav-links,
+      .nav-actions {
+        display: flex;
+      }
+
+      .menu-toggle,
+      .mobile-drawer {
+        display: none !important;
+      }
+
+      .modal-backdrop {
+        padding: 32px;
+      }
+
+      .modal-shell {
+        max-width: 960px;
+      }
+
+      .modal-header {
+        padding: 16px 26px;
+      }
+
+      .modal-body {
+        padding: 32px 28px;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 36px;
+        align-items: center;
+      }
+
+      .copy-column {
+        order: 1;
+        gap: 18px;
+      }
+
+      .media-column {
+        order: 2;
+      }
+
+      .headline-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .modal-title {
+        font-size: 36px;
+        line-height: 1.08;
+      }
+
+      .video-tabs {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .poster-title {
+        font-size: 24px;
+      }
+
+      .play-btn {
+        width: 64px;
+        height: 64px;
+      }
+
+      .modal-footer {
+        padding: 16px 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================
+       TOP NAVIGATION BAR
+       ========================================= -->
+  <nav class="navbar" aria-label="Primary Navigation">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </span>
+        VidGrid
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li>
+          <a href="#canvas" data-open-modal>
+            AI Canvas <span class="badge-new">NEW</span>
+          </a>
+        </li>
+        <li><a href="#workflows">Workflows</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#discord">Discord</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="nav-login" type="button">Log in</button>
+        <button class="nav-cta" type="button" data-open-modal>
+          Explore AI Canvas
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+
+      <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle Menu" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#features">Features</a>
+    <a href="#canvas" data-open-modal>AI Canvas <span class="badge-new">NEW</span></a>
+    <a href="#workflows">Workflows</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#discord">Discord</a>
+    <button class="nav-cta" type="button" data-open-modal>Explore AI Canvas →</button>
+  </div>
+
+  <!-- =========================================
+       HERO SECTION
+       ========================================= -->
+  <main class="hero-section">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+
+    <div class="hero-container">
+      <button class="hero-pill" type="button" data-open-modal>
+        <span class="pill-tag">NEW</span>
+        <span>AI Canvas with Grok Imagine is now live</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M13 5l7 7-7 7"></path>
+        </svg>
+      </button>
+
+      <h1 class="hero-heading">
+        Build visual AI flows on <span class="highlight">one canvas.</span>
+      </h1>
+
+      <p class="hero-desc">
+        Connect prompts, reference characters, and video models in a single node-based workspace. Run the entire pipeline once and generate every frame in sync.
+      </p>
+
+      <div class="hero-cta-group">
+        <button class="btn-hero-primary" type="button" data-open-modal>
+          Launch AI Canvas Preview
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"></path>
+          </svg>
+        </button>
+
+        <button class="btn-hero-secondary" type="button" data-open-modal data-autoplay="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          Watch 1-Min Demo
+        </button>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-box">
+          <div class="metric-value">100<span>%</span></div>
+          <div class="metric-label">Free with Grok</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-value">1<span>-Click</span></div>
+          <div class="metric-label">Full Flow Execution</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-value">Zero<span> Drift</span></div>
+          <div class="metric-label">Character Lock</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================
+       POPUP MODAL WINDOW (AI CANVAS)
+       ========================================= -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeading" aria-hidden="true">
+    <section class="modal-shell" id="modalShell">
+      <!-- Top Header Bar -->
+      <header class="modal-header">
+        <div class="header-tabs">
+          <button class="nav-pill is-active" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            AI Canvas
+            <span class="badge-new">NEW</span>
+          </button>
+
+          <a class="nav-pill" href="#discord" onclick="event.preventDefault()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+            </svg>
+            Discord
+          </a>
+        </div>
+
+        <button class="close-btn" id="closeBtn" type="button" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Modal Body -->
+      <div class="modal-body">
+        <!-- Video Column -->
+        <div class="media-column">
+          <div class="video-beam-wrap" id="videoBeamWrap">
+            <div class="video-frame" id="videoFrame">
+              <span class="feature-badge" id="videoBadge">NEW FEATURE</span>
+
+              <div class="video-poster" id="videoPoster">
+                <div class="poster-copy">
+                  <div class="poster-kicker"><strong>AI Canvas</strong> on VidGrid</div>
+                  <div class="poster-title" id="posterTitle">
+                    Grok on<br />AI Canvas.<br /><span>100% free.</span>
+                  </div>
+                  <div class="poster-meta">image • video • vidgrid.ai</div>
+                </div>
+
+                <div class="poster-nodes">
+                  <div class="node-card">
+                    <div class="node-thumb"></div>
+                    <div class="node-caption">
+                      <span id="nodeLabel">Grok Imagine Video</span>
+                      <span class="tag">1.0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <button class="play-btn" id="playBtn" type="button" aria-label="Play video">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+              </button>
+
+              <div class="duration-pill">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="M10 9l5 3-5 3V9z"></path>
+                </svg>
+                <span id="videoDuration">1:00</span>
+              </div>
+
+              <div class="video-player-overlay" id="videoPlayerOverlay">
+                <button class="stop-video-btn" id="stopVideoBtn" type="button">✕ Close</button>
+                <video id="heroVideo" controls playsinline muted>
+                  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4" />
+                </video>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-tabs" role="tablist" aria-label="Feature demos">
+            <button class="video-tab is-active" type="button" role="tab" aria-selected="true" data-slide="0">
+              <span>Grok on Canvas</span>
+              <span class="tab-time">1:00</span>
+            </button>
+            <button class="video-tab" type="button" role="tab" aria-selected="false" data-slide="1">
+              <span>One character, every scene</span>
+              <span class="tab-time">0:58</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Copy Column -->
+        <div class="copy-column">
+          <div class="headline-row">
+            <h2 class="modal-title" id="modalHeading"><span class="accent">AI Canvas</span> is here</h2>
+            <a href="#try-canvas" class="cta-primary" onclick="event.preventDefault()">
+              Try AI Canvas
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </a>
+          </div>
+
+          <p class="modal-subtitle">
+            Wire images, prompts and models together on one board. Run the flow once and get every image and video.
+          </p>
+
+          <ul class="feature-list">
+            <li class="feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="18" r="2.5"></circle>
+                <circle cx="18" cy="6" r="2.5"></circle>
+                <path d="M6 15.5V12a4 4 0 0 1 4-4h5.5"></path>
+              </svg>
+              Drag and connect nodes
+            </li>
+            <li class="feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="3.5"></circle>
+                <path d="M5.5 20a6.5 6.5 0 0 1 13 0"></path>
+              </svg>
+              Same character in every scene
+            </li>
+            <li class="feature-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              Run the whole flow at once
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Footer Bar -->
+      <footer class="modal-footer">
+        <div class="step-counter" id="stepCounter"><strong>01</strong> / 02</div>
+        <div class="footer-actions">
+          <button class="btn-ghost" id="dismissBtn" type="button">Don't show again</button>
+          <button class="btn-next" id="nextBtn" type="button">
+            Next
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M13 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    const slides = [
+      {
+        badge: "NEW FEATURE",
+        titleHTML: "Grok on<br />AI Canvas.<br /><span>100% free.</span>",
+        nodeLabel: "Grok Imagine Video",
+        duration: "1:00",
+        videoSrc: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+      },
+      {
+        badge: "CONSISTENT CAST",
+        titleHTML: "One character,<br />every scene.<br /><span>Zero drift.</span>",
+        nodeLabel: "Character Lock Node",
+        duration: "0:58",
+        videoSrc: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+      }
+    ];
+
+    let currentSlide = 0;
+
+    // Navigation & Modal elements
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const menuToggle = document.getElementById("menuToggle");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    const openTriggers = document.querySelectorAll("[data-open-modal]");
+
+    // Modal internal elements
+    const tabs = document.querySelectorAll(".video-tab");
+    const videoBadge = document.getElementById("videoBadge");
+    const posterTitle = document.getElementById("posterTitle");
+    const nodeLabel = document.getElementById("nodeLabel");
+    const videoDuration = document.getElementById("videoDuration");
+    const stepCounter = document.getElementById("stepCounter");
+    const nextBtn = document.getElementById("nextBtn");
+    const playBtn = document.getElementById("playBtn");
+    const stopVideoBtn = document.getElementById("stopVideoBtn");
+    const videoOverlay = document.getElementById("videoPlayerOverlay");
+    const heroVideo = document.getElementById("heroVideo");
+
+    // Mobile nav toggle
+    menuToggle.addEventListener("click", () => {
+      const open = mobileDrawer.classList.toggle("is-open");
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    // Open Modal
+    function openModal(autoplay = false) {
+      mobileDrawer.classList.remove("is-open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      modalBackdrop.classList.add("is-open");
+      modalBackdrop.setAttribute("aria-hidden", "false");
+      document.body.classList.add("modal-open");
+
+      if (autoplay) {
+        startPlayback();
+      }
+    }
+
+    // Close Modal
+    function closeModal() {
+      stopPlayback();
+      modalBackdrop.classList.remove("is-open");
+      modalBackdrop.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("modal-open");
+    }
+
+    // Wire all CTA triggers
+    openTriggers.forEach((trigger) => {
+      trigger.addEventListener("click", (e) => {
+        e.preventDefault();
+        const shouldAutoplay = trigger.dataset.autoplay === "true";
+        openModal(shouldAutoplay);
+      });
+    });
+
+    // Close on X, "Don't show again", backdrop click, or Escape key
+    document.getElementById("closeBtn").addEventListener("click", closeModal);
+    document.getElementById("dismissBtn").addEventListener("click", closeModal);
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("is-open")) {
+        closeModal();
+      }
+    });
+
+    // Slide Switching
+    function setSlide(index) {
+      currentSlide = index % slides.length;
+      const data = slides[currentSlide];
+
+      stopPlayback();
+
+      videoBadge.textContent = data.badge;
+      posterTitle.innerHTML = data.titleHTML;
+      nodeLabel.textContent = data.nodeLabel;
+      videoDuration.textContent = data.duration;
+      stepCounter.innerHTML = `<strong>0${currentSlide + 1}</strong> / 0${slides.length}`;
+
+      tabs.forEach((tab, i) => {
+        const active = i === currentSlide;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    function startPlayback() {
+      const data = slides[currentSlide];
+      if (heroVideo.querySelector("source").src !== data.videoSrc) {
+        heroVideo.querySelector("source").src = data.videoSrc;
+        heroVideo.load();
+      }
+      videoOverlay.classList.add("is-playing");
+      heroVideo.play().catch(() => {});
+    }
+
+    function stopPlayback() {
+      heroVideo.pause();
+      heroVideo.currentTime = 0;
+      videoOverlay.classList.remove("is-playing");
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => setSlide(Number(tab.dataset.slide)));
+    });
+
+    nextBtn.addEventListener("click", () => setSlide(currentSlide + 1));
+    playBtn.addEventListener("click", startPlayback);
+    stopVideoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      stopPlayback();
+    });
+
+    // Fallback beam rotation for browsers without CSS @property
+    if (typeof CSS === "undefined" || !CSS.registerProperty) {
+      let angle = 0;
+      const wrap = document.getElementById("videoBeamWrap");
+      function tick() {
+        angle = (angle + 0.75) % 360;
+        wrap.style.setProperty("--beam-angle", `${angle}deg`);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
