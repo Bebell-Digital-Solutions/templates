@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PORTFOLIO — Creative Developer</title>
+
+  <!-- Google Fonts: Archivo (Display) & Inter (Body/Metadata) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Archivo', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#09090b',
+            neon: '#dce800',
+            neonMuted: '#6f7618',
+            neonFooter: '#d4df00',
+          },
+        },
+      },
+    };
+  </script>
+  
+  
+  
+  
+
+  <style>
+    /* Base Reset & Smooth Typography */
+    html,
+    body {
+      background-color: #09090b;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    
+
+    ::selection {
+      background-color: #dce800;
+      color: #09090b;
+    }
+    
+    
+
+    /* Hero Staggered Entrance Animations */
+    @keyframes revealUp {
+      0% {
+        opacity: 0;
+        transform: translateY(48px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    
+    
+
+    @keyframes fadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    
+
+    .reveal-line-1 {
+      opacity: 0;
+      animation: revealUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+    }
+
+    .reveal-line-2 {
+      opacity: 0;
+      animation: revealUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+    }
+
+    .reveal-sub {
+      opacity: 0;
+      animation: fadeIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.45s forwards;
+    }
+    
+    
+    
+    
+
+    /* Scroll Indicator Vertical Pulse */
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+
+    @keyframes scrollLinePulse {
+      0% {
+        transform: scaleY(0);
+        transform-origin: top;
+        opacity: 0;
+      }
+      40% {
+        transform: scaleY(1);
+        transform-origin: top;
+        opacity: 1;
+      }
+      60% {
+        transform: scaleY(1);
+        transform-origin: bottom;
+        opacity: 1;
+      }
+      100% {
+        transform: scaleY(0);
+        transform-origin: bottom;
+        opacity: 0;
+      }
+    }
+
+    .scroll-line-anim {
+      animation: scrollLinePulse 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    }
+
+    /* Marquee Track Styling */
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      will-change: transform;
+    }
+
+    /* Modal Backdrop Transition */
+    .modal-backdrop {
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+    }
+
+    .modal-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .modal-hidden .modal-panel {
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+    }
+
+    .modal-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal-visible .modal-panel {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body class="bg-[#09090b] text-white antialiased">
+  <!-- Fixed Navigation Header with mix-blend-difference -->
+  <header
+    class="fixed top-0 left-0 right-0 z-50 px-6 md:px-12 py-6 flex items-center justify-between text-white mix-blend-difference pointer-events-none"
+  >
+    <a
+      href="#top"
+      class="font-display font-black text-base md:text-lg tracking-[-0.03em] uppercase pointer-events-auto hover:opacity-75 transition-opacity"
+      aria-label="Scroll to top"
+    >
+      PORTFOLIO
+    </a>
+
+    <nav class="flex items-center gap-6 md:gap-9 pointer-events-auto">
+      <a
+        href="#work"
+        class="text-[10px] md:text-xs font-medium tracking-[0.18em] uppercase hover:opacity-65 transition-opacity"
+      >
+        WORK
+      </a>
+      <a
+        href="#about"
+        class="text-[10px] md:text-xs font-medium tracking-[0.18em] uppercase hover:opacity-65 transition-opacity"
+      >
+        ABOUT
+      </a>
+      <a
+        href="#contact"
+        class="text-[10px] md:text-xs font-medium tracking-[0.18em] uppercase hover:opacity-65 transition-opacity"
+      >
+        CONTACT
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO SECTION -->
+    <section
+      class="relative min-h-screen bg-[#09090b] flex flex-col justify-center px-6 md:px-14 lg:px-20 pt-24 pb-20"
+    >
+      <div class="w-full max-w-[1440px] mx-auto">
+        <!-- Massive Display Headline -->
+        <h1 class="font-display font-black uppercase text-white leading-[0.88] tracking-[-0.04em] select-none">
+          <span class="block text-left text-[13vw] md:text-[11.5vw] reveal-line-1">
+            FULL STACK
+          </span>
+          <span class="block text-right text-[13vw] md:text-[11.5vw] reveal-line-2">
+            DEVELOPER
+          </span>
+        </h1>
+
+        <!-- Subcopy & Location Row -->
+        <div
+          class="mt-10 md:mt-14 flex flex-col sm:flex-row sm:items-end justify-between gap-6 reveal-sub"
+        >
+          <p class="text-neutral-400 text-sm md:text-base max-w-sm leading-relaxed font-normal">
+            Pushing the boundaries of digital experiences through bold typography and kinetic motion.
+          </p>
+
+          <div class="flex items-center gap-4 self-start sm:self-end">
+            <span class="w-10 h-px bg-neutral-500 inline-block"></span>
+            <span class="text-[10px] md:text-xs tracking-[0.2em] uppercase text-neutral-300 font-medium">
+              BASED IN LONDON
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Center Scroll Indicator -->
+      <a
+        href="#about"
+        aria-label="Scroll down to marquee"
+        class="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-neutral-500 hover:text-white transition-colors"
+      >
+        <span class="writing-vertical text-[9px] tracking-[0.25em] uppercase font-medium">
+          SCROLL
+        </span>
+        <span class="w-px h-10 bg-neutral-800 relative overflow-hidden">
+          <span class="absolute inset-0 bg-neutral-400 scroll-line-anim"></span>
+        </span>
+      </a>
+    </section>
+
+    <!-- 2. KINETIC DOUBLE MARQUEE SECTION -->
+    <section
+      id="about"
+      class="bg-[#09090b] border-y border-neutral-800 py-10 md:py-16 overflow-hidden select-none"
+      aria-label="Core disciplines marquee"
+    >
+      <!-- Row 1: Scrolling Left -->
+      <div class="overflow-hidden py-1 md:py-2">
+        <div
+          id="marquee-row-1"
+          class="marquee-track font-display font-black uppercase text-[10vw] md:text-[7.5vw] leading-[0.95] tracking-tight text-white"
+        >
+          <!-- Duplicated seamlessly via JS for infinite loop -->
+          <div class="flex items-center shrink-0">
+            <span class="mx-4 md:mx-6">DESIGN</span>
+            <span class="text-[#dce800] mx-2 md:mx-4">×</span>
+            <span class="mx-4 md:mx-6">CODE</span>
+            <span class="text-[#dce800] mx-2 md:mx-4">×</span>
+            <span class="mx-4 md:mx-6">SHIP</span>
+            <span class="text-[#dce800] mx-2 md:mx-4">×</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Scrolling Right -->
+      <div class="overflow-hidden py-1 md:py-2 mt-1 md:mt-2">
+        <div
+          id="marquee-row-2"
+          class="marquee-track font-display font-black uppercase text-[10vw] md:text-[7.5vw] leading-[0.95] tracking-tight text-neutral-600"
+        >
+          <!-- Duplicated seamlessly via JS for infinite loop -->
+          <div class="flex items-center shrink-0">
+            <span class="mx-4 md:mx-6">STRATEGY</span>
+            <span class="text-[#6f7618] mx-2 md:mx-4">×</span>
+            <span class="mx-4 md:mx-6">IDENTITY</span>
+            <span class="text-[#6f7618] mx-2 md:mx-4">×</span>
+            <span class="mx-4 md:mx-6">MOTION</span>
+            <span class="text-[#6f7618] mx-2 md:mx-4">×</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SELECTED WORKS SECTION -->
+    <section id="work" class="bg-[#09090b] px-6 md:px-14 lg:px-20 py-24 md:py-36">
+      <div class="w-full max-w-[1440px] mx-auto">
+        <!-- Section Header Row -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-20">
+          <h2
+            class="font-display font-black uppercase text-[12vw] md:text-[7.5vw] leading-[0.88] tracking-[-0.04em] text-white"
+          >
+            <span class="block">SELECTED</span>
+            <span class="block">WORKS</span>
+          </h2>
+
+          <p
+            class="text-[10px] md:text-[11px] tracking-[0.14em] text-neutral-400 uppercase max-w-[280px] md:text-right leading-relaxed"
+          >
+            A CURATION OF PROJECTS FOCUSED ON MEANINGFUL INTERACTIONS AND TECHNICAL EXCELLENCE.
+          </p>
+        </div>
+
+        <!-- Interactive Project List -->
+        <div id="project-list" class="w-full">
+          <!-- Row 1 -->
+          <button
+            type="button"
+            data-project="quantum-vision"
+            class="project-row group w-full text-left border-t border-neutral-700 py-8 md:py-11 px-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent hover:bg-white transition-colors duration-300 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dce800]"
+          >
+            <div>
+              <span
+                class="block text-[11px] text-neutral-500 group-hover:text-[#525252] mb-1 transition-colors duration-300"
+              >
+                2024
+              </span>
+              <h3
+                class="font-display text-2xl md:text-4xl font-bold tracking-tight uppercase text-white group-hover:text-[#09090b] transition-colors duration-300"
+              >
+                QUANTUM VISION
+              </h3>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-6 md:gap-8">
+              <span
+                class="text-[10px] md:text-xs tracking-[0.18em] text-neutral-400 group-hover:text-[#525252] uppercase transition-colors duration-300"
+              >
+                PRODUCT DESIGN
+              </span>
+              <span
+                class="w-10 h-10 md:w-11 md:h-11 rounded-full border border-neutral-600 group-hover:border-[#09090b] flex items-center justify-center text-white group-hover:text-[#09090b] transition-all duration-300 shrink-0"
+              >
+                <svg
+                  class="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </span>
+            </div>
+          </button>
+
+          <!-- Row 2 -->
+          <button
+            type="button"
+            data-project="kinetic-ui"
+            class="project-row group w-full text-left border-t border-neutral-700 py-8 md:py-11 px-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent hover:bg-white transition-colors duration-300 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dce800]"
+          >
+            <div>
+              <span
+                class="block text-[11px] text-neutral-500 group-hover:text-[#525252] mb-1 transition-colors duration-300"
+              >
+                2024
+              </span>
+              <h3
+                class="font-display text-2xl md:text-4xl font-bold tracking-tight uppercase text-white group-hover:text-[#09090b] transition-colors duration-300"
+              >
+                KINETIC UI
+              </h3>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-6 md:gap-8">
+              <span
+                class="text-[10px] md:text-xs tracking-[0.18em] text-neutral-400 group-hover:text-[#525252] uppercase transition-colors duration-300"
+              >
+                WEB DEVELOPMENT
+              </span>
+              <span
+                class="w-10 h-10 md:w-11 md:h-11 rounded-full border border-neutral-600 group-hover:border-[#09090b] flex items-center justify-center text-white group-hover:text-[#09090b] transition-all duration-300 shrink-0"
+              >
+                <svg
+                  class="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </span>
+            </div>
+          </button>
+
+          <!-- Row 3 -->
+          <button
+            type="button"
+            data-project="neural-network"
+            class="project-row group w-full text-left border-t border-neutral-700 py-8 md:py-11 px-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent hover:bg-white transition-colors duration-300 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dce800]"
+          >
+            <div>
+              <span
+                class="block text-[11px] text-neutral-500 group-hover:text-[#525252] mb-1 transition-colors duration-300"
+              >
+                2023
+              </span>
+              <h3
+                class="font-display text-2xl md:text-4xl font-bold tracking-tight uppercase text-white group-hover:text-[#09090b] transition-colors duration-300"
+              >
+                NEURAL NETWORK
+              </h3>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-6 md:gap-8">
+              <span
+                class="text-[10px] md:text-xs tracking-[0.18em] text-neutral-400 group-hover:text-[#525252] uppercase transition-colors duration-300"
+              >
+                BRAND IDENTITY
+              </span>
+              <span
+                class="w-10 h-10 md:w-11 md:h-11 rounded-full border border-neutral-600 group-hover:border-[#09090b] flex items-center justify-center text-white group-hover:text-[#09090b] transition-all duration-300 shrink-0"
+              >
+                <svg
+                  class="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </span>
+            </div>
+          </button>
+
+          <!-- Row 4 -->
+          <button
+            type="button"
+            data-project="cyber-flow"
+            class="project-row group w-full text-left border-t border-b border-neutral-700 py-8 md:py-11 px-4 md:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-transparent hover:bg-white transition-colors duration-300 ease-out cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#dce800]"
+          >
+            <div>
+              <span
+                class="block text-[11px] text-neutral-500 group-hover:text-[#525252] mb-1 transition-colors duration-300"
+              >
+                2023
+              </span>
+              <h3
+                class="font-display text-2xl md:text-4xl font-bold tracking-tight uppercase text-white group-hover:text-[#09090b] transition-colors duration-300"
+              >
+                CYBER FLOW
+              </h3>
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-end gap-6 md:gap-8">
+              <span
+                class="text-[10px] md:text-xs tracking-[0.18em] text-neutral-400 group-hover:text-[#525252] uppercase transition-colors duration-300"
+              >
+                MOTION DESIGN
+              </span>
+              <span
+                class="w-10 h-10 md:w-11 md:h-11 rounded-full border border-neutral-600 group-hover:border-[#09090b] flex items-center justify-center text-white group-hover:text-[#09090b] transition-all duration-300 shrink-0"
+              >
+                <svg
+                  class="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CONTACT CTA & FOOTER SECTION -->
+    <section
+      id="contact"
+      class="min-h-screen bg-white text-[#09090b] flex flex-col justify-between px-6 md:px-14 lg:px-20 pt-28 pb-8"
+    >
+      <!-- Centered CTA Area -->
+      <div class="flex-1 flex flex-col items-center justify-center py-12">
+        <h2
+          class="font-display font-black uppercase text-[#dce800] text-[14vw] md:text-[9.5vw] leading-[0.88] tracking-[-0.04em] text-center select-none"
+        >
+          <span class="block">HAVE A</span>
+          <span class="block">PROJECT?</span>
+        </h2>
+
+        <!-- Interactive LET'S TALK Block -->
+        <div class="w-full max-w-2xl mx-auto mt-10 md:mt-14">
+          <button
+            id="open-contact-btn"
+            type="button"
+            class="group w-full flex items-center justify-start gap-4 border-b-2 border-[#dce800] pb-4 text-left cursor-pointer focus:outline-none"
+          >
+            <span
+              class="font-display text-xl md:text-2xl font-bold tracking-tight uppercase text-[#09090b] group-hover:text-[#dce800] transition-colors duration-300"
+            >
+              LET'S TALK
+            </span>
+            <svg
+              class="w-6 h-6 text-[#09090b] group-hover:text-[#dce800] transform group-hover:translate-x-2 transition-all duration-300"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      
+      
+      
+      
+      
+
+      <!-- Bottom Footer -->
+      <footer
+        class="w-full max-w-[1440px] mx-auto border-t border-neutral-200 pt-10 pb-4 flex flex-col md:flex-row justify-between items-start md:items-end gap-8 text-[10px] md:text-[11px] tracking-[0.16em] uppercase"
+      >
+        <!-- Left & Middle Columns -->
+        <div class="flex flex-wrap gap-16 md:gap-28">
+          <!-- Social Column -->
+          <div>
+            <p class="text-neutral-400 mb-3 font-medium">SOCIAL</p>
+            <ul class="space-y-1.5 font-semibold text-[#09090b]">
+              <li>
+                <a
+                  href="https://twitter.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-[#b8c200] transition-colors"
+                >
+                  TWITTER
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://instagram.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-[#b8c200] transition-colors"
+                >
+                  INSTAGRAM
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://linkedin.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-[#b8c200] transition-colors"
+                >
+                  LINKEDIN
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Legal Column -->
+          <div>
+            <p class="text-neutral-400 mb-3 font-medium">LEGAL</p>
+            <div class="space-y-1.5 font-semibold text-[#09090b]">
+              <p>© 2024</p>
+              <p>ALL RIGHTS RESERVED</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="md:text-right">
+          <p class="font-bold text-[#d4df00]">DESIGN • CODE • SHIP</p>
+          <p class="text-neutral-400 mt-1 font-medium">MADE WITH LOVE IN LONDON</p>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <!-- PROJECT DETAIL MODAL -->
+  <div
+    id="project-modal"
+    class="modal-backdrop modal-hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-project-title"
+  >
+    <div
+      class="modal-panel bg-[#09090b] border border-neutral-800 w-full max-w-2xl p-8 md:p-12 text-white relative"
+    >
+      <button
+        id="close-project-modal"
+        type="button"
+        aria-label="Close project modal"
+        class="absolute top-6 right-6 w-10 h-10 rounded-full border border-neutral-700 flex items-center justify-center text-neutral-400 hover:text-white hover:border-white transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-4 text-[11px] tracking-[0.18em] uppercase text-neutral-400 mb-3">
+        <span id="modal-project-year" class="text-[#dce800] font-semibold">2024</span>
+        <span>/</span>
+        <span id="modal-project-category">PRODUCT DESIGN</span>
+      </div>
+
+      <h3
+        id="modal-project-title"
+        class="font-display font-black uppercase text-3xl md:text-5xl tracking-tight text-white mb-6"
+      >
+        QUANTUM VISION
+      </h3>
+
+      <p id="modal-project-summary" class="text-neutral-300 text-sm md:text-base leading-relaxed mb-8">
+        Project summary goes here.
+      </p>
+
+      <div class="grid grid-cols-2 gap-6 border-t border-neutral-800 pt-6 mb-8">
+        <div>
+          <p class="text-[10px] tracking-[0.18em] uppercase text-neutral-500 mb-1">ROLE</p>
+          <p id="modal-project-role" class="text-xs md:text-sm font-medium text-white">Lead Creative Developer</p>
+        </div>
+        <div>
+          <p class="text-[10px] tracking-[0.18em] uppercase text-neutral-500 mb-1">STACK</p>
+          <p id="modal-project-stack" class="text-xs md:text-sm font-medium text-white">WebGL, GSAP, TypeScript</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button
+          id="modal-close-cta"
+          type="button"
+          class="px-6 py-3 bg-[#dce800] text-[#09090b] font-display font-bold text-xs tracking-[0.15em] uppercase hover:bg-white transition-colors"
+        >
+          CLOSE CASE STUDY
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT MODAL -->
+  <div
+    id="contact-modal"
+    class="modal-backdrop modal-hidden fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 md:p-8"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="contact-modal-title"
+  >
+    <div
+      class="modal-panel bg-white text-[#09090b] border border-neutral-200 w-full max-w-lg p-8 md:p-10 relative"
+    >
+      <button
+        id="close-contact-modal"
+        type="button"
+        aria-label="Close contact modal"
+        class="absolute top-6 right-6 w-10 h-10 rounded-full border border-neutral-300 flex items-center justify-center text-neutral-500 hover:text-black hover:border-black transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
+      <p class="text-[10px] tracking-[0.2em] uppercase text-neutral-400 font-semibold mb-2">
+        START A CONVERSATION
+      </p>
+      <h3
+        id="contact-modal-title"
+        class="font-display font-black uppercase text-3xl md:text-4xl tracking-tight text-[#09090b] mb-6"
+      >
+        LET'S BUILD SOMETHING BOLD.
+      </h3>
+
+      <form id="contact-form" class="space-y-5">
+        <div>
+          <label for="contact-name" class="block text-[10px] tracking-[0.16em] uppercase text-neutral-500 mb-1.5">
+            YOUR NAME
+          </label>
+          <input
+            id="contact-name"
+            type="text"
+            required
+            placeholder="Alex Morgan"
+            class="w-full border-b border-neutral-300 focus:border-[#09090b] py-2.5 text-sm outline-none transition-colors bg-transparent"
+          />
+        </div>
+
+        <div>
+          <label for="contact-email" class="block text-[10px] tracking-[0.16em] uppercase text-neutral-500 mb-1.5">
+            EMAIL ADDRESS
+          </label>
+          <input
+            id="contact-email"
+            type="email"
+            required
+            placeholder="alex@studio.com"
+            class="w-full border-b border-neutral-300 focus:border-[#09090b] py-2.5 text-sm outline-none transition-colors bg-transparent"
+          />
+        </div>
+
+        <div>
+          <label for="contact-message" class="block text-[10px] tracking-[0.16em] uppercase text-neutral-500 mb-1.5">
+            PROJECT BRIEF
+          </label>
+          <textarea
+            id="contact-message"
+            rows="3"
+            required
+            placeholder="Tell me about your timeline, goals, and vision..."
+            class="w-full border-b border-neutral-300 focus:border-[#09090b] py-2.5 text-sm outline-none transition-colors bg-transparent resize-none"
+          ></textarea>
+        </div>
+
+        <div id="contact-feedback" class="hidden text-xs font-semibold tracking-wide text-emerald-700 bg-emerald-50 px-4 py-3">
+          Message received. I will get back to you within 24 hours.
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-4 bg-[#09090b] text-white hover:bg-[#dce800] hover:text-[#09090b] font-display font-bold text-xs tracking-[0.18em] uppercase transition-colors duration-300 cursor-pointer"
+        >
+          SEND INQUIRY →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- VANILLA JAVASCRIPT -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      /* =====================================================================
+       * 1. KINETIC DOUBLE MARQUEE (INFINITE + SCROLL VELOCITY BOOST)
+       * ===================================================================== */
+      const row1 = document.getElementById('marquee-row-1');
+      const row2 = document.getElementById('marquee-row-2');
+
+      // Duplicate inner blocks enough times to guarantee seamless looping on ultra-wide screens
+      function prepareMarquee(track) {
+        const original = track.firstElementChild;
+        for (let i = 0; i < 5; i++) {
+          track.appendChild(original.cloneNode(true));
+        }
+        return original.getBoundingClientRect().width;
+      }
+
+      let unitWidth1 = prepareMarquee(row1);
+      let unitWidth2 = prepareMarquee(row2);
+
+      let offset1 = 0;
+      let offset2 = -unitWidth2;
+      let lastScrollY = window.scrollY;
+      let scrollVelocity = 0;
+
+      // Recalculate unit widths on resize
+      window.addEventListener('resize', () => {
+        unitWidth1 = row1.firstElementChild.getBoundingClientRect().width;
+        unitWidth2 = row2.firstElementChild.getBoundingClientRect().width;
+      });
+
+      function animateMarquee() {
+        const currentScrollY = window.scrollY;
+        const delta = currentScrollY - lastScrollY;
+        lastScrollY = currentScrollY;
+
+        // Smoothly interpolate scroll velocity for kinetic feel
+        scrollVelocity += (delta * 0.28 - scrollVelocity) * 0.1;
+
+        const baseSpeed = 1.1;
+        // Row 1 moves left
+        offset1 -= baseSpeed + Math.abs(scrollVelocity) * 0.6;
+        if (offset1 <= -unitWidth1) {
+          offset1 += unitWidth1;
+        }
+
+        // Row 2 moves right
+        offset2 += baseSpeed * 0.9 + Math.abs(scrollVelocity) * 0.5;
+        if (offset2 >= 0) {
+          offset2 -= unitWidth2;
+        }
+
+        row1.style.transform = `translate3d(${offset1}px, 0, 0)`;
+        row2.style.transform = `translate3d(${offset2}px, 0, 0)`;
+
+        requestAnimationFrame(animateMarquee);
+      }
+
+      requestAnimationFrame(animateMarquee);
+
+      /* =====================================================================
+       * 2. SELECTED WORKS CASE STUDY MODAL
+       * ===================================================================== */
+      const projectsData = {
+        'quantum-vision': {
+          year: '2024',
+          title: 'QUANTUM VISION',
+          category: 'PRODUCT DESIGN',
+          summary:
+            'A spatial computing interface and real-time optical telemetry platform built for next-generation photonic labs. Focused on high-contrast data legibility, micro-latency feedback, and brutalist typographic hierarchy.',
+          role: 'Lead Product Designer & Engineer',
+          stack: 'Figma, React, WebGL, Tailwind CSS',
+        },
+        'kinetic-ui': {
+          year: '2024',
+          title: 'KINETIC UI',
+          category: 'WEB DEVELOPMENT',
+          summary:
+            'An open-source motion primitive library designed for creative developers. Engineered physics-based spring transitions, scroll-linked typographic distortion, and zero-layout-shift interactive components.',
+          role: 'Creator & Core Maintainer',
+          stack: 'TypeScript, Canvas API, CSS Houdini',
+        },
+        'neural-network': {
+          year: '2023',
+          title: 'NEURAL NETWORK',
+          category: 'BRAND IDENTITY',
+          summary:
+            'Complete visual identity, generative brand system, and interactive launch experience for a London-based AI research collective. Combined Swiss grid precision with reactive audio-visual shaders.',
+          role: 'Creative Direction & Identity',
+          stack: 'Three.js, GLSL, Variable Fonts',
+        },
+        'cyber-flow': {
+          year: '2023',
+          title: 'CYBER FLOW',
+          category: 'MOTION DESIGN',
+          summary:
+            'An audiovisual editorial experience exploring real-time fluid simulations and kinetic typography. Built to run at a locked 60fps across desktop and mobile viewports with tactile touch interactions.',
+          role: 'Motion Designer & Creative Coder',
+          stack: 'WebGPU, Vanilla JS, SVG Filters',
+        },
+      };
+
+      const projectModal = document.getElementById('project-modal');
+      const modalYear = document.getElementById('modal-project-year');
+      const modalCategory = document.getElementById('modal-project-category');
+      const modalTitle = document.getElementById('modal-project-title');
+      const modalSummary = document.getElementById('modal-project-summary');
+      const modalRole = document.getElementById('modal-project-role');
+      const modalStack = document.getElementById('modal-project-stack');
+
+      function openModal(modalEl) {
+        modalEl.classList.remove('modal-hidden');
+        modalEl.classList.add('modal-visible');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.remove('modal-visible');
+        modalEl.classList.add('modal-hidden');
+        document.body.style.overflow = '';
+      }
+
+      document.querySelectorAll('.project-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const key = row.getAttribute('data-project');
+          const data = projectsData[key];
+          if (!data) return;
+
+          modalYear.textContent = data.year;
+          modalCategory.textContent = data.category;
+          modalTitle.textContent = data.title;
+          modalSummary.textContent = data.summary;
+          modalRole.textContent = data.role;
+          modalStack.textContent = data.stack;
+          openModal(projectModal);
+        });
+      });
+
+      document.getElementById('close-project-modal').addEventListener('click', () => closeModal(projectModal));
+      document.getElementById('modal-close-cta').addEventListener('click', () => closeModal(projectModal));
+      projectModal.addEventListener('click', (e) => {
+        if (e.target === projectModal) closeModal(projectModal);
+      });
+
+      /* =====================================================================
+       * 3. CONTACT MODAL & FORM SUBMISSION
+       * ===================================================================== */
+      const contactModal = document.getElementById('contact-modal');
+      const openContactBtn = document.getElementById('open-contact-btn');
+      const closeContactBtn = document.getElementById('close-contact-modal');
+      const contactForm = document.getElementById('contact-form');
+      const contactFeedback = document.getElementById('contact-feedback');
+
+      openContactBtn.addEventListener('click', () => {
+        contactFeedback.classList.add('hidden');
+        openModal(contactModal);
+      });
+
+      closeContactBtn.addEventListener('click', () => closeModal(contactModal));
+      contactModal.addEventListener('click', (e) => {
+        if (e.target === contactModal) closeModal(contactModal);
+      });
+
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        contactFeedback.classList.remove('hidden');
+        contactForm.reset();
+        setTimeout(() => {
+          closeModal(contactModal);
+        }, 1800);
+      });
+
+      // Global Escape Key Handler for Modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (projectModal.classList.contains('modal-visible')) closeModal(projectModal);
+          if (contactModal.classList.contains('modal-visible')) closeModal(contactModal);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
