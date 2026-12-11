@@ -5,6 +5,6 @@
 
 # Footer Section - Driftbar
   
-  <img src="https://ik.imagekit.io/htmllab/Pro%20Business%20Page/Banners/mediamodifier_image%20(3).png" alt="Banner" width="100%" />
+  <img src="https://ik.imagekit.io/htmllab/Pro%20Business%20Page/Banners/mediamodifier_image%20(19).webp?updatedAt=1796962918567" alt="Banner" width="100%" />
   </div>
 
