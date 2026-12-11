@@ -6,8 +6,8 @@
 
 <div align="center">
 
-# Footer Section - Horizon White
+# Hero Section - Carousel Gallery
   
-  <img src="https://ik.imagekit.io/htmllab/Pro%20Business%20Page/Banners/mediamodifier_image%20(8).png" alt="Banner" width="100%" />
+  <img src="https://ik.imagekit.io/htmllab/Pro%20Business%20Page/Banners/hero-interactive-gallery.webp" alt="Banner" width="100%" />
   </div>
 
