@@ -1,0 +1,3068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Depth Field Studio — Generator & Editor</title>
+
+  <!-- Studio & Preview Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. STUDIO DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --st-bg: #0e0e11;
+      --st-surface: #15151a;
+      --st-surface-2: #1c1c23;
+      --st-surface-hover: #24242d;
+      --st-border: rgba(255, 255, 255, 0.08);
+      --st-border-strong: rgba(255, 255, 255, 0.16);
+      --st-text: #f4f4f6;
+      --st-text-muted: #9898a6;
+      --st-accent: #df1783;
+      --st-accent-hover: #f02492;
+      --st-accent-soft: rgba(223, 23, 131, 0.14);
+      --st-danger: #ef4444;
+      --st-warning: #f59e0b;
+      --st-success: #22c55e;
+      --st-sidebar-w: 390px;
+      --st-font: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: #09090b;
+      color: var(--st-text);
+      font-family: var(--st-font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Custom subtle dark scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* ==========================================================================
+       2. STUDIO WORKSPACE SHELL
+       ========================================================================== */
+    .studio {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #09090b;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: var(--st-sidebar-w);
+      min-width: var(--st-sidebar-w);
+      height: 100%;
+      background: var(--st-bg);
+      border-right: 1px solid var(--st-border);
+      display: flex;
+      flex-direction: column;
+      transition: margin-left 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+    }
+
+    .studio.sidebar-collapsed .sidebar {
+      margin-left: calc(var(--st-sidebar-w) * -1);
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--st-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #df1783 0%, #8b5cf6 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(223, 23, 131, 0.35);
+    }
+
+    .brand-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--st-text-muted);
+      margin-top: 2px;
+    }
+
+    .badge-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--st-surface-2);
+      border: 1px solid var(--st-border);
+      color: var(--st-text-muted);
+    }
+
+    /* Sidebar Navigation Tabs */
+    .sidebar-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--st-border);
+      background: #0b0b0e;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--st-text-muted);
+      font-family: var(--st-font);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--st-text);
+      background: var(--st-surface);
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      background: var(--st-accent-soft);
+      border-color: rgba(223, 23, 131, 0.35);
+    }
+
+    .tab-btn.active svg {
+      color: var(--st-accent);
+    }
+
+    /* Sidebar Scrollable Content */
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 28px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       3. STUDIO FORM CONTROLS & CARDS
+       ========================================================================== */
+    .panel-card {
+      background: var(--st-surface);
+      border: 1px solid var(--st-border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-card-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--st-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #d4d4dc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .val-chip {
+      font-size: 0.72rem;
+      font-variant-numeric: tabular-nums;
+      color: #e4e4ec;
+      background: var(--st-surface-2);
+      border: 1px solid var(--st-border);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      background: #0b0b0e;
+      border: 1px solid var(--st-border);
+      border-radius: 8px;
+      color: var(--st-text);
+      font-family: var(--st-font);
+      font-size: 0.8rem;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--st-accent);
+      box-shadow: 0 0 0 2px rgba(223, 23, 131, 0.2);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 62px;
+      line-height: 1.45;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-group .input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--st-border-strong);
+      padding: 2px;
+      background: #0b0b0e;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--st-border);
+      background: var(--st-surface-2);
+      color: var(--st-text);
+      font-family: var(--st-font);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--st-surface-hover);
+      border-color: var(--st-border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-accent {
+      background: var(--st-accent);
+      border-color: var(--st-accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: var(--st-accent-hover);
+      border-color: var(--st-accent-hover);
+    }
+
+    .btn-ik {
+      width: 100%;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, rgba(223, 23, 131, 0.18), rgba(59, 130, 246, 0.16));
+      border: 1px solid rgba(223, 23, 131, 0.4);
+      color: #fff;
+      justify-content: space-between;
+    }
+
+    .btn-ik:hover {
+      background: linear-gradient(135deg, rgba(223, 23, 131, 0.28), rgba(59, 130, 246, 0.24));
+      border-color: rgba(223, 23, 131, 0.65);
+    }
+
+    .ik-badge {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-sm {
+      padding: 5px 8px;
+      font-size: 0.73rem;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: rgba(239, 68, 68, 0.28);
+      color: #fca5a5;
+    }
+
+    .btn-danger-ghost:hover {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 3px;
+      background: #0b0b0e;
+      border: 1px solid var(--st-border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--st-text-muted);
+      font-family: var(--st-font);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--st-accent);
+      color: #fff;
+    }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.77rem;
+      color: #d4d4dc;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: #272730;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .switch-track::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--st-accent);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(16px);
+    }
+
+    /* Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: #282834;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--st-accent);
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+
+    /* Collapsible Bulk Paste */
+    .bulk-toggle {
+      background: none;
+      border: none;
+      color: var(--st-text-muted);
+      font-family: var(--st-font);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+    }
+
+    .bulk-toggle:hover {
+      color: var(--st-text);
+    }
+
+    .bulk-box {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .bulk-box.open {
+      display: flex;
+    }
+
+    /* Active Image Queue Grid */
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .queue-card {
+      position: relative;
+      background: #0b0b0e;
+      border: 1px solid var(--st-border);
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .queue-thumb-wrap {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #18181f;
+      overflow: hidden;
+    }
+
+    .queue-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .queue-aspect-badge {
+      position: absolute;
+      left: 5px;
+      bottom: 5px;
+      font-size: 0.63rem;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(9, 9, 11, 0.78);
+      color: #f4f4f6;
+      backdrop-filter: blur(4px);
+    }
+
+    .queue-demo-tag {
+      position: absolute;
+      right: 5px;
+      top: 5px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(223, 23, 131, 0.85);
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    .queue-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 6px;
+      gap: 4px;
+      border-top: 1px solid var(--st-border);
+    }
+
+    .queue-idx {
+      font-size: 0.68rem;
+      color: var(--st-text-muted);
+      font-weight: 600;
+      padding-left: 2px;
+    }
+
+    .queue-btns {
+      display: flex;
+      gap: 3px;
+    }
+
+    .icon-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid var(--st-border);
+      background: var(--st-surface-2);
+      color: var(--st-text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .icon-btn:hover {
+      color: #fff;
+      background: var(--st-surface-hover);
+    }
+
+    .icon-btn.del:hover {
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.4);
+      background: rgba(239, 68, 68, 0.16);
+    }
+
+    .queue-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 20px 12px;
+      font-size: 0.78rem;
+      color: var(--st-text-muted);
+      border: 1px dashed var(--st-border-strong);
+      border-radius: 9px;
+    }
+
+    /* Export Notices & Code Box */
+    .notice-box {
+      font-size: 0.74rem;
+      line-height: 1.45;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--st-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: #c8c8d4;
+    }
+
+    .notice-warn {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.32);
+      color: #fde68a;
+    }
+
+    .export-code {
+      width: 100%;
+      height: 280px;
+      background: #08080a;
+      border: 1px solid var(--st-border);
+      border-radius: 9px;
+      color: #d8d8e4;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      padding: 10px;
+      resize: vertical;
+      outline: none;
+    }
+
+    /* ==========================================================================
+       4. RIGHT LIVE PREVIEW STAGE & FLOATING TOP BAR
+       ========================================================================== */
+    .stage-area {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(223, 23, 131, 0.08), transparent 45%),
+        #09090b;
+      overflow: hidden;
+    }
+
+    /* Floating Translucent Top Bar */
+    .preview-toolbar {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(14, 14, 17, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      max-width: calc(100% - 24px);
+      overflow-x: auto;
+    }
+
+    .tb-divider {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .tb-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #d4d4dc;
+      font-family: var(--st-font);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tb-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .tb-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .tb-btn-accent {
+      background: var(--st-accent);
+      color: #fff;
+    }
+
+    .tb-btn-accent:hover {
+      background: var(--st-accent-hover);
+    }
+
+    /* Responsive Preview Frame */
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s ease, border-radius 0.28s ease;
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .preview-frame.vp-tablet {
+      width: min(768px, calc(100% - 32px));
+      height: calc(100% - 88px);
+      margin-top: 56px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .preview-frame.vp-mobile {
+      width: min(390px, calc(100% - 32px));
+      height: min(780px, calc(100% - 88px));
+      margin-top: 56px;
+      border-radius: 26px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       5. LIVE DEPTH FIELD HERO COMPONENT (SCOPED .df-*)
+       ========================================================================== */
+    .df-hero {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      color: #242120;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      container-type: inline-size;
+      overflow: hidden;
+      isolation: isolate;
+      user-select: none;
+    }
+
+    .df-stage {
+      position: absolute;
+      inset: 0;
+      perspective: 900px;
+      perspective-origin: 50% 50%;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .df-cloud {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+
+    .df-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      will-change: transform, opacity;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      opacity: 0;
+      overflow: hidden;
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.2);
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .df-item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+
+    .df-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .df-overlay {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(1.25rem, 4vw, 3rem);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .df-overlay[data-align="left"] {
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .df-overlay[data-align="right"] {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .df-overlay.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .df-title {
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      white-space: pre-line;
+      max-width: 15ch;
+      pointer-events: auto;
+    }
+
+    .df-subtitle {
+      margin-top: 0.9rem;
+      font-size: clamp(0.95rem, 1.5cqw, 1.2rem);
+      line-height: 1.5;
+      opacity: 0.76;
+      max-width: 48ch;
+      pointer-events: auto;
+    }
+
+    .df-subtitle:empty {
+      display: none;
+    }
+
+    .df-actions {
+      margin-top: clamp(1.35rem, 2.6cqw, 2.15rem);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      pointer-events: auto;
+    }
+
+    .df-overlay[data-align="left"] .df-actions { justify-content: flex-start; }
+    .df-overlay[data-align="right"] .df-actions { justify-content: flex-end; }
+
+    .df-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.78rem 1.45rem;
+      border-radius: 9999px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .df-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .df-btn-primary {
+      background: currentColor;
+      border: 1px solid currentColor;
+    }
+
+    .df-btn-primary span {
+      color: var(--df-bg-contrast, #ffffff);
+    }
+
+    .df-btn-secondary {
+      background: transparent;
+      border: 1px solid currentColor;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* ==========================================================================
+       6. IMAGEKIT MEDIA PICKER MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 5, 8, 0.76);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(860px, 100%);
+      max-height: 90vh;
+      background: var(--st-bg);
+      border: 1px solid var(--st-border-strong);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--st-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--st-border);
+      background: #0b0b0e;
+    }
+
+    .modal-tab {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--st-text-muted);
+      font-family: var(--st-font);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-tab.active {
+      background: var(--st-accent-soft);
+      border-color: rgba(223, 23, 131, 0.4);
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-panel.active {
+      display: flex;
+    }
+
+    .ik-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .ik-card {
+      position: relative;
+      background: #0b0b0e;
+      border: 2px solid var(--st-border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .ik-card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .ik-card.selected {
+      border-color: var(--st-accent);
+      box-shadow: 0 0 0 2px rgba(223, 23, 131, 0.25);
+    }
+
+    .ik-card img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      background: #18181f;
+    }
+
+    .ik-card-meta {
+      padding: 6px 7px;
+      font-size: 0.7rem;
+      color: #d4d4dc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ik-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(9, 9, 11, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      color: transparent;
+    }
+
+    .ik-card.selected .ik-check {
+      background: var(--st-accent);
+      border-color: var(--st-accent);
+      color: #fff;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--st-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0b0b0e;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      background: #18181f;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       7. MOBILE RESPONSIVE STACKED LAYOUT
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .studio {
+        flex-direction: column-reverse;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+      }
+      .sidebar {
+        width: 100%;
+        min-width: 100%;
+        height: auto;
+        border-right: none;
+        border-top: 1px solid var(--st-border);
+      }
+      .studio.sidebar-collapsed .sidebar {
+        margin-left: 0;
+      }
+      .stage-area {
+        height: 68vh;
+        min-height: 440px;
+      }
+      #tb-sidebar-toggle {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="studio" class="studio">
+    <!-- ======================================================================
+         LEFT SIDEBAR (390px)
+         ====================================================================== -->
+    <aside class="sidebar" aria-label="Depth Field Editor Controls">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Depth Field Studio</div>
+            <div class="brand-sub">Generator &amp; 3D DOM Editor</div>
+          </div>
+        </div>
+        <span class="badge-pill">v1.0</span>
+      </div>
+
+      <!-- 4 Navigation Tabs -->
+      <nav class="sidebar-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="images" role="tab" aria-selected="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Images
+        </button>
+        <button class="tab-btn" data-tab="content" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+          Content
+        </button>
+        <button class="tab-btn" data-tab="motion" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Motion
+        </button>
+        <button class="tab-btn" data-tab="export" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          Export
+        </button>
+      </nav>
+
+      <!-- Tab Panels -->
+      <div class="sidebar-body">
+        <!-- TAB 1: IMAGES -->
+        <div id="panel-images" class="tab-panel active">
+          <div class="panel-card">
+            <div class="panel-card-title">Add Images</div>
+            <div class="input-group">
+              <input id="input-img-url" class="input" type="url" placeholder="https://example.com/photo.jpg" />
+              <button id="btn-add-url" class="btn btn-accent" type="button">Add URL</button>
+            </div>
+
+            <button id="btn-toggle-bulk" class="bulk-toggle" type="button">
+              <span>+ Bulk Paste URLs (one per line)</span>
+            </button>
+            <div id="bulk-box" class="bulk-box">
+              <textarea id="input-bulk-urls" class="textarea" placeholder="https://ik.imagekit.io/demo/img1.jpg&#10;https://ik.imagekit.io/demo/img2.jpg"></textarea>
+              <button id="btn-add-bulk" class="btn btn-sm" type="button">Add All URLs</button>
+            </div>
+
+            <button id="btn-open-ik" class="btn btn-ik" type="button">
+              <span style="display:inline-flex;align-items:center;gap:7px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Open ImageKit Library
+              </span>
+              <span class="ik-badge">ImageKit</span>
+            </button>
+
+            <div class="switch-row">
+              <span>Auto-optimize ImageKit URLs<br><small style="color:var(--st-text-muted);font-size:0.68rem;">?tr=w-900,f-auto,q-80</small></span>
+              <label class="switch">
+                <input id="chk-ik-optimize" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-title">
+              <span>Active Queue</span>
+              <span id="queue-count-badge" class="val-chip">0</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button id="btn-load-demo" class="btn btn-sm" style="flex:1;" type="button">Load Demo Artworks</button>
+              <button id="btn-clear-imgs" class="btn btn-sm btn-danger-ghost" type="button">Clear All</button>
+            </div>
+            <div id="queue-grid" class="queue-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: CONTENT & STYLE -->
+        <div id="panel-content" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-card-title">Text &amp; CTA</div>
+            <div class="switch-row">
+              <span>Show Text Overlay</span>
+              <label class="switch">
+                <input id="ctrl-showText" type="checkbox" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-title">Title (supports line breaks)</label>
+              <textarea id="ctrl-title" class="textarea" rows="2"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-subtitle">Subtitle</label>
+              <input id="ctrl-subtitle" class="input" type="text" placeholder="Optional supporting copy" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="ctrl-buttonText">Primary Button</label>
+                <input id="ctrl-buttonText" class="input" type="text" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="ctrl-buttonHref">Primary Href</label>
+                <input id="ctrl-buttonHref" class="input" type="text" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="ctrl-secondaryButtonText">Secondary Button</label>
+                <input id="ctrl-secondaryButtonText" class="input" type="text" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="ctrl-secondaryButtonHref">Secondary Href</label>
+                <input id="ctrl-secondaryButtonHref" class="input" type="text" />
+              </div>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Text Align</span>
+              <div class="segmented" data-seg="textAlign">
+                <button type="button" data-val="left">Left</button>
+                <button type="button" data-val="center" class="active">Center</button>
+                <button type="button" data-val="right">Right</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-title">Typography &amp; Theme</div>
+            <div class="field">
+              <label class="field-label" for="ctrl-fontPreset">Font Family</label>
+              <select id="ctrl-fontPreset" class="select">
+                <option value="'Plus Jakarta Sans', 'Inter', sans-serif">Plus Jakarta Sans</option>
+                <option value="'Inter', sans-serif">Inter</option>
+                <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                <option value="'Syne', sans-serif">Syne</option>
+                <option value="'Playfair Display', serif">Playfair Display</option>
+                <option value="'Instrument Serif', serif">Instrument Serif</option>
+                <option value="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">System Sans</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="ctrl-fontFamily">Custom Font Stack</label>
+              <input id="ctrl-fontFamily" class="input" type="text" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="ctrl-fontSize">Font Size</label>
+                <input id="ctrl-fontSize" class="input" type="text" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="ctrl-height">Hero Height</label>
+                <input id="ctrl-height" class="input" type="text" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="ctrl-background">Background</label>
+                <div class="color-row">
+                  <input id="ctrl-bg-picker" class="color-swatch" type="color" value="#ffffff" />
+                  <input id="ctrl-background" class="input" type="text" value="#ffffff" />
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ctrl-color">Text Color</label>
+                <div class="color-row">
+                  <input id="ctrl-color-picker" class="color-swatch" type="color" value="#242120" />
+                  <input id="ctrl-color" class="input" type="text" value="#242120" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: MOTION & 3D -->
+        <div id="panel-motion" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-card-title">
+              <span>Motion &amp; Depth</span>
+              <button id="btn-reset-motion" class="btn btn-sm" type="button">Reset Defaults</button>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-speed"><span>speed</span><span class="val-chip" id="val-speed">5</span></label>
+              <input id="ctrl-speed" type="range" min="0" max="20" step="0.5" value="5" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-entryBurst"><span>entryBurst</span><span class="val-chip" id="val-entryBurst">70</span></label>
+              <input id="ctrl-entryBurst" type="range" min="0" max="150" step="5" value="70" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-entryDuration"><span>entryDuration (s)</span><span class="val-chip" id="val-entryDuration">2.8</span></label>
+              <input id="ctrl-entryDuration" type="range" min="0.5" max="6" step="0.1" value="2.8" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-entryDelay"><span>entryDelay (s)</span><span class="val-chip" id="val-entryDelay">0</span></label>
+              <input id="ctrl-entryDelay" type="range" min="0" max="3" step="0.1" value="0" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-scrollBoost"><span>scrollBoost</span><span class="val-chip" id="val-scrollBoost">50</span></label>
+              <input id="ctrl-scrollBoost" type="range" min="0" max="120" step="5" value="50" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-rotationSpeed"><span>rotationSpeed</span><span class="val-chip" id="val-rotationSpeed">11</span></label>
+              <input id="ctrl-rotationSpeed" type="range" min="0" max="40" step="1" value="11" />
+            </div>
+
+            <div class="field">
+              <span class="field-label">rotationDirection</span>
+              <div class="segmented" data-seg="rotationDirection">
+                <button type="button" data-val="counterclockwise" class="active">Counterclockwise</button>
+                <button type="button" data-val="clockwise">Clockwise</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-title">Spatial Cloud</div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-spread"><span>spread</span><span class="val-chip" id="val-spread">12</span></label>
+              <input id="ctrl-spread" type="range" min="4" max="30" step="1" value="12" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-depth"><span>depth</span><span class="val-chip" id="val-depth">96</span></label>
+              <input id="ctrl-depth" type="range" min="30" max="160" step="2" value="96" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-count"><span>count</span><span class="val-chip" id="val-count">36</span></label>
+              <input id="ctrl-count" type="range" min="6" max="72" step="2" value="36" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-imageSize"><span>imageSize</span><span class="val-chip" id="val-imageSize">3.8</span></label>
+              <input id="ctrl-imageSize" type="range" min="1.5" max="8" step="0.1" value="3.8" />
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ctrl-imageRadius"><span>imageRadius (px)</span><span class="val-chip" id="val-imageRadius">0</span></label>
+              <input id="ctrl-imageRadius" type="range" min="0" max="32" step="1" value="0" />
+            </div>
+
+            <div class="field">
+              <span class="field-label">imageOrigin</span>
+              <div class="segmented" data-seg="imageOrigin">
+                <button type="button" data-val="top">Top</button>
+                <button type="button" data-val="center" class="active">Center</button>
+                <button type="button" data-val="bottom">Bottom</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: EXPORT -->
+        <div id="panel-export" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-card-title">Export Format</div>
+            <div class="segmented" data-seg="exportFormat">
+              <button type="button" data-val="snippet" class="active">Embeddable Snippet</button>
+              <button type="button" data-val="standalone">Standalone Page</button>
+            </div>
+
+            <div class="notice-box">
+              <strong>Security:</strong> ImageKit API keys and credentials are <strong>never</strong> included in exported code. Only public image URLs are embedded.
+            </div>
+
+            <div id="demo-export-warning" class="notice-box notice-warn" style="display:none;">
+              <strong>Heads up:</strong> Procedural demo artworks are currently active. Replace them with your own image URLs or ImageKit assets before deploying to production.
+            </div>
+
+            <textarea id="export-code-box" class="export-code" readonly spellcheck="false"></textarea>
+
+            <div style="display:flex;gap:8px;">
+              <button id="btn-copy-export" class="btn btn-accent" style="flex:1;" type="button">Copy Code</button>
+              <button id="btn-download-export" class="btn" type="button">Download .html</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         RIGHT LIVE PREVIEW STAGE
+         ====================================================================== -->
+    <main class="stage-area">
+      <!-- Floating Translucent Top Bar -->
+      <div class="preview-toolbar" role="toolbar" aria-label="Preview Controls">
+        <button id="tb-sidebar-toggle" class="tb-btn" type="button" title="Toggle Sidebar">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+
+        <div class="tb-divider"></div>
+
+        <button class="tb-btn active" data-vp="full" type="button">Full</button>
+        <button class="tb-btn" data-vp="tablet" type="button">Tablet</button>
+        <button class="tb-btn" data-vp="mobile" type="button">Mobile</button>
+
+        <div class="tb-divider"></div>
+
+        <button id="tb-play-pause" class="tb-btn" type="button">
+          <span id="tb-play-label">Pause</span>
+        </button>
+        <button id="tb-replay" class="tb-btn" type="button">↻ Replay</button>
+
+        <div class="tb-divider"></div>
+
+        <button id="tb-quick-copy" class="tb-btn tb-btn-accent" type="button">Copy Export HTML</button>
+      </div>
+
+      <!-- Responsive Preview Frame -->
+      <div id="preview-frame" class="preview-frame">
+        <section id="df-hero" class="df-hero" aria-label="Live Depth Field Preview">
+          <div id="df-stage" class="df-stage" aria-hidden="true">
+            <div id="df-cloud" class="df-cloud"></div>
+          </div>
+          <div id="df-scrim" class="df-scrim" aria-hidden="true"></div>
+          <div id="df-overlay" class="df-overlay" data-align="center">
+            <h1 id="df-title" class="df-title">Follow your
+curiosity.</h1>
+            <p id="df-subtitle" class="df-subtitle"></p>
+            <div class="df-actions">
+              <a id="df-primary-btn" class="df-btn df-btn-primary" href="/components" onclick="return false;"><span>Explore components</span></a>
+              <a id="df-secondary-btn" class="df-btn df-btn-secondary" href="#controls" onclick="return false;">Learn more</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       IMAGEKIT MEDIA PICKER MODAL (2 MODES)
+       ======================================================================== -->
+  <div id="ik-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ik-modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <div id="ik-modal-title" class="modal-title">
+          <span class="ik-badge" style="background:var(--st-accent);">ImageKit</span>
+          Media Library Picker
+        </div>
+        <button id="btn-close-ik" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="modal-tab active" data-ik-tab="rest" type="button">REST API Browser (Private Key)</button>
+        <button class="modal-tab" data-ik-tab="widget" type="button">Official Media Library Widget (No Private Key)</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- MODE 1: REST API -->
+        <div id="ik-panel-rest" class="modal-panel active">
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="ik-private-key">ImageKit Private API Key</label>
+              <div class="input-group">
+                <input id="ik-private-key" class="input" type="password" placeholder="private_xxxxxxxxxxxx" autocomplete="off" />
+                <button id="btn-toggle-key-vis" class="btn btn-sm" type="button">Show</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="ik-folder-path">Optional Folder Path</label>
+              <input id="ik-folder-path" class="input" type="text" placeholder="/hero-artwork or /" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="ik-cors-proxy">Optional CORS Proxy URL (e.g. https://your-proxy.workers.dev/?url=)</label>
+            <input id="ik-cors-proxy" class="input" type="url" placeholder="Leave blank for direct request, or enter proxy prefix" />
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <label style="display:inline-flex;align-items:center;gap:7px;font-size:0.76rem;color:#c8c8d4;cursor:pointer;">
+              <input id="ik-remember-key" type="checkbox" />
+              Remember credentials in browser localStorage
+            </label>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-clear-ik-key" class="btn btn-sm btn-danger-ghost" type="button">Clear Saved Key</button>
+              <button id="btn-fetch-ik" class="btn btn-accent" type="button">Fetch Files</button>
+            </div>
+          </div>
+
+          <div id="ik-rest-status" class="notice-box" style="display:none;"></div>
+
+          <div id="ik-results-toolbar" style="display:none;align-items:center;justify-content:space-between;gap:8px;">
+            <input id="ik-search-filter" class="input" style="max-width:280px;" type="text" placeholder="Filter fetched files..." />
+            <button id="btn-ik-select-all" class="btn btn-sm" type="button">Select All</button>
+          </div>
+
+          <div id="ik-results-grid" class="ik-grid"></div>
+        </div>
+
+        <!-- MODE 2: OFFICIAL WIDGET -->
+        <div id="ik-panel-widget" class="modal-panel">
+          <div class="notice-box">
+            <strong>No Private Key Needed:</strong> Launches ImageKit's official Media Library Widget modal. Log into your ImageKit account, select multiple images, and click <strong>Insert</strong> to import them directly into Depth Field Studio.
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="ik-widget-id">Optional ImageKit ID (widgetImagekitId)</label>
+            <input id="ik-widget-id" class="input" type="text" placeholder="e.g. your_imagekit_id (optional)" />
+          </div>
+
+          <div>
+            <button id="btn-launch-ik-widget" class="btn btn-accent" type="button">Launch ImageKit Media Library</button>
+          </div>
+
+          <div id="ik-widget-container"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span id="ik-selected-count" style="font-size:0.78rem;color:var(--st-text-muted);">0 files selected</span>
+        <div style="display:flex;gap:8px;">
+          <button id="btn-cancel-ik" class="btn" type="button">Cancel</button>
+          <button id="btn-add-ik-selected" class="btn btn-accent" type="button" disabled>Add Selected (0)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. STATE & DEFAULTS
+         ======================================================================== */
+      const DEFAULTS = {
+        title: 'Follow your\ncuriosity.',
+        subtitle: '',
+        buttonText: 'Explore components',
+        buttonHref: '/components',
+        secondaryButtonText: 'Learn more',
+        secondaryButtonHref: '#controls',
+        showText: true,
+        textAlign: 'center',
+        fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif",
+        fontSize: 'clamp(2rem, 5.5cqw, 5rem)',
+        height: '100svh',
+        background: '#ffffff',
+        color: '#242120',
+        speed: 5,
+        entryBurst: 70,
+        entryDuration: 2.8,
+        entryDelay: 0,
+        scrollBoost: 50,
+        rotationSpeed: 11,
+        rotationDirection: 'counterclockwise',
+        spread: 12,
+        depth: 96,
+        count: 36,
+        imageSize: 3.8,
+        imageRadius: 0,
+        imageOrigin: 'center',
+        paused: false,
+        ikOptimize: true,
+        exportFormat: 'snippet'
+      };
+
+      const state = {
+        ...DEFAULTS,
+        // Array of { id, url, isDemo, naturalWidth, naturalHeight }
+        images: []
+      };
+
+      /* ========================================================================
+         2. PROCEDURAL DEMO ARTWORK GENERATOR (6 Varied Aspect Ratios)
+         ======================================================================== */
+      function addGrain(ctx, w, h, amount) {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        let seed = 1337;
+        for (let i = 0; i < d.length; i += 4) {
+          seed = (seed * 16807) % 2147483647;
+          const n = ((seed / 2147483647) - 0.5) * amount;
+          d[i] = Math.min(255, Math.max(0, d[i] + n));
+          d[i + 1] = Math.min(255, Math.max(0, d[i + 1] + n));
+          d[i + 2] = Math.min(255, Math.max(0, d[i + 2] + n));
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function canvasToUrl(canvas) {
+        return new Promise((resolve) => {
+          if (canvas.toBlob) {
+            canvas.toBlob((blob) => {
+              resolve(blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png'));
+            }, 'image/png');
+          } else {
+            resolve(canvas.toDataURL('image/png'));
+          }
+        });
+      }
+
+      async function generateDemoArtworks() {
+        const specs = [
+          // 1. Topographic (4:3)
+          () => {
+            const c = document.createElement('canvas'); c.width = 640; c.height = 480;
+            const ctx = c.getContext('2d');
+            const bg = ctx.createLinearGradient(0, 0, 640, 480);
+            bg.addColorStop(0, '#1e1b18'); bg.addColorStop(1, '#2f2924');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, 640, 480);
+            ctx.lineWidth = 1.25;
+            for (let r = 0; r < 24; r++) {
+              ctx.strokeStyle = `rgba(226, 206, 178, ${0.14 + (r / 24) * 0.42})`;
+              ctx.beginPath();
+              for (let a = 0; a <= Math.PI * 2 + 0.06; a += 0.07) {
+                const rad = 24 + r * 14.5 + Math.sin(a * 3 + r * 0.18) * (14 + r * 0.5);
+                const x = 350 + Math.cos(a) * rad * 1.15;
+                const y = 250 + Math.sin(a) * rad * 0.82;
+                if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+              }
+              ctx.closePath(); ctx.stroke();
+            }
+            addGrain(ctx, 640, 480, 12);
+            return c;
+          },
+          // 2. Chromatic Grid (3:4)
+          () => {
+            const c = document.createElement('canvas'); c.width = 480; c.height = 640;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, 480, 640);
+            const blocks = [
+              [36, 36, 220, 280, '#d94e34'], [274, 36, 170, 170, '#1d4e89'],
+              [274, 224, 170, 92, '#e9b44c'], [36, 334, 132, 270, '#242120'],
+              [186, 334, 258, 140, '#2b7a78'], [186, 492, 120, 112, '#e7dfd3'],
+              [324, 492, 120, 112, '#d94e34']
+            ];
+            for (const [x, y, w, h, col] of blocks) { ctx.fillStyle = col; ctx.fillRect(x, y, w, h); }
+            ctx.fillStyle = '#f4efe6'; ctx.beginPath(); ctx.arc(359, 121, 46, 0, Math.PI * 2); ctx.fill();
+            addGrain(ctx, 480, 640, 14);
+            return c;
+          },
+          // 3. Editorial Mesh (16:10)
+          () => {
+            const c = document.createElement('canvas'); c.width = 640; c.height = 400;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#f7f4f9'; ctx.fillRect(0, 0, 640, 400);
+            const blobs = [
+              [140, 120, 280, 'rgba(255,138,101,0.85)'], [470, 95, 290, 'rgba(116,143,252,0.85)'],
+              [320, 310, 300, 'rgba(196,132,252,0.8)'], [540, 320, 240, 'rgba(94,234,212,0.78)']
+            ];
+            for (const [x, y, r, col] of blobs) {
+              const g = ctx.createRadialGradient(x, y, 10, x, y, r);
+              g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)');
+              ctx.fillStyle = g; ctx.fillRect(0, 0, 640, 400);
+            }
+            addGrain(ctx, 640, 400, 10);
+            return c;
+          },
+          // 4. Frosted Orb (1:1)
+          () => {
+            const c = document.createElement('canvas'); c.width = 540; c.height = 540;
+            const ctx = c.getContext('2d');
+            const bg = ctx.createLinearGradient(0, 0, 0, 540);
+            bg.addColorStop(0, '#eceae6'); bg.addColorStop(1, '#d8d4ce');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, 540, 540);
+            const orb = ctx.createRadialGradient(215, 195, 18, 270, 260, 155);
+            orb.addColorStop(0, '#ffffff'); orb.addColorStop(0.35, '#f5d0fe');
+            orb.addColorStop(0.7, '#818cf8'); orb.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = orb; ctx.beginPath(); ctx.arc(270, 260, 145, 0, Math.PI * 2); ctx.fill();
+            addGrain(ctx, 540, 540, 10);
+            return c;
+          },
+          // 5. Fluted Glass (4:5)
+          () => {
+            const c = document.createElement('canvas'); c.width = 480; c.height = 600;
+            const ctx = c.getContext('2d');
+            const bg = ctx.createLinearGradient(0, 0, 480, 600);
+            bg.addColorStop(0, '#0f172a'); bg.addColorStop(0.4, '#1d4ed8');
+            bg.addColorStop(0.72, '#fb7185'); bg.addColorStop(1, '#f59e0b');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, 480, 600);
+            const ribW = 480 / 24;
+            for (let i = 0; i < 24; i++) {
+              const x = i * ribW;
+              const g = ctx.createLinearGradient(x, 0, x + ribW, 0);
+              g.addColorStop(0, 'rgba(255,255,255,0.32)'); g.addColorStop(0.3, 'rgba(255,255,255,0.04)');
+              g.addColorStop(0.68, 'rgba(15,23,42,0.28)'); g.addColorStop(1, 'rgba(255,255,255,0.22)');
+              ctx.fillStyle = g; ctx.fillRect(x, 0, ribW, 600);
+            }
+            addGrain(ctx, 480, 600, 10);
+            return c;
+          },
+          // 6. Orbit Tunnel (5:4)
+          () => {
+            const c = document.createElement('canvas'); c.width = 600; c.height = 480;
+            const ctx = c.getContext('2d');
+            const bg = ctx.createRadialGradient(300, 240, 12, 300, 240, 380);
+            bg.addColorStop(0, '#2e1065'); bg.addColorStop(0.55, '#170b2b'); bg.addColorStop(1, '#090512');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, 600, 480);
+            for (let i = 1; i <= 18; i++) {
+              const t = i / 18;
+              ctx.strokeStyle = `rgba(196, 181, 253, ${0.12 + t * 0.65})`;
+              ctx.lineWidth = 1 + t * 2.2;
+              ctx.beginPath(); ctx.ellipse(300, 240, Math.pow(t, 1.45) * 320, Math.pow(t, 1.45) * 250, 0, 0, Math.PI * 2); ctx.stroke();
+            }
+            addGrain(ctx, 600, 480, 10);
+            return c;
+          }
+        ];
+
+        const out = [];
+        for (let i = 0; i < specs.length; i++) {
+          const canvas = specs[i]();
+          const url = await canvasToUrl(canvas);
+          out.push({
+            id: `demo-${Date.now()}-${i}`,
+            url,
+            isDemo: true,
+            naturalWidth: canvas.width,
+            naturalHeight: canvas.height
+          });
+        }
+        return out;
+      }
+
+      /* ========================================================================
+         3. LIVE DEPTH FIELD 3D DOM ENGINE
+         ======================================================================== */
+      class DepthFieldEngine {
+        constructor(heroEl, stageEl, cloudEl) {
+          this.heroEl = heroEl;
+          this.stageEl = stageEl;
+          this.cloudEl = cloudEl;
+
+          this.vw = 1000;
+          this.vh = 700;
+          this.uniformScale = 700;
+          this.perspective = 900;
+
+          this.decodedImages = [];
+          this.items = [];
+          this.rafId = null;
+          this.lastTime = 0;
+          this.elapsedSinceStart = 0;
+          this.globalAngle = 0;
+          this.pendingScrollDelta = 0;
+          this.scrollVelocity = 0;
+          this.lastTouchY = null;
+          this.prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+          this._bindResize();
+          this._bindScroll();
+        }
+
+        _bindResize() {
+          const update = () => {
+            const rect = this.heroEl.getBoundingClientRect();
+            this.vw = Math.max(280, rect.width);
+            this.vh = Math.max(280, rect.height);
+            this.uniformScale = Math.min(this.vw, this.vh);
+            this.perspective = Math.max(660, Math.min(1120, this.uniformScale * 1.12));
+            this.stageEl.style.perspective = `${this.perspective}px`;
+            this._applyOrigin();
+            this._updateItemSizes();
+            if (state.paused || this.prefersReducedMotion) this._renderFrame(0);
+          };
+          update();
+          if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(update).observe(this.heroEl);
+          } else {
+            window.addEventListener('resize', update, { passive: true });
+          }
+        }
+
+        _applyOrigin() {
+          const yMap = { top: '20%', center: '50%', bottom: '80%' };
+          const yPos = yMap[state.imageOrigin] || '50%';
+          this.stageEl.style.perspectiveOrigin = `50% ${yPos}`;
+          this.cloudEl.style.top = yPos;
+        }
+
+        _bindScroll() {
+          this.heroEl.addEventListener('wheel', (e) => {
+            if (this.prefersReducedMotion || state.paused) return;
+            let dy = e.deltaY;
+            if (e.deltaMode === 1) dy *= 16;
+            else if (e.deltaMode === 2) dy *= 400;
+            this.pendingScrollDelta += dy;
+          }, { passive: true });
+
+          this.heroEl.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) this.lastTouchY = e.touches[0].clientY;
+          }, { passive: true });
+
+          this.heroEl.addEventListener('touchmove', (e) => {
+            if (this.prefersReducedMotion || state.paused) return;
+            if (e.touches.length === 1 && this.lastTouchY !== null) {
+              const y = e.touches[0].clientY;
+              this.pendingScrollDelta += (this.lastTouchY - y) * 1.4;
+              this.lastTouchY = y;
+            }
+          }, { passive: true });
+
+          this.heroEl.addEventListener('touchend', () => { this.lastTouchY = null; }, { passive: true });
+        }
+
+        async setImages(imageEntries, replay = false) {
+          if (!imageEntries || imageEntries.length === 0) {
+            this.decodedImages = [];
+            this.cloudEl.innerHTML = '';
+            this.items = [];
+            return;
+          }
+
+          const decoded = await Promise.all(imageEntries.map(async (entry) => {
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = entry.url;
+            try { await img.decode(); } catch (_) {
+              await new Promise((r) => { img.onload = r; img.onerror = r; });
+            }
+            const nw = img.naturalWidth || entry.naturalWidth || 600;
+            const nh = img.naturalHeight || entry.naturalHeight || 450;
+            entry.naturalWidth = nw;
+            entry.naturalHeight = nh;
+            return { src: entry.url, naturalWidth: nw, naturalHeight: nh, aspect: nw / nh };
+          }));
+
+          this.decodedImages = decoded;
+          this.rebuildField(replay);
+          this.startLoop();
+        }
+
+        _rng(seed) {
+          let a = seed >>> 0;
+          return () => {
+            a |= 0; a = (a + 0x6d2b79f5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        _shuffle(arr, rng) {
+          const copy = arr.slice();
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          return copy;
+        }
+
+        rebuildField(replayEntry = false) {
+          if (this.decodedImages.length === 0) return;
+          this._applyOrigin();
+
+          const count = Math.max(6, Math.round(state.count));
+          const rng = this._rng(42071 + count * 17 + Math.round(state.spread * 13));
+
+          const goldenStep = Math.PI * (3 - Math.sqrt(5));
+          const baseAngles = Array.from({ length: count }, (_, i) => (i * goldenStep + (rng() - 0.5) * 0.28) % (Math.PI * 2));
+          const shuffledAngles = this._shuffle(baseAngles, rng);
+
+          const imgBag = Array.from({ length: count }, (_, i) => i % this.decodedImages.length);
+          const shuffledImgs = this._shuffle(imgBag, rng);
+
+          const spreadFactor = state.spread / 12;
+          const placed = [];
+
+          for (let i = 0; i < count; i++) {
+            const arrivalPhase = i / count;
+            const targetAngle = shuffledAngles[i];
+            let best = null;
+            let bestScore = -Infinity;
+
+            for (let c = 0; c < 14; c++) {
+              const r = (0.16 + Math.pow(rng(), 0.78) * 0.56) * spreadFactor;
+              const theta = targetAngle + (rng() - 0.5) * 0.34;
+              const bx = Math.cos(theta) * r;
+              const by = Math.sin(theta) * r;
+
+              let minPenalty = Infinity;
+              for (let j = 0; j < placed.length; j++) {
+                const o = placed[j];
+                const d2 = Math.hypot(bx - o.bx, by - o.by);
+                const dzRaw = Math.abs(arrivalPhase - o.arrivalPhase);
+                const dz = Math.min(dzRaw, 1 - dzRaw);
+                const combined = d2 + dz * 0.85;
+                if (combined < minPenalty) minPenalty = combined;
+              }
+              const score = placed.length === 0 ? 1 : minPenalty;
+              if (score > bestScore) { bestScore = score; best = { bx, by }; }
+            }
+
+            placed.push({
+              arrivalPhase,
+              bx: best.bx,
+              by: best.by,
+              imgMeta: this.decodedImages[shuffledImgs[i]]
+            });
+          }
+
+          this.cloudEl.innerHTML = '';
+          const frag = document.createDocumentFragment();
+          this.items = [];
+
+          for (const slot of placed) {
+            const el = document.createElement('div');
+            el.className = 'df-item';
+            const img = document.createElement('img');
+            img.src = slot.imgMeta.src;
+            img.alt = '';
+            img.decoding = 'async';
+            el.appendChild(img);
+            frag.appendChild(el);
+
+            this.items.push({
+              el,
+              imgMeta: slot.imgMeta,
+              bx: slot.bx,
+              by: slot.by,
+              arrivalPhase: slot.arrivalPhase,
+              zProgress: replayEntry ? -slot.arrivalPhase : slot.arrivalPhase,
+              width: 0,
+              height: 0
+            });
+          }
+
+          this.cloudEl.appendChild(frag);
+          this._updateItemSizes();
+
+          if (replayEntry) {
+            this.elapsedSinceStart = 0;
+            this.scrollVelocity = 0;
+            this.pendingScrollDelta = 0;
+          }
+
+          if (this.prefersReducedMotion) {
+            for (const item of this.items) item.zProgress = 0.08 + item.arrivalPhase * 0.78;
+            this._renderFrame(0);
+          } else if (state.paused) {
+            this._renderFrame(0);
+          }
+        }
+
+        _updateItemSizes() {
+          const baseArea = (this.uniformScale * 0.036) * state.imageSize;
+          const rad = `${state.imageRadius}px`;
+          for (const item of this.items) {
+            const aspect = item.imgMeta.aspect;
+            const h = baseArea / Math.sqrt(aspect);
+            const w = h * aspect;
+            item.width = w;
+            item.height = h;
+            item.el.style.width = `${w.toFixed(2)}px`;
+            item.el.style.height = `${h.toFixed(2)}px`;
+            item.el.style.borderRadius = rad;
+          }
+        }
+
+        startLoop() {
+          if (this.rafId !== null) return;
+          this.lastTime = performance.now();
+          const tick = (now) => {
+            this.rafId = requestAnimationFrame(tick);
+            const dt = Math.min(0.05, Math.max(0, (now - this.lastTime) / 1000));
+            this.lastTime = now;
+            if (!state.paused && !this.prefersReducedMotion) {
+              this._renderFrame(dt);
+            }
+          };
+          this.rafId = requestAnimationFrame(tick);
+        }
+
+        _renderFrame(dt) {
+          this.elapsedSinceStart += dt;
+
+          if (this.pendingScrollDelta !== 0) {
+            const boostScale = (state.scrollBoost / 50) * 0.00055;
+            const impulse = Math.max(-0.6, Math.min(0.6, this.pendingScrollDelta * boostScale));
+            this.scrollVelocity = Math.max(-1.6, Math.min(1.6, this.scrollVelocity + impulse));
+            this.pendingScrollDelta = 0;
+          }
+          if (Math.abs(this.scrollVelocity) > 0.0001) {
+            this.scrollVelocity *= Math.exp(-dt * 4.2);
+          } else {
+            this.scrollVelocity = 0;
+          }
+
+          let burstMult = 0;
+          const activeTime = this.elapsedSinceStart - state.entryDelay;
+          if (activeTime >= 0 && state.entryDuration > 0 && activeTime < state.entryDuration) {
+            const t = activeTime / state.entryDuration;
+            burstMult = (state.entryBurst / 50) * Math.pow(1 - t, 3);
+          }
+
+          const depthStep = ((state.speed * 0.018) * (1 + burstMult * 1.35) + this.scrollVelocity * 0.45) * dt;
+          const dirSign = state.rotationDirection === 'counterclockwise' ? -1 : 1;
+          this.globalAngle += (state.rotationSpeed * 0.0075) * dirSign * (1 + burstMult * 1.1) * dt;
+
+          const cosA = Math.cos(this.globalAngle);
+          const sinA = Math.sin(this.globalAngle);
+          const zFar = -(state.depth * 18);
+          const zNear = this.perspective * 0.88;
+          const zSpan = zNear - zFar;
+          const xyScale = this.uniformScale;
+
+          for (let i = 0; i < this.items.length; i++) {
+            const item = this.items[i];
+            if (activeTime >= 0) {
+              item.zProgress += depthStep;
+              if (item.zProgress > 1) item.zProgress -= 1;
+              else if (item.zProgress < -1) item.zProgress += 1;
+            }
+            if (item.zProgress < 0) {
+              item.el.style.opacity = '0';
+              continue;
+            }
+            const p = item.zProgress;
+            const z = zFar + p * zSpan;
+            const rx = (item.bx * cosA - item.by * sinA) * xyScale;
+            const ry = (item.bx * sinA + item.by * cosA) * xyScale;
+            const tx = rx - item.width * 0.5;
+            const ty = ry - item.height * 0.5;
+            const opacity = p < 0.22 ? Math.min(1, p / 0.22) : 1;
+
+            item.el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${z.toFixed(2)}px)`;
+            item.el.style.opacity = opacity.toFixed(3);
+          }
+        }
+      }
+
+      /* ========================================================================
+         4. HELPERS: TOAST, CLIPBOARD, IMAGEKIT URL OPTIMIZER, EXPORT GENERATOR
+         ======================================================================== */
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      function copyText(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'Copied to clipboard');
+          return true;
+        } catch (_) {
+          showToast('Copy failed — please copy manually');
+          return false;
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function maybeOptimizeIkUrl(url) {
+        if (!state.ikOptimize) return url;
+        if (!/imagekit\.io/i.test(url)) return url;
+        if (/[?&]tr=/.test(url)) return url;
+        return url + (url.includes('?') ? '&' : '?') + 'tr=w-900,f-auto,q-80';
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function generateExportCode() {
+        const realUrls = state.images.filter((i) => !i.isDemo).map((i) => i.url);
+        const exportImages = realUrls.length > 0
+          ? realUrls
+          : [
+              'https://ik.imagekit.io/demo/img/image1.jpeg?tr=w-900,f-auto,q-80',
+              'https://ik.imagekit.io/demo/img/image2.jpeg?tr=w-900,f-auto,q-80',
+              'https://ik.imagekit.io/demo/img/image4.jpeg?tr=w-900,f-auto,q-80'
+            ];
+
+        const yMap = { top: '20%', center: '50%', bottom: '80%' };
+        const originY = yMap[state.imageOrigin] || '50%';
+
+        const snippet = `<!-- Depth Field Hero Component (Generated by Depth Field Studio) -->
+<section id="df-hero-embed" class="df-hero" aria-label="Depth Field Hero">
+  <style>
+    #df-hero-embed.df-hero {
+      position: relative;
+      width: 100%;
+      height: ${state.height};
+      min-height: 520px;
+      background: ${state.background};
+      color: ${state.color};
+      font-family: ${state.fontFamily};
+      container-type: inline-size;
+      overflow: hidden;
+      isolation: isolate;
+      user-select: none;
+    }
+    #df-hero-embed .df-stage {
+      position: absolute;
+      inset: 0;
+      perspective: 900px;
+      perspective-origin: 50% ${originY};
+      transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #df-hero-embed .df-cloud {
+      position: absolute;
+      left: 50%;
+      top: ${originY};
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+    }
+    #df-hero-embed .df-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      will-change: transform, opacity;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      opacity: 0;
+      overflow: hidden;
+      border-radius: ${state.imageRadius}px;
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.2);
+    }
+    #df-hero-embed .df-item img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    #df-hero-embed .df-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, ${state.background}b8 0%, ${state.background}59 18%, transparent 40%);
+    }
+    #df-hero-embed .df-overlay {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: ${state.showText ? 'flex' : 'none'};
+      flex-direction: column;
+      align-items: ${state.textAlign === 'left' ? 'flex-start' : state.textAlign === 'right' ? 'flex-end' : 'center'};
+      justify-content: center;
+      text-align: ${state.textAlign};
+      padding: clamp(1.25rem, 4vw, 3rem);
+      pointer-events: none;
+    }
+    #df-hero-embed .df-title {
+      margin: 0;
+      font-size: ${state.fontSize};
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      white-space: pre-line;
+      max-width: 15ch;
+      pointer-events: auto;
+    }
+    #df-hero-embed .df-subtitle {
+      margin: 0.9rem 0 0;
+      font-size: clamp(0.95rem, 1.5cqw, 1.2rem);
+      line-height: 1.5;
+      opacity: 0.76;
+      max-width: 48ch;
+      pointer-events: auto;
+    }
+    #df-hero-embed .df-actions {
+      margin-top: clamp(1.35rem, 2.6cqw, 2.15rem);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      pointer-events: auto;
+    }
+    #df-hero-embed .df-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.78rem 1.45rem;
+      border-radius: 9999px;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    #df-hero-embed .df-btn:hover { transform: translateY(-1px); opacity: 0.9; }
+    #df-hero-embed .df-btn-primary {
+      background: ${state.color};
+      color: ${state.background};
+      border: 1px solid ${state.color};
+    }
+    #df-hero-embed .df-btn-secondary {
+      background: transparent;
+      color: ${state.color};
+      border: 1px solid ${state.color};
+    }
+  </style>
+
+  <div class="df-stage" aria-hidden="true"><div class="df-cloud"></div></div>
+  <div class="df-scrim" aria-hidden="true"></div>
+  <div class="df-overlay">
+    <h1 class="df-title">${escapeHtml(state.title)}</h1>${state.subtitle ? `\n    <p class="df-subtitle">${escapeHtml(state.subtitle)}</p>` : ''}
+    <div class="df-actions">${state.buttonText ? `\n      <a class="df-btn df-btn-primary" href="${escapeHtml(state.buttonHref)}">${escapeHtml(state.buttonText)}</a>` : ''}${state.secondaryButtonText ? `\n      <a class="df-btn df-btn-secondary" href="${escapeHtml(state.secondaryButtonHref)}">${escapeHtml(state.secondaryButtonText)}</a>` : ''}
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const cfg = ${JSON.stringify({
+        images: exportImages,
+        speed: state.speed,
+        entryBurst: state.entryBurst,
+        entryDuration: state.entryDuration,
+        entryDelay: state.entryDelay,
+        scrollBoost: state.scrollBoost,
+        rotationSpeed: state.rotationSpeed,
+        rotationDirection: state.rotationDirection,
+        spread: state.spread,
+        depth: state.depth,
+        count: state.count,
+        imageSize: state.imageSize,
+        imageRadius: state.imageRadius
+      }, null, 2)};
+
+      const root = document.getElementById('df-hero-embed');
+      const stage = root.querySelector('.df-stage');
+      const cloud = root.querySelector('.df-cloud');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let vw = root.clientWidth || window.innerWidth;
+      let vh = root.clientHeight || window.innerHeight;
+      let uniformScale = Math.min(vw, vh);
+      let perspective = Math.max(660, Math.min(1120, uniformScale * 1.12));
+      let items = [];
+      let elapsed = 0, globalAngle = 0, pendingScroll = 0, scrollVel = 0, lastTouchY = null;
+
+      function rng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0; a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function shuffle(arr, r) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; }
+        return c;
+      }
+      function updateSizes() {
+        stage.style.perspective = perspective + 'px';
+        const baseArea = (uniformScale * 0.036) * cfg.imageSize;
+        for (const it of items) {
+          const h = baseArea / Math.sqrt(it.aspect);
+          const w = h * it.aspect;
+          it.w = w; it.h = h;
+          it.el.style.width = w.toFixed(2) + 'px';
+          it.el.style.height = h.toFixed(2) + 'px';
+        }
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => {
+          const r = root.getBoundingClientRect();
+          vw = Math.max(280, r.width); vh = Math.max(280, r.height);
+          uniformScale = Math.min(vw, vh);
+          perspective = Math.max(660, Math.min(1120, uniformScale * 1.12));
+          updateSizes();
+        }).observe(root);
+      }
+
+      window.addEventListener('wheel', (e) => {
+        if (prefersReduced) return;
+        let dy = e.deltaY;
+        if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= 400;
+        pendingScroll += dy;
+      }, { passive: true });
+      window.addEventListener('touchstart', (e) => { if (e.touches.length === 1) lastTouchY = e.touches[0].clientY; }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (prefersReduced || e.touches.length !== 1 || lastTouchY === null) return;
+        const y = e.touches[0].clientY; pendingScroll += (lastTouchY - y) * 1.4; lastTouchY = y;
+      }, { passive: true });
+      window.addEventListener('touchend', () => { lastTouchY = null; }, { passive: true });
+
+      Promise.all(cfg.images.map(async (src) => {
+        const img = new Image(); img.decoding = 'async'; img.src = src;
+        try { await img.decode(); } catch (_) { await new Promise((r) => { img.onload = r; img.onerror = r; }); }
+        return { src, aspect: (img.naturalWidth || 600) / (img.naturalHeight || 450) };
+      })).then((decoded) => {
+        const count = Math.max(6, Math.round(cfg.count));
+        const r = rng(42071 + count * 17 + Math.round(cfg.spread * 13));
+        const golden = Math.PI * (3 - Math.sqrt(5));
+        const angles = shuffle(Array.from({ length: count }, (_, i) => (i * golden + (r() - 0.5) * 0.28) % (Math.PI * 2)), r);
+        const imgs = shuffle(Array.from({ length: count }, (_, i) => i % decoded.length), r);
+        const spreadF = cfg.spread / 12;
+        const placed = [];
+
+        for (let i = 0; i < count; i++) {
+          const phase = i / count;
+          let best = null, bestScore = -Infinity;
+          for (let c = 0; c < 14; c++) {
+            const rad = (0.16 + Math.pow(r(), 0.78) * 0.56) * spreadF;
+            const th = angles[i] + (r() - 0.5) * 0.34;
+            const bx = Math.cos(th) * rad, by = Math.sin(th) * rad;
+            let minP = Infinity;
+            for (const o of placed) {
+              const dzRaw = Math.abs(phase - o.phase);
+              const score = Math.hypot(bx - o.bx, by - o.by) + Math.min(dzRaw, 1 - dzRaw) * 0.85;
+              if (score < minP) minP = score;
+            }
+            if ((placed.length === 0 ? 1 : minP) > bestScore) { bestScore = placed.length === 0 ? 1 : minP; best = { bx, by }; }
+          }
+          placed.push({ phase, bx: best.bx, by: best.by, meta: decoded[imgs[i]] });
+        }
+
+        const frag = document.createDocumentFragment();
+        items = placed.map((s) => {
+          const el = document.createElement('div'); el.className = 'df-item';
+          const img = document.createElement('img'); img.src = s.meta.src; img.alt = ''; img.decoding = 'async';
+          el.appendChild(img); frag.appendChild(el);
+          return { el, aspect: s.meta.aspect, bx: s.bx, by: s.by, zP: prefersReduced ? 0.08 + s.phase * 0.78 : -s.phase, w: 0, h: 0 };
+        });
+        cloud.appendChild(frag);
+        updateSizes();
+
+        let last = performance.now();
+        function render(dt) {
+          elapsed += dt;
+          if (pendingScroll !== 0) {
+            scrollVel = Math.max(-1.6, Math.min(1.6, scrollVel + Math.max(-0.6, Math.min(0.6, pendingScroll * (cfg.scrollBoost / 50) * 0.00055))));
+            pendingScroll = 0;
+          }
+          scrollVel = Math.abs(scrollVel) > 0.0001 ? scrollVel * Math.exp(-dt * 4.2) : 0;
+
+          let burst = 0;
+          const act = elapsed - cfg.entryDelay;
+          if (act >= 0 && cfg.entryDuration > 0 && act < cfg.entryDuration) burst = (cfg.entryBurst / 50) * Math.pow(1 - act / cfg.entryDuration, 3);
+
+          const dStep = ((cfg.speed * 0.018) * (1 + burst * 1.35) + scrollVel * 0.45) * dt;
+          const dir = cfg.rotationDirection === 'counterclockwise' ? -1 : 1;
+          globalAngle += (cfg.rotationSpeed * 0.0075) * dir * (1 + burst * 1.1) * dt;
+
+          const cosA = Math.cos(globalAngle), sinA = Math.sin(globalAngle);
+          const zFar = -(cfg.depth * 18), zSpan = perspective * 0.88 - zFar;
+
+          for (const it of items) {
+            if (!prefersReduced && act >= 0) {
+              it.zP += dStep;
+              if (it.zP > 1) it.zP -= 1; else if (it.zP < -1) it.zP += 1;
+            }
+            if (it.zP < 0) { it.el.style.opacity = '0'; continue; }
+            const z = zFar + it.zP * zSpan;
+            const rx = (it.bx * cosA - it.by * sinA) * uniformScale - it.w * 0.5;
+            const ry = (it.bx * sinA + it.by * cosA) * uniformScale - it.h * 0.5;
+            it.el.style.transform = 'translate3d(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px,' + z.toFixed(2) + 'px)';
+            it.el.style.opacity = (it.zP < 0.22 ? Math.min(1, it.zP / 0.22) : 1).toFixed(3);
+          }
+        }
+
+        if (prefersReduced) { render(0); return; }
+        (function loop(now) {
+          requestAnimationFrame(loop);
+          render(Math.min(0.05, Math.max(0, (now - last) / 1000)));
+          last = now;
+        })(last);
+      });
+    })();
+  <\/script>
+</section>`;
+
+        if (state.exportFormat === 'standalone') {
+          return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(state.title.replace(/\n/g, ' '))}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}body{margin:0;overflow-x:hidden;}</style>
+</head>
+<body>
+${snippet}
+</body>
+</html>`;
+        }
+        return snippet;
+      }
+
+      /* ========================================================================
+         5. UI SYNC & BINDINGS
+         ======================================================================== */
+      const heroEl = document.getElementById('df-hero');
+      const stageEl = document.getElementById('df-stage');
+      const cloudEl = document.getElementById('df-cloud');
+      const scrimEl = document.getElementById('df-scrim');
+      const overlayEl = document.getElementById('df-overlay');
+      const titleEl = document.getElementById('df-title');
+      const subtitleEl = document.getElementById('df-subtitle');
+      const primaryBtnEl = document.getElementById('df-primary-btn');
+      const secondaryBtnEl = document.getElementById('df-secondary-btn');
+      const exportBox = document.getElementById('export-code-box');
+      const demoWarnEl = document.getElementById('demo-export-warning');
+
+      const engine = new DepthFieldEngine(heroEl, stageEl, cloudEl);
+
+      function applyStyleToPreview() {
+        heroEl.style.background = state.background;
+        heroEl.style.color = state.color;
+        heroEl.style.fontFamily = state.fontFamily;
+        heroEl.style.setProperty('--df-bg-contrast', state.background);
+
+        scrimEl.style.background = `radial-gradient(circle at 50% 50%, ${state.background}b8 0%, ${state.background}59 18%, transparent 40%)`;
+        scrimEl.style.opacity = state.showText ? '1' : '0';
+
+        overlayEl.dataset.align = state.textAlign;
+        overlayEl.classList.toggle('is-hidden', !state.showText);
+
+        titleEl.textContent = state.title;
+        titleEl.style.fontSize = state.fontSize;
+        subtitleEl.textContent = state.subtitle;
+
+        primaryBtnEl.style.display = state.buttonText ? 'inline-flex' : 'none';
+        primaryBtnEl.querySelector('span').textContent = state.buttonText;
+        primaryBtnEl.href = state.buttonHref || '#';
+
+        secondaryBtnEl.style.display = state.secondaryButtonText ? 'inline-flex' : 'none';
+        secondaryBtnEl.textContent = state.secondaryButtonText;
+        secondaryBtnEl.href = state.secondaryButtonHref || '#';
+
+        refreshExport();
+      }
+
+      function refreshExport() {
+        const hasDemo = state.images.some((i) => i.isDemo);
+        demoWarnEl.style.display = hasDemo ? 'block' : 'none';
+        exportBox.value = generateExportCode();
+      }
+
+      function renderQueue() {
+        const grid = document.getElementById('queue-grid');
+        document.getElementById('queue-count-badge').textContent = String(state.images.length);
+        grid.innerHTML = '';
+
+        if (state.images.length === 0) {
+          grid.innerHTML = '<div class="queue-empty">No images in queue.<br>Add URLs or open ImageKit Library.</div>';
+          return;
+        }
+
+        state.images.forEach((item, idx) => {
+          const card = document.createElement('div');
+          card.className = 'queue-card';
+          const dims = item.naturalWidth && item.naturalHeight
+            ? `${item.naturalWidth}×${item.naturalHeight}`
+            : 'Loading...';
+
+          card.innerHTML = `
+            <div class="queue-thumb-wrap">
+              <img src="${escapeHtml(item.url)}" alt="" loading="lazy" />
+              <span class="queue-aspect-badge">${dims}</span>
+              ${item.isDemo ? '<span class="queue-demo-tag">Demo</span>' : ''}
+            </div>
+            <div class="queue-actions">
+              <span class="queue-idx">#${idx + 1}</span>
+              <div class="queue-btns">
+                <button class="icon-btn" data-act="up" data-idx="${idx}" title="Move up">↑</button>
+                <button class="icon-btn" data-act="down" data-idx="${idx}" title="Move down">↓</button>
+                <button class="icon-btn del" data-act="del" data-idx="${idx}" title="Remove">✕</button>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      async function syncImagesToEngine(replay = false) {
+        renderQueue();
+        await engine.setImages(state.images, replay);
+        renderQueue(); // update natural dimensions badges after decode
+        refreshExport();
+      }
+
+      // Queue item actions
+      document.getElementById('queue-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-act]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        const act = btn.dataset.act;
+        if (act === 'del') {
+          state.images.splice(idx, 1);
+        } else if (act === 'up' && idx > 0) {
+          [state.images[idx - 1], state.images[idx]] = [state.images[idx], state.images[idx - 1]];
+        } else if (act === 'down' && idx < state.images.length - 1) {
+          [state.images[idx + 1], state.images[idx]] = [state.images[idx], state.images[idx + 1]];
+        }
+        syncImagesToEngine(false);
+      });
+
+      // Sidebar Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          document.querySelectorAll('.tab-panel').forEach((p) => {
+            p.classList.toggle('active', p.id === `panel-${btn.dataset.tab}`);
+          });
+          if (btn.dataset.tab === 'export') refreshExport();
+        });
+      });
+
+      // Manual URL Add & Bulk Paste
+      document.getElementById('btn-add-url').addEventListener('click', () => {
+        const input = document.getElementById('input-img-url');
+        const raw = input.value.trim();
+        if (!raw) return;
+        state.images.push({ id: `u-${Date.now()}`, url: maybeOptimizeIkUrl(raw), isDemo: false });
+        input.value = '';
+        syncImagesToEngine(false);
+        showToast('Image URL added');
+      });
+
+      document.getElementById('btn-toggle-bulk').addEventListener('click', () => {
+        document.getElementById('bulk-box').classList.toggle('open');
+      });
+
+      document.getElementById('btn-add-bulk').addEventListener('click', () => {
+        const ta = document.getElementById('input-bulk-urls');
+        const lines = ta.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        if (lines.length === 0) return;
+        lines.forEach((u, i) => {
+          state.images.push({ id: `b-${Date.now()}-${i}`, url: maybeOptimizeIkUrl(u), isDemo: false });
+        });
+        ta.value = '';
+        document.getElementById('bulk-box').classList.remove('open');
+        syncImagesToEngine(false);
+        showToast(`Added ${lines.length} image URLs`);
+      });
+
+      document.getElementById('chk-ik-optimize').addEventListener('change', (e) => {
+        state.ikOptimize = e.target.checked;
+      });
+
+      document.getElementById('btn-load-demo').addEventListener('click', async () => {
+        const demos = await generateDemoArtworks();
+        state.images = demos;
+        syncImagesToEngine(true);
+        showToast('Loaded 6 demo artworks');
+      });
+
+      document.getElementById('btn-clear-imgs').addEventListener('click', () => {
+        state.images = [];
+        syncImagesToEngine(false);
+        showToast('Image queue cleared');
+      });
+
+      // Content & Style Inputs
+      const textBindings = [
+        'title', 'subtitle', 'buttonText', 'buttonHref',
+        'secondaryButtonText', 'secondaryButtonHref',
+        'fontFamily', 'fontSize', 'height', 'background', 'color'
+      ];
+      textBindings.forEach((key) => {
+        const el = document.getElementById(`ctrl-${key}`);
+        if (!el) return;
+        el.value = state[key];
+        el.addEventListener('input', () => {
+          state[key] = el.value;
+          if (key === 'background' && /^#[0-9a-f]{6}$/i.test(el.value)) {
+            document.getElementById('ctrl-bg-picker').value = el.value;
+          }
+          if (key === 'color' && /^#[0-9a-f]{6}$/i.test(el.value)) {
+            document.getElementById('ctrl-color-picker').value = el.value;
+          }
+          applyStyleToPreview();
+        });
+      });
+
+      document.getElementById('ctrl-fontPreset').addEventListener('change', (e) => {
+        state.fontFamily = e.target.value;
+        document.getElementById('ctrl-fontFamily').value = state.fontFamily;
+        applyStyleToPreview();
+      });
+
+      document.getElementById('ctrl-bg-picker').addEventListener('input', (e) => {
+        state.background = e.target.value;
+        document.getElementById('ctrl-background').value = state.background;
+        applyStyleToPreview();
+      });
+
+      document.getElementById('ctrl-color-picker').addEventListener('input', (e) => {
+        state.color = e.target.value;
+        document.getElementById('ctrl-color').value = state.color;
+        applyStyleToPreview();
+      });
+
+      document.getElementById('ctrl-showText').addEventListener('change', (e) => {
+        state.showText = e.target.checked;
+        applyStyleToPreview();
+      });
+
+      // Segmented Controls
+      document.querySelectorAll('.segmented').forEach((seg) => {
+        const key = seg.dataset.seg;
+        seg.addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-val]');
+          if (!btn) return;
+          state[key] = btn.dataset.val;
+          seg.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b === btn));
+          if (key === 'textAlign') applyStyleToPreview();
+          else if (key === 'imageOrigin') { engine._applyOrigin(); refreshExport(); }
+          else refreshExport();
+        });
+      });
+
+      // Motion & 3D Sliders
+      const sliderBindings = [
+        { key: 'speed', rebuild: false, resize: false },
+        { key: 'entryBurst', rebuild: false, resize: false },
+        { key: 'entryDuration', rebuild: false, resize: false },
+        { key: 'entryDelay', rebuild: false, resize: false },
+        { key: 'scrollBoost', rebuild: false, resize: false },
+        { key: 'rotationSpeed', rebuild: false, resize: false },
+        { key: 'spread', rebuild: true, resize: false },
+        { key: 'depth', rebuild: false, resize: false },
+        { key: 'count', rebuild: true, resize: false },
+        { key: 'imageSize', rebuild: false, resize: true },
+        { key: 'imageRadius', rebuild: false, resize: true }
+      ];
+
+      sliderBindings.forEach((b) => {
+        const input = document.getElementById(`ctrl-${b.key}`);
+        const valEl = document.getElementById(`val-${b.key}`);
+        input.addEventListener('input', () => {
+          state[b.key] = parseFloat(input.value);
+          valEl.textContent = input.value;
+          if (b.rebuild) engine.rebuildField(false);
+          else if (b.resize) engine._updateItemSizes();
+          refreshExport();
+        });
+      });
+
+      document.getElementById('btn-reset-motion').addEventListener('click', () => {
+        ['speed', 'entryBurst', 'entryDuration', 'entryDelay', 'scrollBoost', 'rotationSpeed',
+         'rotationDirection', 'spread', 'depth', 'count', 'imageSize', 'imageRadius', 'imageOrigin'].forEach((k) => {
+          state[k] = DEFAULTS[k];
+          const inp = document.getElementById(`ctrl-${k}`);
+          const val = document.getElementById(`val-${k}`);
+          if (inp) inp.value = state[k];
+          if (val) val.textContent = state[k];
+        });
+        document.querySelectorAll('[data-seg="rotationDirection"] button, [data-seg="imageOrigin"] button').forEach((b) => {
+          const segKey = b.closest('.segmented').dataset.seg;
+          b.classList.toggle('active', b.dataset.val === state[segKey]);
+        });
+        engine.rebuildField(true);
+        refreshExport();
+        showToast('Motion & 3D reset to defaults');
+      });
+
+      // Top Preview Toolbar
+      document.getElementById('tb-sidebar-toggle').addEventListener('click', () => {
+        document.getElementById('studio').classList.toggle('sidebar-collapsed');
+      });
+
+      document.querySelectorAll('[data-vp]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-vp]').forEach((b) => b.classList.toggle('active', b === btn));
+          const frame = document.getElementById('preview-frame');
+          frame.classList.remove('vp-tablet', 'vp-mobile');
+          if (btn.dataset.vp === 'tablet') frame.classList.add('vp-tablet');
+          if (btn.dataset.vp === 'mobile') frame.classList.add('vp-mobile');
+        });
+      });
+
+      document.getElementById('tb-play-pause').addEventListener('click', () => {
+        state.paused = !state.paused;
+        document.getElementById('tb-play-label').textContent = state.paused ? 'Play' : 'Pause';
+      });
+
+      document.getElementById('tb-replay').addEventListener('click', () => {
+        state.paused = false;
+        document.getElementById('tb-play-label').textContent = 'Pause';
+        engine.rebuildField(true);
+      });
+
+      document.getElementById('tb-quick-copy').addEventListener('click', () => {
+        refreshExport();
+        copyText(exportBox.value, 'Export HTML copied to clipboard');
+      });
+
+      document.getElementById('btn-copy-export').addEventListener('click', () => {
+        const btn = document.getElementById('btn-copy-export');
+        if (copyText(exportBox.value, 'Export HTML copied to clipboard')) {
+          const prev = btn.textContent;
+          btn.textContent = '✓ Copied';
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        }
+      });
+
+      document.getElementById('btn-download-export').addEventListener('click', () => {
+        refreshExport();
+        const blob = new Blob([exportBox.value], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = state.exportFormat === 'standalone' ? 'depth-field-page.html' : 'depth-field-snippet.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('HTML file downloaded');
+      });
+
+      /* ========================================================================
+         6. IMAGEKIT MEDIA PICKER MODAL (REST API + OFFICIAL WIDGET)
+         ======================================================================== */
+      const ikBackdrop = document.getElementById('ik-modal-backdrop');
+      const ikKeyInput = document.getElementById('ik-private-key');
+      const ikFolderInput = document.getElementById('ik-folder-path');
+      const ikProxyInput = document.getElementById('ik-cors-proxy');
+      const ikRememberChk = document.getElementById('ik-remember-key');
+      const ikStatusEl = document.getElementById('ik-rest-status');
+      const ikGridEl = document.getElementById('ik-results-grid');
+      const ikToolbarEl = document.getElementById('ik-results-toolbar');
+      const ikSearchEl = document.getElementById('ik-search-filter');
+      const ikAddBtn = document.getElementById('btn-add-ik-selected');
+      const ikCountEl = document.getElementById('ik-selected-count');
+
+      let ikFetchedFiles = [];
+      let ikSelectedUrls = new Set();
+
+      // Restore saved credentials if user opted in
+      try {
+        const saved = JSON.parse(localStorage.getItem('df_ik_creds') || 'null');
+        if (saved && saved.key) {
+          ikKeyInput.value = saved.key;
+          ikFolderInput.value = saved.folder || '';
+          ikProxyInput.value = saved.proxy || '';
+          ikRememberChk.checked = true;
+        }
+      } catch (_) {}
+
+      function openIkModal() { ikBackdrop.classList.add('open'); }
+      function closeIkModal() { ikBackdrop.classList.remove('open'); }
+
+      document.getElementById('btn-open-ik').addEventListener('click', openIkModal);
+      document.getElementById('btn-close-ik').addEventListener('click', closeIkModal);
+      document.getElementById('btn-cancel-ik').addEventListener('click', closeIkModal);
+      ikBackdrop.addEventListener('click', (e) => { if (e.target === ikBackdrop) closeIkModal(); });
+
+      // Modal tabs
+      document.querySelectorAll('.modal-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.modal-tab').forEach((t) => t.classList.toggle('active', t === tab));
+          document.querySelectorAll('.modal-panel').forEach((p) => p.classList.toggle('active', p.id === `ik-panel-${tab.dataset.ikTab}`));
+        });
+      });
+
+      document.getElementById('btn-toggle-key-vis').addEventListener('click', (e) => {
+        const isPass = ikKeyInput.type === 'password';
+        ikKeyInput.type = isPass ? 'text' : 'password';
+        e.target.textContent = isPass ? 'Hide' : 'Show';
+      });
+
+      document.getElementById('btn-clear-ik-key').addEventListener('click', () => {
+        localStorage.removeItem('df_ik_creds');
+        ikKeyInput.value = '';
+        ikFolderInput.value = '';
+        ikProxyInput.value = '';
+        ikRememberChk.checked = false;
+        showToast('Saved ImageKit credentials cleared');
+      });
+
+      function updateIkSelectionUI() {
+        const n = ikSelectedUrls.size;
+        ikCountEl.textContent = `${n} file${n === 1 ? '' : 's'} selected`;
+        ikAddBtn.textContent = `Add Selected (${n})`;
+        ikAddBtn.disabled = n === 0;
+      }
+
+      function renderIkGrid() {
+        const q = ikSearchEl.value.trim().toLowerCase();
+        const filtered = ikFetchedFiles.filter((f) =>
+          (f.name || '').toLowerCase().includes(q) || (f.filePath || '').toLowerCase().includes(q)
+        );
+        ikGridEl.innerHTML = '';
+        filtered.forEach((f) => {
+          const card = document.createElement('div');
+          const isSel = ikSelectedUrls.has(f.url);
+          card.className = 'ik-card' + (isSel ? ' selected' : '');
+          const thumb = f.thumbnail || f.url;
+          card.innerHTML = `
+            <img src="${escapeHtml(thumb)}" alt="" loading="lazy" />
+            <div class="ik-check">✓</div>
+            <div class="ik-card-meta" title="${escapeHtml(f.filePath || f.name)}">${escapeHtml(f.name || f.filePath)}</div>
+          `;
+          card.addEventListener('click', () => {
+            if (ikSelectedUrls.has(f.url)) ikSelectedUrls.delete(f.url);
+            else ikSelectedUrls.add(f.url);
+            card.classList.toggle('selected', ikSelectedUrls.has(f.url));
+            updateIkSelectionUI();
+          });
+          ikGridEl.appendChild(card);
+        });
+      }
+
+      ikSearchEl.addEventListener('input', renderIkGrid);
+
+      document.getElementById('btn-ik-select-all').addEventListener('click', () => {
+        const allSelected = ikFetchedFiles.length > 0 && ikFetchedFiles.every((f) => ikSelectedUrls.has(f.url));
+        if (allSelected) ikSelectedUrls.clear();
+        else ikFetchedFiles.forEach((f) => ikSelectedUrls.add(f.url));
+        renderIkGrid();
+        updateIkSelectionUI();
+      });
+
+      document.getElementById('btn-fetch-ik').addEventListener('click', async () => {
+        const key = ikKeyInput.value.trim();
+        const folder = ikFolderInput.value.trim();
+        const proxy = ikProxyInput.value.trim();
+
+        if (!key) {
+          ikStatusEl.style.display = 'block';
+          ikStatusEl.className = 'notice-box notice-warn';
+          ikStatusEl.textContent = 'Please enter your ImageKit Private API Key, or switch to the Official Media Library Widget tab.';
+          return;
+        }
+
+        if (ikRememberChk.checked) {
+          localStorage.setItem('df_ik_creds', JSON.stringify({ key, folder, proxy }));
+        } else {
+          localStorage.removeItem('df_ik_creds');
+        }
+
+        let targetUrl = 'https://api.imagekit.io/v1/files?fileType=image&limit=100';
+        if (folder) targetUrl += '&path=' + encodeURIComponent(folder);
+        const fetchUrl = proxy ? proxy + encodeURIComponent(targetUrl) : targetUrl;
+
+        ikStatusEl.style.display = 'block';
+        ikStatusEl.className = 'notice-box';
+        ikStatusEl.textContent = 'Fetching images from ImageKit...';
+        ikGridEl.innerHTML = '';
+        ikToolbarEl.style.display = 'none';
+
+        try {
+          const res = await fetch(fetchUrl, {
+            method: 'GET',
+            headers: {
+              'Authorization': 'Basic ' + btoa(key + ':')
+            }
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status} (${res.statusText})`);
+          }
+          const data = await res.json();
+          ikFetchedFiles = Array.isArray(data) ? data.filter((f) => f.url) : [];
+          ikSelectedUrls.clear();
+          updateIkSelectionUI();
+
+          if (ikFetchedFiles.length === 0) {
+            ikStatusEl.textContent = 'No image files found in that folder.';
+            return;
+          }
+          ikStatusEl.textContent = `Loaded ${ikFetchedFiles.length} images. Click thumbnails to select.`;
+          ikToolbarEl.style.display = 'flex';
+          renderIkGrid();
+        } catch (err) {
+          ikStatusEl.className = 'notice-box notice-warn';
+          ikStatusEl.innerHTML = `<strong>Request blocked or failed:</strong> ${escapeHtml(err.message)}.<br>Direct browser calls to <code>api.imagekit.io</code> are often blocked by CORS. Either enter a <strong>CORS Proxy URL</strong> above, or switch to <strong>Tab 2: Official Media Library Widget</strong> (no private key or proxy required).`;
+        }
+      });
+
+      ikAddBtn.addEventListener('click', () => {
+        const urls = Array.from(ikSelectedUrls);
+        if (urls.length === 0) return;
+        // Replace demo artworks automatically if only demo artworks were present
+        if (state.images.every((i) => i.isDemo)) state.images = [];
+        urls.forEach((u, i) => {
+          state.images.push({ id: `ik-${Date.now()}-${i}`, url: maybeOptimizeIkUrl(u), isDemo: false });
+        });
+        ikSelectedUrls.clear();
+        updateIkSelectionUI();
+        closeIkModal();
+        syncImagesToEngine(true);
+        showToast(`Imported ${urls.length} ImageKit image${urls.length === 1 ? '' : 's'}`);
+      });
+
+      // Mode 2: Official ImageKit Media Library Widget
+      let ikWidgetScriptLoaded = false;
+      function loadIkWidgetScript() {
+        if (ikWidgetScriptLoaded || window.IKMediaLibraryWidget) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://unpkg.com/imagekit-media-library-widget@2.4.1/dist/imagekit-media-library-widget.min.js';
+          s.onload = () => { ikWidgetScriptLoaded = true; resolve(); };
+          s.onerror = () => reject(new Error('Failed to load ImageKit Media Library Widget script'));
+          document.head.appendChild(s);
+        });
+      }
+
+      document.getElementById('btn-launch-ik-widget').addEventListener('click', async () => {
+        try {
+          showToast('Loading ImageKit Media Library...');
+          await loadIkWidgetScript();
+          const widgetId = document.getElementById('ik-widget-id').value.trim();
+          const config = {
+            container: '#ik-widget-container',
+            view: 'modal',
+            renderOpenButton: false,
+            mlSettings: {
+              multiple: true,
+              toolbar: { showCloseIcon: true, showInsertIcon: true }
+            }
+          };
+          if (widgetId) config.widgetImagekitId = widgetId;
+
+          const widget = new window.IKMediaLibraryWidget(config, (payload) => {
+            if (payload && payload.eventType === 'INSERT' && Array.isArray(payload.data) && payload.data.length > 0) {
+              if (state.images.every((i) => i.isDemo)) state.images = [];
+              payload.data.forEach((asset, i) => {
+                if (asset && asset.url) {
+                  state.images.push({
+                    id: `ikw-${Date.now()}-${i}`,
+                    url: maybeOptimizeIkUrl(asset.url),
+                    isDemo: false
+                  });
+                }
+              });
+              closeIkModal();
+              syncImagesToEngine(true);
+              showToast(`Imported ${payload.data.length} image(s) from ImageKit`);
+            }
+          });
+          if (widget && typeof widget.open === 'function') widget.open();
+        } catch (err) {
+          showToast(err.message || 'Could not launch ImageKit Widget');
+        }
+      });
+
+      /* ========================================================================
+         7. INITIALIZATION
+         ======================================================================== */
+      window.addEventListener('load', async () => {
+        applyStyleToPreview();
+        const demos = await generateDemoArtworks();
+        state.images = demos;
+        await syncImagesToEngine(true);
+      });
+    })();
+  </script>
+</body>
+</html>
