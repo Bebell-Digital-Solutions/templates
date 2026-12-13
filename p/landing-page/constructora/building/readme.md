@@ -1,4 +1,4 @@
 
   <div align="center">
-  <img src="https://ik.imagekit.io/bebell/PRO%20BUSINESS%20PAGE/screenshots/consulting-banner.png" alt="Banner" width="100%" />
+  <img src="https://ik.imagekit.io/htmllab/Pro%20Business%20Page/Banners/house-construction.webp" alt="Banner" width="100%" />
   </div>
