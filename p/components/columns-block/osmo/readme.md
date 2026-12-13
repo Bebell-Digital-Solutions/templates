@@ -3,6 +3,6 @@
 
 # 2 Column Interactive Content Block
     
-  <img src="https://ik.imagekit.io/bebell/PRO%20BUSINESS%20PAGE/screenshots/floating-button-with-submenu.png" alt="Banner" width="100%" />
+  <img src="https://ik.imagekit.io/htmllab/Pro%20Business%20Page/Banners/osmo-columns.webp" alt="Banner" width="100%" />
   </div>
 </div>
