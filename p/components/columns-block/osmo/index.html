@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<script src='https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js'></script>
+<script src='https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/CustomEase.min.js'></script>
+
+<style>
+
+@font-face {
+  font-family: 'PP Neue Montreal';
+  src: url('https://cdn.prod.website-files.com/6819ed8312518f61b84824df/6819ed8312518f61b84825ba_PPNeueMontreal-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+
+:root {
+  --color-black: #131313;
+  --color-light: #efeeec;
+  --container-padding: 2em;
+}
+
+
+* {
+  box-sizing: border-box;
+}
+
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+
+body {
+  background-color: var(--color-black);
+  color: var(--color-light);
+  font-size: 1vw;
+  font-family: arial, sans-serif;
+  cursor: url("https://cdn.prod.website-files.com/6708f85ff3d3cba6aff436fb/671251b239d7aeb290a31ac5_cursor-default%402x.svg")
+      2 0,
+    auto;
+}
+
+
+a,
+button {
+  cursor: url("https://cdn.prod.website-files.com/6708f85ff3d3cba6aff436fb/671251b212e6b71494aa67ff_cursor-pointer%402x.svg")
+      12 0,
+    pointer;
+}
+
+.cloneable {
+  padding: var(--container-padding);
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  display: flex;
+  position: relative;
+  font-size: 1.1vw;
+}
+
+.tab-container {
+  grid-column-gap: 3em;
+  grid-row-gap: 3em;
+  flex-flow: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  min-height: 100%;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-right: 2.5em;
+  display: flex;
+}
+
+/* Centered inside its own column, capped at 700px */
+.tab-layout-container {
+  width: 100%;
+  max-width: 700px;
+  height: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding-top: 1em;
+  padding-bottom: 2em;
+}
+
+.tab-container-bottom {
+  grid-column-gap: 2em;
+  grid-row-gap: 2em;
+  flex-flow: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  display: flex;
+}
+
+.tab-container-top {
+  grid-column-gap: 2em;
+  grid-row-gap: 2em;
+  flex-flow: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  display: flex;
+}
+
+.tab-layout-col {
+  width: 50%;
+}
+
+.tab-content-wrap {
+  width: 100%;
+  min-width: 24em;
+  position: relative;
+}
+
+.content-button__bg {
+  z-index: -1;
+  background-color: #efeeec;
+  border-radius: .25em;
+  position: absolute;
+  inset: 0%;
+}
+
+.content-p {
+  margin: 0;
+  font-size: 1.25em;
+  line-height: 1.4;
+}
+
+.opacity--80 {
+  opacity: 0.8;
+}
+
+.tab-button__bg {
+  z-index: 0;
+  background-color: #efeeec0f;
+  border: 1px solid #efeeec14;
+  border-radius: .25em;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0%;
+}
+
+.tab-content-item {
+  z-index: 1;
+  grid-column-gap: 1.25em;
+  grid-row-gap: 1.25em;
+  visibility: hidden;
+  flex-flow: column;
+  display: flex;
+  position: absolute;
+  inset: auto 0% 0%;
+}
+
+.tab-content-item.active {
+  visibility: visible;
+}
+
+.tab-layout {
+  z-index: 1;
+  grid-row-gap: 3em;
+  flex-flow: wrap;
+  width: 100%;
+  min-height: 37em;
+  display: flex;
+  position: relative;
+}
+
+.filter-bar {
+  background-color: #efeeec0f;
+  border: 1px solid #efeeec14;
+  border-radius: .5em;
+  padding: .5em;
+  display: flex;
+  position: relative;
+}
+
+.filter-button {
+  background-color: #0000;
+  border: 1px solid #efeeec00;
+  padding: 1.125em 1.5em;
+  transition: border-color .2s;
+  position: relative;
+  font-size: inherit;
+  color: inherit;
+}
+
+.filter-button.active {
+  border-color: #efeeec4d;
+  border-radius: .25em;
+}
+
+.filter-button__p {
+  z-index: 1;
+  font-size: 1.125em;
+  position: relative;
+  color: var(--color-light);
+}
+
+.tab-visual-wrap {
+  border-radius: .5em;
+  width: 100%;
+  height: 42em;
+  max-height: 80vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.tab-visual-item {
+  visibility: hidden;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  position: absolute;
+}
+
+.tab-visual-item.active {
+  visibility: visible;
+}
+
+.tab-image {
+  object-fit: cover;
+  border-radius: .5em;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+/* Title / content headings capped at 700px */
+.tab-content__heading {
+  letter-spacing: -.02em;
+  margin-top: 30px;
+  margin-bottom: 0;
+  font-size: 1.75em;
+  font-weight: 500;
+  line-height: 1;
+  max-width: 700px;
+}
+
+.tab-layout-heading {
+  margin-top: 0;
+  margin-bottom: 0;
+  font-size: 4em;
+  font-weight: 500;
+  line-height: 1;
+  max-width: 700px;
+}
+
+.tab-content__button {
+  color: #131313;
+  justify-content: center;
+  align-items: center;
+  height: 4em;
+  padding-left: 1.5em;
+  padding-right: 1.5em;
+  text-decoration: none;
+  display: flex;
+  position: relative;
+}
+
+.bebell-credits {
+  z-index: 999;
+  pointer-events: none;
+  flex-flow: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 4em;
+  padding: 1em;
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  text-decoration: none;  
+}
+
+.bebell-credits__p {
+  pointer-events: auto;
+  color: #efeeec80;
+  text-align: center;
+  margin: 0;
+  font-family: PP Neue Montreal, Arial, sans-serif;
+  font-size: 1.125em;
+  font-weight: 500;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.bebell-credits__p-a {
+  color: #efeeec;
+  text-decoration: none;  
+}
+
+/* ---------- Mobile layout ---------- */
+@media (max-width: 991px) {
+  body {
+    font-size: 16px;
+  }
+
+  .cloneable {
+    font-size: 16px;
+    padding: 1em;
+    min-height: auto;
+  }
+
+  .tab-layout {
+    flex-flow: column;
+    min-height: auto;
+    grid-row-gap: 1.5em;
+  }
+
+  .tab-layout-col {
+    width: 100%;
+  }
+
+  /* Image column on top, content below */
+  .tab-layout-col:first-child {
+    order: 2;
+  }
+  .tab-layout-col:last-child {
+    order: 1;
+  }
+
+  .tab-layout-container {
+    max-width: 100%;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .tab-container {
+    padding-right: 0;
+    grid-row-gap: 1.5em;
+  }
+
+  .tab-container-top,
+  .tab-container-bottom {
+    grid-row-gap: 1.5em;
+  }
+
+  .tab-visual-wrap {
+    height: 55vw;
+    max-height: 60vh;
+    min-height: 220px;
+  }
+
+  /* Remove the fixed 6em and let the wrap size itself so absolute items don't overlap the tabs */
+  .tab-content-wrap {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Since content items are absolute, give the wrap a real height so the tabs above aren't overlapped */
+  .tab-content-item {
+    position: relative;
+    inset: auto;
+  }
+
+  .tab-content-item:not(.active) {
+    display: none;
+  }
+
+  /* Remove the 30px top margin so the title sits flush under the tabs */
+  .tab-content__heading {
+    margin-top: 0;
+    font-size: 1.5em;
+    max-width: 100%;
+  }
+
+  .tab-layout-heading {
+    font-size: 2.25em;
+    max-width: 100%;
+  }
+
+  .content-p {
+    font-size: 1em;
+  }
+
+  .filter-button {
+    padding: .875em 1.125em;
+    flex: 1;
+  }
+
+  .filter-button__p {
+    font-size: 1em;
+  }
+
+  .filter-bar {
+    width: 100%;
+  }
+
+  .tab-content__button {
+    height: 3.5em;
+    font-size: 1em;
+  }
+
+  .osmo-credits__p {
+    font-size: .875em;
+  }
+}
+
+@media (max-width: 479px) {
+  .tab-layout-heading {
+    font-size: 1.875em;
+  }
+
+  .tab-visual-wrap {
+    height: 65vw;
+    min-height: 200px;
+  }
+
+  .filter-button {
+    padding: .75em .875em;
+  }
+
+  .filter-button__p {
+    font-size: .9375em;
+  }
+}
+
+</style>
+</head>
+<body>
+
+  <section class="cloneable">
+    <div data-tabs="wrapper" class="tab-layout">
+      <div class="tab-layout-col">
+        <div class="tab-layout-container">
+          <div class="tab-container">
+            <div class="tab-container-top">
+              <h1 class="tab-layout-heading">Explore the Layers of Abstract Design and Depth</h1>
+              <div data-flip-button="wrap" data-tabs="nav" class="filter-bar">
+                <button data-tabs="button" data-flip-button="button" class="filter-button active">
+                  <div class="filter-button__p">Shapes</div>
+                  <div data-flip-button="bg" class="tab-button__bg"></div>
+                </button>
+                <button data-tabs="button" data-flip-button="button" class="filter-button">
+                  <div class="filter-button__p">Depth</div>
+                </button>
+                <button data-tabs="button" data-flip-button="button" class="filter-button">
+                  <div class="filter-button__p">Layers</div>
+                </button>
+              </div>
+            </div>
+            <div class="tab-container-bottom">
+              <div data-tabs="content-wrap" class="tab-content-wrap">
+                <div data-tabs="content-item" class="tab-content-item active">
+                  <h2 data-tabs-fade="" class="tab-content__heading">Shifting Perspectives</h2>
+                  <p data-tabs-fade="" class="content-p opacity--80">A dynamic exploration of structure, balance, and creative symmetry.</p>
+                </div>
+                <div data-tabs="content-item" class="tab-content-item">
+                  <h2 data-tabs-fade="" class="tab-content__heading">Fragments of Motion</h2>
+                  <p data-tabs-fade="" class="content-p opacity--80">Where design meets depth—an abstract dance of light and form.</p>
+                </div>
+                <div data-tabs="content-item" class="tab-content-item">
+                  <h2 data-tabs-fade="" class="tab-content__heading">Echoes in Orange</h2>
+                  <p data-tabs-fade="" class="content-p opacity--80">A journey through layered geometry and endless possibilities.</p>
+                </div>
+              </div>
+              <a id="form-button" href="#" class="tab-content__button w-inline-block">
+                <p class="content-p">Become a member</p>
+                <div class="content-button__bg"></div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-layout-col">
+        <div data-tabs="visual-wrap" class="tab-visual-wrap">
+          <div data-tabs="visual-item" class="tab-visual-item active"><img src="https://cdn.prod.website-files.com/67726722d415dc401ae23cf6/677289e14dd4dbca1d8e5930_philip-oroni-IANBrm46bF0-unsplash%20(2).avif" loading="lazy" class="tab-image" alt=""></div>
+          <div data-tabs="visual-item" class="tab-visual-item"><img src="https://cdn.prod.website-files.com/67726722d415dc401ae23cf6/677289e19e4d013c6a4c5a1b_philip-oroni-Zx_G3LpNnV4-unsplash%20(1).avif" loading="lazy" class="tab-image" alt=""></div>
+          <div data-tabs="visual-item" class="tab-visual-item"><img src="https://cdn.prod.website-files.com/67726722d415dc401ae23cf6/677289e1c88b5b4c14d1e6fd_philip-oroni-h9N7bm-HRCo-unsplash.avif" loading="lazy" class="tab-image" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+
+<div class="bebell-credits">
+  <p class="bebell-credits__p">Resource by <a target="_blank" href="https://bebelldigitalsolutions.com" class="bebell-credits__p-a">Bebell Digital Solutions</a></p>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+gsap.registerPlugin(CustomEase, Flip);
+
+CustomEase.create("osmo-ease", "0.625, 0.05, 0, 1");
+
+gsap.defaults({
+  ease: "osmo-ease",
+  duration: 0.8,
+});
+
+function initFlipButtons() {
+  let wrappers = document.querySelectorAll('[data-flip-button="wrap"]');
+
+  wrappers.forEach((wrapper) => {
+    let buttons = wrapper.querySelectorAll('[data-flip-button="button"]');
+    let bg = wrapper.querySelector('[data-flip-button="bg"]');
+
+    buttons.forEach(function (button) {
+      button.addEventListener("mouseenter", function () {
+        const state = Flip.getState(bg);
+        this.appendChild(bg);
+        Flip.from(state, { duration: 0.4 });
+      });
+
+      button.addEventListener("focus", function () {
+        const state = Flip.getState(bg);
+        this.appendChild(bg);
+        Flip.from(state, { duration: 0.4 });
+      });
+
+      button.addEventListener("mouseleave", function () {
+        const state = Flip.getState(bg);
+        const activeLink = wrapper.querySelector(".active");
+        if (activeLink) activeLink.appendChild(bg);
+        Flip.from(state, { duration: 0.4 });
+      });
+
+      button.addEventListener("blur", function () {
+        const state = Flip.getState(bg);
+        const activeLink = wrapper.querySelector(".active");
+        if (activeLink) activeLink.appendChild(bg);
+        Flip.from(state, { duration: 0.4 });
+      });
+    });
+  });
+}
+
+function initTabSystem() {
+  let wrappers = document.querySelectorAll('[data-tabs="wrapper"]');
+
+  wrappers.forEach((wrapper) => {
+    let nav = wrapper.querySelector('[data-tabs="nav"]');
+    let buttons = nav.querySelectorAll('[data-tabs="button"]');
+    let contentWrap = wrapper.querySelector('[data-tabs="content-wrap"]');
+    let contentItems = contentWrap.querySelectorAll('[data-tabs="content-item"]');
+    let visualWrap = wrapper.querySelector('[data-tabs="visual-wrap"]');
+    let visualItems = visualWrap.querySelectorAll('[data-tabs="visual-item"]');
+
+    let activeButton = buttons[0];
+    let activeContent = contentItems[0];
+    let activeVisual = visualItems[0];
+    let isAnimating = false;
+
+    function switchTab(index, initial = false) {
+      if (!initial && (isAnimating || buttons[index] === activeButton)) return;
+      isAnimating = true;
+
+      const outgoingContent = activeContent;
+      const incomingContent = contentItems[index];
+      const outgoingVisual = activeVisual;
+      const incomingVisual = visualItems[index];
+
+      let outgoingLines = outgoingContent.querySelectorAll("[data-tabs-fade]") || [];
+      let incomingLines = incomingContent.querySelectorAll("[data-tabs-fade]");
+
+      const timeline = gsap.timeline({
+        defaults: { ease: "power3.inOut" },
+        onComplete: () => {
+          if (!initial) {
+            outgoingContent && outgoingContent.classList.remove("active");
+            outgoingVisual && outgoingVisual.classList.remove("active");
+          }
+          activeContent = incomingContent;
+          activeVisual = incomingVisual;
+          isAnimating = false;
+        },
+      });
+
+      incomingContent.classList.add("active");
+      incomingVisual.classList.add("active");
+
+      timeline
+        .to(outgoingLines, { y: "-2em", autoAlpha: 0 }, 0)
+        .to(outgoingVisual, { autoAlpha: 0, xPercent: 3 }, 0)
+        .fromTo(incomingLines, { y: "2em", autoAlpha: 0 }, { y: "0em", autoAlpha: 1, stagger: 0.075 }, 0.4)
+        .fromTo(incomingVisual, { autoAlpha: 0, xPercent: 3 }, { autoAlpha: 1, xPercent: 0 }, "<");
+
+      activeButton && activeButton.classList.remove("active");
+      buttons[index].classList.add("active");
+      activeButton = buttons[index];
+    }
+
+    switchTab(0, true);
+
+    buttons.forEach((button, i) => {
+      button.addEventListener("click", () => switchTab(i));
+    });
+
+    contentItems[0].classList.add("active");
+    visualItems[0].classList.add("active");
+    buttons[0].classList.add("active");
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initTabSystem();
+  initFlipButtons();
+});
+</script>
+
+
+
+
+
+</body>
+</html>
