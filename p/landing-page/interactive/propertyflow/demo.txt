@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PropertyFlow — Real estate management, simplified.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{margin:0;overflow-x:hidden;background:#f8f7f4;color:#1f1d1a;font-family:'Plus Jakarta Sans','Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+
+    /* ---------- NAVBAR ---------- */
+    .nav{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:1rem clamp(1.25rem,4vw,3rem);
+      background:rgba(248,247,244,0.82);
+      backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+      border-bottom:1px solid rgba(31,29,26,0.08);
+    }
+    .nav-brand{display:flex;align-items:center;gap:0.65rem;text-decoration:none;color:#1f1d1a;}
+    .nav-logo{
+      width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+      background:#1f1d1a;color:#fff;font-weight:700;font-size:1rem;
+      font-family:'Space Grotesk',sans-serif;letter-spacing:-0.03em;
+    }
+    .nav-name{font-weight:600;font-size:1.05rem;letter-spacing:-0.02em;}
+    .nav-links{display:flex;align-items:center;gap:1.75rem;}
+    .nav-links a{color:#1f1d1a;text-decoration:none;font-size:0.9rem;font-weight:500;opacity:0.75;transition:opacity .2s;}
+    .nav-links a:hover{opacity:1;}
+    .nav-cta{
+      background:#1f1d1a;color:#fff !important;opacity:1 !important;
+      padding:0.6rem 1.25rem;border-radius:9999px;font-size:0.875rem !important;
+      transition:transform .2s,opacity .2s;
+    }
+    .nav-cta:hover{transform:translateY(-1px);opacity:0.92 !important;}
+    @media(max-width:820px){.nav-links a:not(.nav-cta){display:none;}}
+
+    /* ---------- HERO ---------- */
+    #df-hero-embed.df-root{
+      position:relative;width:100%;
+      height:140svh;               /* extra scroll room for the 10s image reveal */
+      min-height:600px;
+      background-color:#f8f7f4;color:#1f1d1a;
+      font-family:'Plus Jakarta Sans','Inter',sans-serif;
+      container-type:inline-size;
+      overflow:visible;
+      isolation:isolate;
+      user-select:none;
+    }
+    #df-hero-embed .df-bg-media{
+      position:absolute;inset:0;z-index:0;
+      background-image:url("https://ik.imagekit.io/htmllab/Pro%20Business%20Page/Backgrounds/skycraper-background.webp");
+      background-size:cover;background-position:bottom;background-repeat:no-repeat;
+      pointer-events:none;filter:blur(2px);transform:scale(1.06);
+    }
+    #df-hero-embed .df-bg-overlay{
+      position:absolute;inset:0;z-index:1;background-color:#ffffff;opacity:0.12;pointer-events:none;
+    }
+    /* sticky stage so images stay visible while scrolling */
+    #df-hero-embed .df-stage-wrap{
+      position:sticky;top:0;height:100svh;min-height:520px;
+      overflow:hidden;z-index:2;
+    }
+    #df-hero-embed .df-stage{
+      position:absolute;inset:0;
+      perspective:900px;perspective-origin:50% 50%;
+      transform-style:preserve-3d;pointer-events:none;
+    }
+    #df-hero-embed .df-cloud{
+      position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;
+    }
+    #df-hero-embed .df-item{
+      position:absolute;left:0;top:0;
+      will-change:transform,opacity;transform-style:preserve-3d;
+      backface-visibility:hidden;opacity:0;overflow:hidden;border-radius:0px;
+      box-shadow:0 10px 30px -12px rgba(0,0,0,0.22);
+    }
+    #df-hero-embed .df-item img{
+      display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;
+    }
+    #df-hero-embed .df-scrim{
+      position:absolute;inset:0;z-index:3;pointer-events:none;
+      background:radial-gradient(circle at 50% 50%,rgba(255,255,255,1.000) 0%,rgba(255,255,255,0.450) 18%,transparent 42%);
+    }
+    #df-hero-embed .df-content{
+      position:absolute;inset:0;z-index:4;width:100%;height:100%;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;padding:clamp(1.25rem,4vw,3rem);pointer-events:none;
+    }
+    #df-hero-embed .df-kicker{
+      font-size:0.8rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;
+      opacity:0.55;margin-bottom:1rem;pointer-events:auto;
+    }
+    #df-hero-embed .df-title{
+      margin:0;font-size:clamp(2rem,5.5cqw,4.6rem);font-weight:600;line-height:1.05;
+      letter-spacing:-0.03em;white-space:pre-line;max-width:16ch;pointer-events:auto;
+    }
+    #df-hero-embed .df-subtitle{
+      margin:1.1rem 0 0;font-size:clamp(0.95rem,1.5cqw,1.2rem);line-height:1.55;
+      opacity:0.8;max-width:52ch;pointer-events:auto;
+    }
+    #df-hero-embed .df-actions{
+      margin-top:clamp(1.35rem,2.6cqw,2.15rem);display:flex;flex-wrap:wrap;gap:0.75rem;
+      justify-content:center;pointer-events:auto;
+    }
+    #df-hero-embed .df-btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      padding:0.85rem 1.65rem;border-radius:9999px;font-size:0.9375rem;font-weight:600;
+      line-height:1;text-decoration:none;transition:transform .2s ease,opacity .2s ease;
+    }
+    #df-hero-embed .df-btn:hover{transform:translateY(-1px);opacity:0.9;}
+    #df-hero-embed .df-btn-primary{background:#1f1d1a;color:#fff;border:1px solid #1f1d1a;}
+    #df-hero-embed .df-btn-secondary{
+      background:transparent;color:#1f1d1a;border:1px solid #1f1d1a;
+      backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    }
+
+    /* ---------- LANDING SECTIONS ---------- */
+    .section{padding:clamp(4rem,9vw,7.5rem) clamp(1.25rem,4vw,3rem);}
+    .container{max-width:1180px;margin:0 auto;}
+    .eyebrow{
+      font-size:0.78rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;
+      opacity:0.5;margin-bottom:1rem;
+    }
+    .section-title{
+      font-size:clamp(1.8rem,3.4vw,2.9rem);font-weight:600;line-height:1.12;
+      letter-spacing:-0.025em;max-width:22ch;
+    }
+    .section-lead{margin-top:1.1rem;font-size:1.05rem;line-height:1.6;opacity:0.75;max-width:58ch;}
+
+    .features-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:1.5rem;margin-top:3.25rem;
+    }
+    .feature-card{
+      background:#fff;border:1px solid rgba(31,29,26,0.08);border-radius:18px;
+      padding:2rem 1.75rem;transition:transform .25s ease,box-shadow .25s ease;
+    }
+    .feature-card:hover{transform:translateY(-4px);box-shadow:0 22px 44px -28px rgba(31,29,26,0.35);}
+    .feature-icon{
+      width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+      background:#1f1d1a;color:#fff;font-weight:700;font-size:1.1rem;margin-bottom:1.15rem;
+    }
+    .feature-card h3{font-size:1.1rem;font-weight:600;margin-bottom:0.5rem;letter-spacing:-0.01em;}
+    .feature-card p{font-size:0.94rem;line-height:1.6;opacity:0.72;}
+
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;}
+    @media(max-width:880px){.split{grid-template-columns:1fr;gap:2rem;}}
+    .stat-row{display:flex;flex-wrap:wrap;gap:2.5rem;margin-top:2.5rem;}
+    .stat h4{font-size:2.2rem;font-weight:700;letter-spacing:-0.03em;font-family:'Space Grotesk',sans-serif;}
+    .stat p{font-size:0.85rem;opacity:0.6;margin-top:0.25rem;}
+
+    .visual-card{
+      border-radius:20px;overflow:hidden;position:relative;aspect-ratio:4/3;
+      background:linear-gradient(135deg,#e9e6df,#d6d1c6);border:1px solid rgba(31,29,26,0.08);
+      box-shadow:0 30px 60px -40px rgba(31,29,26,0.4);
+    }
+    .visual-card .bar{
+      position:absolute;left:1.25rem;right:1.25rem;height:12px;border-radius:9999px;
+      background:rgba(255,255,255,0.7);
+    }
+    .visual-card .bar:nth-child(1){top:1.5rem;width:55%;}
+    .visual-card .bar:nth-child(2){top:3rem;width:75%;}
+    .visual-card .bar:nth-child(3){top:4.5rem;width:40%;}
+    .visual-card .chip{
+      position:absolute;bottom:1.5rem;left:1.25rem;right:1.25rem;
+      display:flex;gap:0.75rem;align-items:center;
+    }
+    .visual-card .chip span{
+      background:#fff;border-radius:9999px;padding:0.5rem 1rem;font-size:0.78rem;
+      font-weight:600;box-shadow:0 6px 18px -8px rgba(0,0,0,0.25);
+    }
+
+    .pricing-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+      gap:1.5rem;margin-top:3.25rem;
+    }
+    .price-card{
+      background:#fff;border:1px solid rgba(31,29,26,0.1);border-radius:20px;
+      padding:2rem 1.75rem;display:flex;flex-direction:column;
+      transition:transform .25s ease,box-shadow .25s ease;position:relative;
+    }
+    .price-card:hover{transform:translateY(-4px);box-shadow:0 24px 48px -30px rgba(31,29,26,0.35);}
+    .price-card.featured{background:#1f1d1a;color:#fff;border-color:#1f1d1a;}
+    .price-card.featured .price-desc,.price-card.featured .price-features li{opacity:0.8;}
+    .price-badge{
+      position:absolute;top:-0.7rem;right:1.25rem;background:#fff;color:#1f1d1a;
+      font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
+      padding:0.35rem 0.8rem;border-radius:9999px;border:1px solid rgba(31,29,26,0.12);
+    }
+    .price-card h3{font-size:1.05rem;font-weight:600;}
+    .price-amount{font-size:2.4rem;font-weight:700;letter-spacing:-0.03em;margin:0.6rem 0 0.2rem;font-family:'Space Grotesk',sans-serif;}
+    .price-amount span{font-size:0.9rem;font-weight:500;opacity:0.6;}
+    .price-desc{font-size:0.88rem;opacity:0.7;line-height:1.5;margin-bottom:1.4rem;}
+    .price-features{list-style:none;display:flex;flex-direction:column;gap:0.65rem;margin-bottom:1.75rem;}
+    .price-features li{font-size:0.9rem;display:flex;gap:0.6rem;align-items:flex-start;opacity:0.85;}
+    .price-features li::before{content:"✓";font-weight:700;color:#4caf50;}
+    .price-card.featured .price-features li::before{color:#8ce99a;}
+    .price-btn{
+      margin-top:auto;display:inline-flex;justify-content:center;
+      padding:0.8rem 1rem;border-radius:9999px;font-size:0.9rem;font-weight:600;
+      text-decoration:none;transition:opacity .2s,transform .2s;border:1px solid transparent;
+    }
+    .price-btn:hover{opacity:0.9;transform:translateY(-1px);}
+    .price-btn.dark{background:#1f1d1a;color:#fff;}
+    .price-btn.light{background:#fff;color:#1f1d1a;border-color:rgba(31,29,26,0.12);}
+    .price-btn.invert{background:#fff;color:#1f1d1a;}
+
+    .cta-band{
+      background:#1f1d1a;color:#fff;border-radius:24px;
+      padding:clamp(2.5rem,6vw,4.5rem);text-align:center;
+    }
+    .cta-band h2{font-size:clamp(1.7rem,3.2vw,2.6rem);font-weight:600;letter-spacing:-0.025em;line-height:1.15;}
+    .cta-band p{margin:1rem auto 0;max-width:52ch;opacity:0.75;line-height:1.6;}
+    .cta-band .df-actions{margin-top:2rem;display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;}
+    .btn-dark-primary{background:#fff;color:#1f1d1a;padding:0.85rem 1.65rem;border-radius:9999px;font-weight:600;text-decoration:none;font-size:0.9375rem;transition:transform .2s,opacity .2s;}
+    .btn-dark-primary:hover{transform:translateY(-1px);opacity:0.9;}
+    .btn-dark-secondary{background:transparent;color:#fff;border:1px solid rgba(255,255,255,0.4);padding:0.85rem 1.65rem;border-radius:9999px;font-weight:600;text-decoration:none;font-size:0.9375rem;transition:transform .2s,opacity .2s;}
+    .btn-dark-secondary:hover{transform:translateY(-1px);opacity:0.9;}
+
+    .footer{
+      padding:2.5rem clamp(1.25rem,4vw,3rem);border-top:1px solid rgba(31,29,26,0.08);
+      display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;
+      font-size:0.85rem;opacity:0.65;
+    }
+    .footer a{color:inherit;text-decoration:none;margin-left:1.5rem;}
+    .footer a:hover{opacity:1;}
+
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto;}
+      .feature-card,.price-card,.df-btn,.price-btn{transition:none;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="nav">
+  <a class="nav-brand" href="#df-hero-embed" aria-label="PropertyFlow home">
+    <span class="nav-logo" aria-hidden="true">PF</span>
+    <span class="nav-name">PropertyFlow</span>
+  </a>
+  <nav class="nav-links" aria-label="Main navigation">
+    <a href="#features">Features</a>
+    <a href="#why">Why us</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#demo" class="nav-cta">Request Demo</a>
+  </nav>
+</header>
+
+<!-- ================= HERO (scroll-driven) ================= -->
+<section id="df-hero-embed" class="df-root" aria-label="Depth Field Hero">
+  <div class="df-bg-media" aria-hidden="true"></div>
+  <div class="df-bg-overlay" aria-hidden="true"></div>
+
+  <!-- Sticky stage: images stay in viewport while the hero section scrolls -->
+  <div class="df-stage-wrap">
+    <div class="df-stage" aria-hidden="true"><div class="df-cloud"></div></div>
+    <div class="df-scrim" aria-hidden="true"></div>
+
+    <div class="df-content">
+      <p class="df-kicker">Real estate, orchestrated.</p>
+      <h1 class="df-title">Manage every property, tenant &amp; deal — in one place.</h1>
+      <p class="df-subtitle">
+        PropertyFlow is the all-in-one software for agencies, brokers and agents. Automate leases,
+        track maintenance, close deals faster and give every client a 5‑star experience.
+      </p>
+      <div class="df-actions">
+        <a class="df-btn df-btn-primary" href="#demo">Request Demo</a>
+        <a class="df-btn df-btn-secondary" href="#pricing">Choose a Plan</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="section" id="features" style="background:#fff;">
+  <div class="container">
+    <p class="eyebrow">Everything you need</p>
+    <h2 class="section-title">One platform for the entire property lifecycle.</h2>
+    <p class="section-lead">
+      From first listing to final renewal — PropertyFlow replaces your spreadsheets, portals and
+      scattered tools with a single, beautifully simple workspace.
+    </p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🏢</div>
+        <h3>Portfolio &amp; Property Management</h3>
+        <p>Track every unit, owner and asset with real‑time dashboards, documents and financials in one place.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>Smart Leases &amp; E‑Signatures</h3>
+        <p>Generate compliant leases, collect e‑signatures and auto‑renew — without printing a single page.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Rent Collection &amp; Payments</h3>
+        <p>Automated invoicing, online payments, late‑fee logic and instant reconciliation for every tenant.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔧</div>
+        <h3>Maintenance Tickets</h3>
+        <p>Tenants report issues in seconds. Dispatch vendors, track SLAs and keep owners informed automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <h3>CRM &amp; Deal Pipeline</h3>
+        <p>Capture leads, schedule viewings and move deals through a visual pipeline built for brokers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Owner &amp; Investor Reports</h3>
+        <p>Beautiful statements, P&amp;L reports and performance insights delivered to owners automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHY / SPLIT ================= -->
+<section class="section" id="why" style="background:#f8f7f4;">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">Built for growth</p>
+      <h2 class="section-title">Close more deals. Spend less time on admin.</h2>
+      <p class="section-lead">
+        Agencies using PropertyFlow cut administrative hours by up to 40% and respond to
+        tenants and buyers in minutes, not days.
+      </p>
+      <div class="stat-row">
+        <div class="stat">
+          <h4>40%</h4>
+          <p>Less admin time</p>
+        </div>
+        <div class="stat">
+          <h4>2.5×</h4>
+          <p>Faster deal cycles</p>
+        </div>
+        <div class="stat">
+          <h4>98%</h4>
+          <p>Tenant satisfaction</p>
+        </div>
+      </div>
+    </div>
+    <div class="visual-card" role="img" aria-label="PropertyFlow dashboard preview">
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="bar"></div>
+      <div class="chip">
+        <span>Leases</span>
+        <span>Payments</span>
+        <span>Maintenance</span>
+        <span>Reports</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="section" id="pricing" style="background:#fff;">
+  <div class="container">
+    <p class="eyebrow">Simple pricing</p>
+    <h2 class="section-title">Plans that scale with your portfolio.</h2>
+    <p class="section-lead">
+      Start free, upgrade when you’re ready. Every plan includes unlimited team members,
+      bank‑grade security and free onboarding.
+    </p>
+
+    <div class="pricing-grid">
+      <div class="price-card">
+        <h3>Starter</h3>
+        <div class="price-amount">$29<span>/mo</span></div>
+        <p class="price-desc">For solo agents and small portfolios up to 10 units.</p>
+        <ul class="price-features">
+          <li>Property &amp; tenant management</li>
+          <li>Online rent collection</li>
+          <li>Maintenance tickets</li>
+          <li>Email support</li>
+        </ul>
+        <a class="price-btn light" href="#demo">Choose Starter</a>
+      </div>
+
+      <div class="price-card featured">
+        <span class="price-badge">Most popular</span>
+        <h3>Growth</h3>
+        <div class="price-amount">$79<span>/mo</span></div>
+        <p class="price-desc">For growing agencies managing up to 100 units.</p>
+        <ul class="price-features">
+          <li>Everything in Starter</li>
+          <li>Smart leases &amp; e‑signatures</li>
+          <li>CRM &amp; deal pipeline</li>
+          <li>Owner &amp; investor reports</li>
+          <li>Priority support</li>
+        </ul>
+        <a class="price-btn invert" href="#demo">Choose Growth</a>
+      </div>
+
+      <div class="price-card">
+        <h3>Scale</h3>
+        <div class="price-amount">$149<span>/mo</span></div>
+        <p class="price-desc">For brokerages with unlimited units and teams.</p>
+        <ul class="price-features">
+          <li>Everything in Growth</li>
+          <li>Unlimited units &amp; team members</li>
+          <li>API &amp; integrations</li>
+          <li>Custom reporting</li>
+          <li>Dedicated success manager</li>
+        </ul>
+        <a class="price-btn dark" href="#demo">Choose Scale</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA BAND ================= -->
+<section class="section" id="demo" style="background:#f8f7f4;padding-top:0;">
+  <div class="container">
+    <div class="cta-band">
+      <h2>See PropertyFlow in action.</h2>
+      <p>
+        Book a 20‑minute demo with our team and discover how much time your agency can save.
+        No commitment, no credit card required.
+      </p>
+      <div class="df-actions">
+        <a class="btn-dark-primary" href="mailto:demo@propertyflow.app">Request Demo</a>
+        <a class="btn-dark-secondary" href="#pricing">Choose a Plan</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <span>© 2025 PropertyFlow. All rights reserved.</span>
+  <span>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#demo">Contact</a>
+  </span>
+</footer>
+
+<!-- ================= SCROLL-DRIVEN HERO SCRIPT ================= -->
+<script>
+(function () {
+  const cfg = {
+    images: [
+      "https://ik.imagekit.io/demo/img/image1.jpeg?tr=w-900,f-auto,q-80",
+      "https://ik.imagekit.io/demo/img/image2.jpeg?tr=w-900,f-auto,q-80",
+      "https://ik.imagekit.io/demo/img/image4.jpeg?tr=w-900,f-auto,q-80",
+      
+      "https://ik.imagekit.io/demo/img/image1.jpeg?tr=w-900,f-auto,q-80",
+      "https://ik.imagekit.io/demo/img/image2.jpeg?tr=w-900,f-auto,q-80",
+      "https://ik.imagekit.io/demo/img/image4.jpeg?tr=w-900,f-auto,q-80"
+      
+    ],
+    /* scroll-driven parameters */
+    entryDuration: 10,          // seconds of scroll needed to fully reveal
+    count: 36,
+    spread: 12,
+    depth: 96,
+    imageSize: 3.8,
+    rotationSpeed: 5,           // slow background drift
+    rotationDirection: "counterclockwise",
+    scrollBoost: 50
+  };
+
+  const root = document.getElementById('df-hero-embed');
+  if (!root) return;
+
+  const stage = root.querySelector('.df-stage');
+  const cloud = root.querySelector('.df-cloud');
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let vw = root.clientWidth || window.innerWidth;
+  let vh = root.clientHeight || window.innerHeight;
+  let uniformScale = Math.min(vw, vh);
+  let perspective = Math.max(660, Math.min(1120, uniformScale * 1.12));
+  let items = [];
+  let elapsed = 0, globalAngle = 0;
+  let targetProgress = 0;      // 0 → 1 based on scroll position
+  let currentProgress = 0;     // smoothed value actually used by render
+
+  /* ---------- deterministic RNG ---------- */
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, r) {
+    const c = arr.slice();
+    for (let i = c.length - 1; i > 0; i--) {
+      const j = Math.floor(r() * (i + 1));
+      [c[i], c[j]] = [c[j], c[i]];
+    }
+    return c;
+  }
+
+  /* ---------- size handling ---------- */
+  function updateSizes() {
+    stage.style.perspective = perspective + 'px';
+    const baseArea = (uniformScale * 0.036) * cfg.imageSize;
+    for (const it of items) {
+      const h = baseArea / Math.sqrt(it.aspect);
+      const w = h * it.aspect;
+      it.w = w; it.h = h;
+      it.el.style.width = w.toFixed(2) + 'px';
+      it.el.style.height = h.toFixed(2) + 'px';
+    }
+  }
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      const r = root.getBoundingClientRect();
+      vw = Math.max(280, r.width);
+      vh = Math.max(280, r.height);
+      uniformScale = Math.min(vw, vh);
+      perspective = Math.max(660, Math.min(1120, uniformScale * 1.12));
+      updateSizes();
+    }).observe(root);
+  }
+
+  /* ---------- scroll progress: 0 → 1 while the hero is sticky ---------- */
+  function updateScrollProgress() {
+    const rect = root.getBoundingClientRect();
+    const scrollable = root.offsetHeight - window.innerHeight; // extra scroll room
+    if (scrollable <= 0) { targetProgress = 0; return; }
+    const scrolled = Math.max(0, -rect.top);
+    targetProgress = Math.max(0, Math.min(1, scrolled / scrollable));
+  }
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  window.addEventListener('resize', updateScrollProgress, { passive: true });
+
+  /* ---------- build the cloud of images ---------- */
+  Promise.all(cfg.images.map(async (src) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = src;
+    try { await img.decode(); }
+    catch (_) { await new Promise((r) => { img.onload = r; img.onerror = r; }); }
+    return { src, aspect: (img.naturalWidth || 600) / (img.naturalHeight || 450) };
+  })).then((decoded) => {
+    const count = Math.max(6, Math.round(cfg.count));
+    const r = rng(42071 + count * 17 + Math.round(cfg.spread * 13));
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    const angles = shuffle(
+      Array.from({ length: count }, (_, i) => (i * golden + (r() - 0.5) * 0.28) % (Math.PI * 2)),
+      r
+    );
+    const imgs = shuffle(Array.from({ length: count }, (_, i) => i % decoded.length), r);
+    const spreadF = cfg.spread / 12;
+    const placed = [];
+
+    for (let i = 0; i < count; i++) {
+      const phase = i / count;
+      let best = null, bestScore = -Infinity;
+      for (let c = 0; c < 14; c++) {
+        const rad = (0.16 + Math.pow(r(), 0.78) * 0.56) * spreadF;
+        const th = angles[i] + (r() - 0.5) * 0.34;
+        const bx = Math.cos(th) * rad, by = Math.sin(th) * rad;
+        let minP = Infinity;
+        for (const o of placed) {
+          const dzRaw = Math.abs(phase - o.phase);
+          const score = Math.hypot(bx - o.bx, by - o.by) + Math.min(dzRaw, 1 - dzRaw) * 0.85;
+          if (score < minP) minP = score;
+        }
+        if ((placed.length === 0 ? 1 : minP) > bestScore) {
+          bestScore = placed.length === 0 ? 1 : minP;
+          best = { bx, by };
+        }
+      }
+      placed.push({ phase, bx: best.bx, by: best.by, meta: decoded[imgs[i]] });
+    }
+
+    const frag = document.createDocumentFragment();
+    items = placed.map((s) => {
+      const el = document.createElement('div');
+      el.className = 'df-item';
+      const img = document.createElement('img');
+      img.src = s.meta.src; img.alt = ''; img.decoding = 'async';
+      el.appendChild(img);
+      frag.appendChild(el);
+      return {
+        el, aspect: s.meta.aspect, bx: s.bx, by: s.by,
+        zP: -s.phase,     // start completely behind the camera
+        w: 0, h: 0
+      };
+    });
+    cloud.appendChild(frag);
+    updateSizes();
+    updateScrollProgress();
+
+    /* ---------- render loop ---------- */
+    let last = performance.now();
+
+    function render(dt) {
+      elapsed += dt;
+
+      /* smooth the progress so fast scrolling feels natural */
+      currentProgress += (targetProgress - currentProgress) * Math.min(1, dt * 6);
+
+      /* map scroll progress 0..1 → z position 0..1 (reveal) */
+      const reveal = prefersReduced ? 1 : currentProgress;
+
+      /* gentle background rotation, but tied to scroll progress as well */
+      const dir = cfg.rotationDirection === 'counterclockwise' ? -1 : 1;
+      globalAngle += (cfg.rotationSpeed * 0.0025) * dir * dt * (0.25 + reveal * 0.75);
+
+      const cosA = Math.cos(globalAngle), sinA = Math.sin(globalAngle);
+      const zFar = -(cfg.depth * 18);
+      const zSpan = perspective * 0.88 - zFar;
+
+      for (const it of items) {
+        /* zP is driven entirely by scroll progress, not time */
+        const targetZ = it.zP;               // zP is still the phase (negative)
+        /* map phase (-1..0) to progress-based reveal:
+           when reveal = 0, all items sit at zP ≈ -1 (hidden)
+           when reveal = 1, items occupy their original phase positions */
+        const phase = -targetZ;              // 0..1
+        let zP = phase * reveal;             // now 0 when reveal=0, phase when reveal=1
+
+        /* keep within bounds just in case */
+        if (zP < 0) zP = 0;
+        if (zP > 1) zP = 1;
+
+        if (zP < 0) { it.el.style.opacity = '0'; continue; }
+
+        const z = zFar + zP * zSpan;
+        const rx = (it.bx * cosA - it.by * sinA) * uniformScale - it.w * 0.5;
+        const ry = (it.bx * sinA + it.by * cosA) * uniformScale - it.h * 0.5;
+        it.el.style.transform =
+          'translate3d(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px,' + z.toFixed(2) + 'px)';
+        it.el.style.opacity = (zP < 0.22 ? Math.min(1, zP / 0.22) : 1).toFixed(3);
+      }
+    }
+
+    if (prefersReduced) {
+      /* reduced motion: just show the images in their final positions */
+      currentProgress = 1;
+      render(0);
+      return;
+    }
+
+    (function loop(now) {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+      render(dt);
+      last = now;
+    })(last);
+  });
+})();
+</script>
+</body>
+</html>
