@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+
   
   <style>
     :root {
@@ -389,12 +391,14 @@
        HERO SECTION & CURVED ARC SLIDER
        ========================================= */
     .hero {
-      padding: 130px 24px 60px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      background: var(--bg-light);
-    }
+  padding: 130px 24px 110px; /* extra bottom breathing room for the curved outer cards */
+  text-align: center;
+  position: relative;
+  z-index: 2; /* keeps overflowing cards above the next section */
+  overflow-x: clip; /* prevents horizontal scrollbars without clipping the bottom */
+  overflow-y: visible;
+  background: var(--bg-light);
+}
 
     .hero-title {
       font-size: clamp(2.8rem, 7.6vw, 6.2rem);
@@ -582,7 +586,7 @@
       padding: 70px 24px 90px;
       text-align: center;
       position: relative;
-      background: var(--bg-light);
+      background: transparent; /* avoids covering the bottom of the hero cards */
     }
 
     .radar-rings {
@@ -2277,9 +2281,17 @@
 </head>
 <body>
 
+
+
+  
   <!-- Custom Floating Cursor -->
   <div class="custom-cursor" id="customCursor">Drag</div>
 
+
+
+
+
+  
   <!-- =========================================
        STICKY MORPHING NAVIGATION
        ========================================= -->
@@ -2317,6 +2329,15 @@
     </div>
   </header>
 
+
+
+
+
+
+
+
+
+  
   <!-- =========================================
        HERO SECTION + CURVED ARC SLIDER
        ========================================= -->
@@ -2338,6 +2359,18 @@
     <div class="arc-stage" id="arcStage" aria-label="Resource Preview Carousel"></div>
   </section>
 
+
+
+
+
+
+
+
+
+
+
+
+  
   <!-- =========================================
        INTRO STATEMENT + PLAY REEL
        ========================================= -->
@@ -2377,6 +2410,18 @@
     </div>
   </section>
 
+
+
+
+
+
+
+
+
+
+
+
+  
   <!-- =========================================
        FOUNDERS & LATEST UPDATES BENTO
        ========================================= -->
@@ -2438,6 +2483,16 @@
     </div>
   </section>
 
+
+
+
+
+
+
+
+
+
+  
   <!-- =========================================
        THE PLATFORM / INTERACTIVE VAULT MOCKUP
        ========================================= -->
@@ -2521,6 +2576,12 @@ function initFooterParallax() {
     </div>
   </section>
 
+
+
+
+
+
+  
   <!-- =========================================
        GROWING TOOLKIT — DRAGGABLE ARC CAROUSEL
        ========================================= -->
@@ -2540,6 +2601,14 @@ function initFooterParallax() {
     <div class="toolkit-stage" id="toolkitStage" data-cursor="drag"></div>
   </section>
 
+
+
+
+
+
+
+
+  
   <!-- =========================================
        WHY OSMO + MARQUEE + COMMUNITY/TESTIMONIAL
        ========================================= -->
@@ -2621,6 +2690,19 @@ function initFooterParallax() {
     </div>
   </section>
 
+
+
+
+
+
+
+
+
+
+
+
+
+  
   <!-- =========================================
        DARK PRICING + MADE WITH OSMO SHOWCASE
        ========================================= -->
@@ -2705,6 +2787,22 @@ function initFooterParallax() {
     </div>
   </section>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
   <!-- =========================================
        TRY THE OSMO DEMO VAULT BANNER
        ========================================= -->
@@ -2756,6 +2854,21 @@ function initFooterParallax() {
     </div>
   </section>
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
   <!-- =========================================
        FOOTER + GIANT WORDMARK
        ========================================= -->
@@ -2838,6 +2951,15 @@ function initFooterParallax() {
     </div>
   </footer>
 
+
+
+
+
+
+
+
+
+  
   <!-- Showreel Modal -->
   <div class="modal-backdrop" id="reelModal" aria-hidden="true">
     <div class="modal-box">
@@ -2849,6 +2971,28 @@ function initFooterParallax() {
       </p>
     </div>
   </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
 
   <script>
     /* =========================================
