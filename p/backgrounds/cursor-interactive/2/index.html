@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Dotted Wave Background</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Full-viewport interactive background */
+    #dot-grid-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none; /* Keeps page UI clickable */
+      display: block;
+    }
+
+
+    /* Optional demo hero overlay (remove when integrating) */
+    
+    .hero {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 2rem;
+      cursor: url("https://cdn.prod.website-files.com/6708f85ff3d3cba6aff436fb/671251b239d7aeb290a31ac5_cursor-default%402x.svg")
+      2 0,
+    auto;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.75rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      max-width: 16ch;
+      margin-inline: auto;
+    }
+
+    .hero p {
+      margin-top: 1rem;
+      color: #475569;
+      font-size: 1.05rem;
+    }
+  </style>
+  
+</head>
+<body>
+
+
+
+  <canvas id="dot-grid-bg" aria-hidden="true"></canvas>
+
+
+
+
+
+
+
+
+  <!-- Optional demo content -->
+  <main class="hero">
+    <div>
+      <h1>Search &amp; scrape infrastructure for AI products</h1>
+      <p>Move your cursor across the page to interact with the background.</p>
+    </div>
+  </main>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <script>
+    (() => {
+      const canvas = document.getElementById("dot-grid-bg");
+      const ctx = canvas.getContext("2d", { alpha: false });
+
+      // --- Tunable Configuration ---
+      const CONFIG = {
+        cellSize: 12,           // Distance between grid dots (px)
+        baseDotSize: 2.2,       // Ambient square size (px)
+        activeDotSize: 3.0,     // Cursor-activated square size (px)
+        cursorRadius: 115,      // Radius of cursor wake (px)
+        trailDecay: 1.15,       // Higher = faster fade-out
+        waveSpeed: 0.35,        // Ambient wave drift speed
+        centerClearance: 0.45,  // Softens ambient wave behind center hero (0–1)
+        colors: {
+          bg: "#ffffff",
+          ambient: [59, 130, 246],   // Soft cornflower blue (#3b82f6)
+          trail: [37, 99, 235],      // Rich royal blue (#2563eb)
+          accent: [30, 58, 138],     // Deep navy speckle (#1e3a8a)
+        },
+      };
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let width = 0;
+      let height = 0;
+      let cols = 0;
+      let rows = 0;
+      let trails = new Float32Array(0);
+      let seeds = new Float32Array(0);
+
+      let mouse = { x: -9999, y: -9999, active: false };
+      let prevMouse = { x: -9999, y: -9999 };
+
+      // Deterministic 0..1 hash per grid cell (prevents flickering)
+      function cellHash(c, r) {
+        let n = Math.sin(c * 127.1 + r * 311.7) * 43758.5453123;
+        return n - Math.floor(n);
+      }
+
+      // Smooth, lightweight 2D wave field for organic flowing ribbons
+      function ambientWave(nx, ny, t) {
+        // Domain warp for organic curves
+        const warpX = nx + 0.18 * Math.sin(ny * 3.2 + t * 0.7);
+        const warpY = ny + 0.18 * Math.cos(nx * 2.8 - t * 0.6);
+
+        // Two sweeping diagonal contour bands
+        const band1 = Math.sin((warpX * 2.6 + warpY * 2.1) * Math.PI - t * 0.9);
+        const band2 = Math.cos((warpX * 1.9 - warpY * 2.4) * Math.PI + t * 0.55);
+
+        // Combine and shape into soft ribbons
+        let v = (band1 * 0.6 + band2 * 0.4 + 1) * 0.5;
+        v = Math.pow(Math.max(0, v - 0.32) / 0.68, 1.85);
+
+        // Gently clear the middle so hero text stays crisp
+        const dx = (nx - 0.5) * 1.35;
+        const dy = (ny - 0.5) * 1.35;
+        const distFromCenter = Math.min(1, Math.hypot(dx, dy));
+        const mask = (1 - CONFIG.centerClearance) + CONFIG.centerClearance * Math.pow(distFromCenter, 1.3);
+
+        return v * mask;
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        cols = Math.ceil(width / CONFIG.cellSize) + 1;
+        rows = Math.ceil(height / CONFIG.cellSize) + 1;
+
+        const total = cols * rows;
+        trails = new Float32Array(total);
+        seeds = new Float32Array(total);
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            seeds[r * cols + c] = cellHash(c, r);
+          }
+        }
+      }
+
+      // Stamp cursor energy onto nearby cells (interpolated so fast sweeps stay smooth)
+      function stampTrail(x0, y0, x1, y1) {
+        const dist = Math.hypot(x1 - x0, y1 - y0);
+        const steps = Math.max(1, Math.ceil(dist / (CONFIG.cellSize * 0.75)));
+        const radius = CONFIG.cursorRadius;
+        const rCells = Math.ceil(radius / CONFIG.cellSize);
+
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const cx = x0 + (x1 - x0) * t;
+          const cy = y0 + (y1 - y0) * t;
+
+          const centerCol = Math.floor(cx / CONFIG.cellSize);
+          const centerRow = Math.floor(cy / CONFIG.cellSize);
+
+          const minC = Math.max(0, centerCol - rCells);
+          const maxC = Math.min(cols - 1, centerCol + rCells);
+          const minR = Math.max(0, centerRow - rCells);
+          const maxR = Math.min(rows - 1, centerRow + rCells);
+
+          for (let r = minR; r <= maxR; r++) {
+            const py = r * CONFIG.cellSize;
+            const dy = py - cy;
+            for (let c = minC; c <= maxC; c++) {
+              const px = c * CONFIG.cellSize;
+              const dx = px - cx;
+              const d = Math.hypot(dx, dy);
+
+              if (d < radius) {
+                const idx = r * cols + c;
+                // Organic jitter on the radius edge for a speckled halftone silhouette
+                const jitter = 0.75 + seeds[idx] * 0.5;
+                const falloff = Math.max(0, 1 - (d / (radius * jitter)));
+                const energy = Math.pow(falloff, 1.35);
+                if (energy > trails[idx]) {
+                  trails[idx] = energy;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Pointer & touch listeners on window (canvas has pointer-events: none)
+      window.addEventListener("pointermove", (e) => {
+        const x = e.clientX;
+        const y = e.clientY;
+        if (!mouse.active) {
+          prevMouse.x = x;
+          prevMouse.y = y;
+          mouse.active = true;
+        }
+        stampTrail(prevMouse.x, prevMouse.y, x, y);
+        prevMouse.x = x;
+        prevMouse.y = y;
+        mouse.x = x;
+        mouse.y = y;
+      }, { passive: true });
+
+      window.addEventListener("pointerleave", () => {
+        mouse.active = false;
+      });
+
+      window.addEventListener("resize", resize);
+
+      let lastTime = performance.now();
+      let elapsed = 0;
+
+      function render(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        if (!reducedMotion) {
+          elapsed += dt * CONFIG.waveSpeed;
+        }
+
+        // Clear background
+        ctx.fillStyle = CONFIG.colors.bg;
+        ctx.fillRect(0, 0, width, height);
+
+        const decayFactor = Math.exp(-CONFIG.trailDecay * dt);
+        const [ar, ag, ab] = CONFIG.colors.ambient;
+        const [tr, tg, tb] = CONFIG.colors.trail;
+        const [dr, dg, db] = CONFIG.colors.accent;
+
+        for (let r = 0; r < rows; r++) {
+          const y = r * CONFIG.cellSize;
+          const ny = y / height;
+
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const seed = seeds[idx];
+
+            // Decay trail
+            let trail = trails[idx];
+            if (trail > 0.004) {
+              trail *= decayFactor;
+              trails[idx] = trail;
+            } else {
+              trail = 0;
+              trails[idx] = 0;
+            }
+
+            const x = c * CONFIG.cellSize;
+            const nx = x / width;
+            const wave = ambientWave(nx, ny, elapsed);
+
+            // Halftone dither threshold: creates the crisp speckled pixel look
+            const combined = Math.max(wave * 0.85, trail);
+            if (combined < 0.06 || combined < seed * 0.58) continue;
+
+            // Blend color between ambient blue and deeper cursor trail blue
+            const mix = Math.min(1, trail * 1.4);
+            let R = ar + (tr - ar) * mix;
+            let G = ag + (tg - ag) * mix;
+            let B = ab + (tb - ab) * mix;
+
+            // Occasional darker navy speckles inside the active cursor wake
+            if (trail > 0.45 && seed > 0.72) {
+              R = dr;
+              G = dg;
+              B = db;
+            }
+
+            const alpha = Math.min(0.88, (wave * 0.42) + (trail * 0.72));
+            const size = CONFIG.baseDotSize + (CONFIG.activeDotSize - CONFIG.baseDotSize) * mix;
+            const offset = size * 0.5;
+
+            ctx.fillStyle = `rgba(${R | 0}, ${G | 0}, ${B | 0}, ${alpha.toFixed(3)})`;
+            ctx.fillRect(x - offset, y - offset, size, size);
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      resize();
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
