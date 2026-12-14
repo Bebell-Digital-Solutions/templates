@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Destination Grid Component</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: #ffffff;
+      padding: 32px 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* 4-column asymmetric bento grid */
+    .destination-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 300px;
+      gap: 18px;
+      width: 100%;
+      max-width: 1200px;
+    }
+
+    /* Card container */
+    .destination-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      background-color: #e5e7eb;
+    }
+
+    /* Wide cards span 2 columns */
+    .destination-card.wide {
+      grid-column: span 2;
+    }
+
+    /* Background image */
+    .destination-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* Top-down sliding overlay */
+    .destination-overlay {
+      position: absolute;
+      inset: 0;
+      background-color: rgba(162, 84, 46, 0.78); /* Warm terracotta tint */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      transform: translateY(-100%);
+      transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    .destination-title {
+      color: #ffffff;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Hover & active (touch) states */
+    .destination-card:hover .destination-overlay,
+    .destination-card.is-active .destination-overlay {
+      transform: translateY(0);
+    }
+
+    .destination-card:hover img,
+    .destination-card.is-active img {
+      transform: scale(1.04);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .destination-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-auto-rows: 240px;
+      }
+
+      .destination-card.wide {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .destination-grid {
+        grid-template-columns: 1fr;
+        grid-auto-rows: 220px;
+      }
+
+      .destination-card.wide {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="destination-grid" id="destinationGrid" aria-label="Featured Destinations"></section>
+
+  <script>
+    const destinations = [
+      {
+        title: "Santo Domingo\nD.N.",
+        wide: false,
+        image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80",
+        alt: "Modern residential towers by the coast"
+      },
+      {
+        title: "Las Terrenas",
+        wide: false,
+        image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+        alt: "Tropical beach lined with palm trees"
+      },
+      {
+        title: "La Romana",
+        wide: true,
+        image: "https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80",
+        alt: "Coastal resort and ocean pier"
+      },
+      {
+        title: "Punta Cana",
+        wide: true,
+        image: "https://images.unsplash.com/photo-1590523741831-ab7e8b8f9c7f?auto=format&fit=crop&w=1200&q=80",
+        alt: "White sand beach with turquoise water"
+      },
+      {
+        title: "Cap Cana",
+        wide: false,
+        image: "https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=800&q=80",
+        alt: "Luxury marina with yachts and waterfront villas"
+      },
+      {
+        title: "Santo Domingo\nD.N.",
+        wide: false,
+        image: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80",
+        alt: "City skyline view"
+      }
+    ];
+
+    const grid = document.getElementById("destinationGrid");
+
+    destinations.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = `destination-card${item.wide ? " wide" : ""}`;
+      card.tabIndex = 0;
+
+      const formattedTitle = item.title.replace(/\n/g, "<br>");
+
+      card.innerHTML = `
+        <img src="${item.image}" alt="${item.alt}" loading="lazy" />
+        <div class="destination-overlay">
+          <h3 class="destination-title">${formattedTitle}</h3>
+        </div>
+      `;
+
+      // Touch-friendly toggle so mobile users can also trigger the slide animation
+      card.addEventListener("click", () => {
+        const isActive = card.classList.contains("is-active");
+        document
+          .querySelectorAll(".destination-card.is-active")
+          .forEach((el) => el.classList.remove("is-active"));
+
+        if (!isActive) {
+          card.classList.add("is-active");
+        }
+      });
+
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
