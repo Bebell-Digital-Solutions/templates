@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winter Night Parallax Snow</title>
+    <!-- Tailwind CSS for minimal glassmorphic UI controls -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #1c3140;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Full-viewport sky backdrop */
+        .scene-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #1c3140 0%, #243b4b 45%, #2c4657 78%, #3c5362 100%);
+            transition: background 0.5s ease;
+            overflow: hidden;
+        }
+
+        /* Solid dark mode toggle state */
+        .scene-container.solid-dark {
+            background: #0d151c;
+        }
+
+        /* Heavily blurred winter cabin SVG layer */
+        .blurred-backdrop {
+            position: absolute;
+            /* Oversize slightly so Gaussian blur doesn't show dark vignette edges */
+            inset: -40px;
+            width: calc(100% + 80px);
+            height: calc(100% + 80px);
+            filter: blur(21px);
+            -webkit-filter: blur(21px);
+            transform: scale(1.04);
+            transition: opacity 0.6s ease;
+            pointer-events: none;
+        }
+
+        .scene-container.solid-dark .blurred-backdrop {
+            opacity: 0;
+        }
+
+        /* Snow Canvas layered cleanly above the blurred background */
+        #snowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* Subtle custom range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border: none;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
+            cursor: pointer;
+        }
+
+        /* Glassmorphic panel transition */
+        .control-panel {
+            transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: bottom right;
+        }
+
+        .control-panel.panel-hidden {
+            opacity: 0;
+            transform: translateY(10px) scale(0.95);
+            pointer-events: none;
+        }
+
+        /* Glassmorphic embed modal transitions */
+        .embed-modal {
+            transition: opacity 0.25s ease;
+        }
+
+        .embed-modal.modal-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .embed-modal-card {
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+        }
+
+        .embed-modal.modal-hidden .embed-modal-card {
+            transform: translateY(12px) scale(0.97);
+            opacity: 0;
+        }
+
+        /* Subtle dark scrollbar for code preview */
+        .code-textarea::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .code-textarea::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 8px;
+        }
+
+        .code-textarea::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 8px;
+        }
+
+        .code-textarea::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.55);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Scene Layer -->
+    <div id="sceneContainer" class="scene-container">
+        <!-- SVG Winter Night Cabin Scene (blurred via CSS to create dreamy bokeh backdrop) -->
+        <svg class="blurred-backdrop" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Soft radial glow for the full moon -->
+                <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fffdf4" stop-opacity="0.95" />
+                    <stop offset="45%" stop-color="#e8e5d8" stop-opacity="0.7" />
+                    <stop offset="100%" stop-color="#2c4657" stop-opacity="0" />
+                </radialGradient>
+
+                <!-- Warm amber glow radiating from cabin doorway/window -->
+                <radialGradient id="cabinLightGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#ffdfa3" stop-opacity="0.95" />
+                    <stop offset="40%" stop-color="#f0be7a" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#5a3822" stop-opacity="0" />
+                </radialGradient>
+
+                <!-- Soft atmospheric mist gradient behind trees -->
+                <linearGradient id="snowGroundGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#7c8f9c" />
+                    <stop offset="45%" stop-color="#657886" />
+                    <stop offset="100%" stop-color="#4e616f" />
+                </linearGradient>
+
+                <!-- Distant snowy ridge/trees haze -->
+                <linearGradient id="midHaze" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#3c5463" stop-opacity="0.5" />
+                    <stop offset="100%" stop-color="#223542" stop-opacity="0.85" />
+                </linearGradient>
+            </defs>
+
+            <!-- Soft glowing full moon in upper-left quadrant -->
+            <circle cx="170" cy="195" r="115" fill="url(#moonGlow)" opacity="0.45" />
+            <circle cx="170" cy="195" r="52" fill="#f7f4e6" opacity="0.92" />
+
+            <!-- Soft misty hills / distant snow-covered trees on right -->
+            <ellipse cx="830" cy="610" rx="220" ry="260" fill="#465b68" opacity="0.55" />
+            <ellipse cx="520" cy="640" rx="260" ry="200" fill="#324856" opacity="0.5" />
+
+            <!-- Dark evergreen / pine tree silhouettes (center and right midground) -->
+            <!-- Tall center pine -->
+            <g fill="#1c2a31">
+                <polygon points="455,210 385,480 525,480" />
+                <polygon points="455,340 365,640 545,640" />
+                <polygon points="455,480 350,835 560,835" />
+            </g>
+
+            <!-- Secondary pine slightly left of center -->
+            <g fill="#22333d" opacity="0.85">
+                <polygon points="355,360 300,620 410,620" />
+                <polygon points="355,510 285,820 425,820" />
+            </g>
+
+            <!-- Right-side dark pine cluster -->
+            <g fill="#1d282e">
+                <polygon points="735,470 650,700 820,700" />
+                <polygon points="735,580 620,840 850,840" />
+                <polygon points="940,420 845,760 1035,760" />
+                <polygon points="940,560 825,860 1055,860" />
+            </g>
+
+            <!-- Rustic wooden cabin silhouette in lower-left -->
+            <g id="cabin">
+                <!-- Cabin main body -->
+                <rect x="20" y="620" width="295" height="235" fill="#4b352a" />
+                <!-- Darker shadow side of cabin -->
+                <rect x="210" y="635" width="115" height="220" fill="#3a2a23" />
+
+                <!-- Pitched roof structure -->
+                <polygon points="120,445 -40,655 345,655" fill="#433834" />
+                <!-- Snow-dusted roof cap -->
+                <polygon points="120,445 -25,635 15,645 125,495 310,655 348,645" fill="#7c8f9c" opacity="0.85" />
+
+                <!-- Warm amber glowing doorway and window -->
+                <ellipse cx="165" cy="760" rx="115" ry="95" fill="url(#cabinLightGlow)" />
+                <!-- Glowing doorway -->
+                <rect x="132" y="705" width="66" height="125" rx="8" fill="#f0be7a" />
+                <rect x="144" y="720" width="42" height="95" rx="6" fill="#ffe6b5" opacity="0.85" />
+                <!-- Smaller warm window on left -->
+                <rect x="40" y="705" width="48" height="46" rx="6" fill="#d99a52" opacity="0.8" />
+            </g>
+
+            <!-- Soft grey-blue snowy ground bank across bottom ~15% -->
+            <path d="M -50,845 Q 250,815 550,845 T 1050,835 L 1050,1050 L -50,1050 Z" fill="url(#snowGroundGrad)" />
+            <path d="M -50,895 Q 350,875 700,900 T 1050,885 L 1050,1050 L -50,1050 Z" fill="#5c707e" opacity="0.7" />
+        </svg>
+    </div>
+
+    <!-- Full-Viewport HTML5 Snow Canvas -->
+    <canvas id="snowCanvas" aria-label="Multi-layered 3D parallax snow animation"></canvas>
+
+    <!-- Minimal Unobtrusive Settings Control (Bottom-Right) -->
+    <div class="fixed bottom-5 right-5 z-20 flex flex-col items-end gap-3">
+        <!-- Collapsible Glassmorphic Control Panel -->
+        <div
+            id="controlPanel"
+            class="control-panel panel-hidden w-72 rounded-2xl border border-white/15 bg-slate-900/55 p-4 text-slate-100 shadow-2xl backdrop-blur-xl"
+            role="dialog"
+            aria-label="Snow animation controls"
+        >
+            <div class="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-200">Snow Controls</span>
+                <button
+                    id="resetBtn"
+                    type="button"
+                    class="rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                >
+                    Reset
+                </button>
+            </div>
+
+            <div class="space-y-3.5 text-xs">
+                <!-- Wind Speed -->
+                <div>
+                    <div class="mb-1 flex justify-between text-slate-300">
+                        <label for="windSlider">Wind Speed</label>
+                        <span id="windVal" class="font-medium text-white">1.0x</span>
+                    </div>
+                    <input id="windSlider" type="range" min="-1.5" max="2.5" step="0.1" value="1.0">
+                </div>
+
+                <!-- Snow Density -->
+                <div>
+                    <div class="mb-1 flex justify-between text-slate-300">
+                        <label for="densitySlider">Snow Density</label>
+                        <span id="densityVal" class="font-medium text-white">100%</span>
+                    </div>
+                    <input id="densitySlider" type="range" min="0.25" max="2.0" step="0.05" value="1.0">
+                </div>
+
+                <!-- Fall Speed -->
+                <div>
+                    <div class="mb-1 flex justify-between text-slate-300">
+                        <label for="speedSlider">Fall Speed</label>
+                        <span id="speedVal" class="font-medium text-white">1.0x</span>
+                    </div>
+                    <input id="speedSlider" type="range" min="0.2" max="2.2" step="0.1" value="1.0">
+                </div>
+
+                <!-- Background Mode Toggle -->
+                <div class="flex items-center justify-between pt-1">
+                    <span class="text-slate-300">Blurred Cabin Scene</span>
+                    <button
+                        id="bgToggleBtn"
+                        type="button"
+                        role="switch"
+                        aria-checked="true"
+                        class="relative inline-flex h-5 w-9 items-center rounded-full bg-sky-400/80 transition-colors focus:outline-none"
+                    >
+                        <span
+                            id="bgToggleKnob"
+                            class="inline-block h-3.5 w-3.5 translate-x-4.5 transform rounded-full bg-white shadow transition-transform"
+                            style="transform: translateX(18px);"
+                        ></span>
+                    </button>
+                </div>
+
+                <!-- Get Embed Code Action Button -->
+                <div class="border-t border-white/10 pt-3">
+                    <button
+                        id="openEmbedBtn"
+                        type="button"
+                        class="flex w-full items-center justify-center gap-2 rounded-xl border border-sky-300/25 bg-sky-400/20 px-3 py-2 text-xs font-semibold text-sky-100 shadow-sm transition hover:bg-sky-400/30 hover:text-white active:scale-[0.98]"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="16 18 22 12 16 6"></polyline>
+                            <polyline points="8 6 2 12 8 18"></polyline>
+                        </svg>
+                        <span>Get Embed Code</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subtle Translucent Floating Action Buttons -->
+        <div class="flex items-center gap-2">
+            <button
+                id="quickCodeBtn"
+                type="button"
+                aria-label="Get embed code"
+                title="Get Embed Code"
+                class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-slate-900/35 text-white/70 shadow-lg backdrop-blur-md transition duration-200 hover:bg-slate-900/55 hover:text-white active:scale-95"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+            </button>
+
+            <button
+                id="settingsToggle"
+                type="button"
+                aria-label="Toggle snow settings"
+                aria-expanded="false"
+                title="Snow Settings"
+                class="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-slate-900/35 text-white/70 shadow-lg backdrop-blur-md transition duration-200 hover:bg-slate-900/55 hover:text-white active:scale-95"
+            >
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Live Embed Code Generator Modal -->
+    <div
+        id="embedModal"
+        class="embed-modal modal-hidden fixed inset-0 z-30 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="embedModalTitle"
+    >
+        <div class="embed-modal-card flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-slate-900/80 text-slate-100 shadow-2xl backdrop-blur-2xl">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between border-b border-white/10 px-5 py-4">
+                <div>
+                    <h2 id="embedModalTitle" class="text-sm font-semibold text-white">Get Embed Code</h2>
+                    <p id="embedModeHint" class="mt-0.5 text-xs text-slate-400">Paste right before &lt;/body&gt; on any webpage. Clicks pass right through.</p>
+                </div>
+                <button
+                    id="closeEmbedModal"
+                    type="button"
+                    aria-label="Close modal"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-white/10 hover:text-white"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="flex flex-1 flex-col gap-3.5 overflow-y-auto p-5">
+                <!-- Export Mode Segmented Toggle -->
+                <div class="grid grid-cols-1 gap-1.5 rounded-xl border border-white/10 bg-slate-950/50 p-1 sm:grid-cols-2">
+                    <button
+                        id="modeOverlayBtn"
+                        type="button"
+                        class="rounded-lg bg-sky-400/25 px-3 py-2 text-xs font-medium text-white shadow-sm transition"
+                    >
+                        Transparent Overlay (For 3rd-Party Sites)
+                    </button>
+                    <button
+                        id="modeStandaloneBtn"
+                        type="button"
+                        class="rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200"
+                    >
+                        Full Standalone Page
+                    </button>
+                </div>
+
+                <!-- Baked-in Settings Summary Badge Bar -->
+                <div id="embedBadges" class="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-300">
+                        Wind: <strong id="badgeWind" class="font-semibold text-white">1.0x</strong>
+                    </span>
+                    <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-300">
+                        Density: <strong id="badgeDensity" class="font-semibold text-white">100%</strong>
+                    </span>
+                    <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-300">
+                        Fall Speed: <strong id="badgeSpeed" class="font-semibold text-white">1.0x</strong>
+                    </span>
+                    <span class="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-slate-300">
+                        Background: <strong id="badgeBg" class="font-semibold text-white">Transparent Overlay</strong>
+                    </span>
+                </div>
+
+                <!-- Read-Only Generated Code Box -->
+                <div class="relative flex-1">
+                    <textarea
+                        id="embedCodeArea"
+                        readonly
+                        spellcheck="false"
+                        aria-label="Generated HTML embed code"
+                        class="code-textarea h-64 w-full resize-none rounded-xl border border-white/10 bg-slate-950/80 p-3.5 font-mono text-[11px] leading-relaxed text-sky-100/90 outline-none focus:border-sky-400/40 sm:h-72"
+                    ></textarea>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-slate-950/30 px-5 py-3.5">
+                <button
+                    id="downloadCodeBtn"
+                    type="button"
+                    class="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:bg-white/10 hover:text-white active:scale-95"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Download .html</span>
+                </button>
+
+                <button
+                    id="copyCodeBtn"
+                    type="button"
+                    class="flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 active:scale-95"
+                >
+                    <svg id="copyIcon" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="copyBtnText">Copy Code</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Multi-Layered 3D Parallax Snow Engine
+         * -------------------------------------
+         * Renders 3 distinct depth-of-field layers (background specks, midground flakes,
+         * and foreground out-of-focus bokeh circles) using pre-rendered offscreen
+         * radial-gradient sprites for locked 60fps performance.
+         */
+        (function () {
+            const canvas = document.getElementById('snowCanvas');
+            const ctx = canvas.getContext('2d', { alpha: true });
+
+            // Viewport state
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            // Live adjustable parameters
+            const settings = {
+                windMultiplier: 1.0,
+                densityMultiplier: 1.0,
+                speedMultiplier: 1.0,
+                showCabinBg: true
+            };
+
+            // Base total snowflake count at 100% density on a standard desktop viewport
+            const BASE_PARTICLE_COUNT = 320;
+            const particles = [];
+
+            /**
+             * Pre-renders soft radial-gradient snowflake sprites onto offscreen canvases
+             * so drawImage() runs at a smooth 60fps without per-frame shadowBlur overhead.
+             */
+            function createSprite(type) {
+                const size = type === 'bokeh' ? 128 : (type === 'soft' ? 48 : 24);
+                const off = document.createElement('canvas');
+                off.width = size;
+                off.height = size;
+                const octx = off.getContext('2d');
+                const half = size / 2;
+                const grad = octx.createRadialGradient(half, half, 0, half, half, half);
+
+                if (type === 'crisp') {
+                    grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+                    grad.addColorStop(0.55, 'rgba(255, 255, 255, 0.9)');
+                    grad.addColorStop(0.85, 'rgba(235, 246, 255, 0.3)');
+                    grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+                } else if (type === 'soft') {
+                    grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+                    grad.addColorStop(0.4, 'rgba(255, 255, 255, 0.92)');
+                    grad.addColorStop(0.75, 'rgba(240, 248, 255, 0.35)');
+                    grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+                } else {
+                    grad.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+                    grad.addColorStop(0.28, 'rgba(255, 255, 255, 0.95)');
+                    grad.addColorStop(0.52, 'rgba(245, 250, 255, 0.55)');
+                    grad.addColorStop(0.78, 'rgba(230, 242, 255, 0.18)');
+                    grad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+                }
+
+                octx.fillStyle = grad;
+                octx.fillRect(0, 0, size, size);
+                return off;
+            }
+
+            const sprites = {
+                crisp: createSprite('crisp'),
+                soft: createSprite('soft'),
+                bokeh: createSprite('bokeh')
+            };
+
+            function rand(min, max) {
+                return min + Math.random() * (max - min);
+            }
+
+            /**
+             * Creates an independent snowflake with continuous depth (z), individualized
+             * velocity, and dual-harmonic horizontal sway so flakes never move in groups.
+             */
+            function createParticle() {
+                const z = 0.15 + 0.85 * Math.pow(Math.random(), 2.35);
+                let radius;
+                let sprite;
+
+                if (z < 0.48) {
+                    const t1 = (z - 0.15) / 0.33;
+                    radius = (0.75 + t1 * 1.15) * rand(0.82, 1.18);
+                    sprite = sprites.crisp;
+                } else if (z < 0.84) {
+                    const t2 = (z - 0.48) / 0.36;
+                    radius = (2.0 + t2 * 2.4) * rand(0.82, 1.2);
+                    sprite = sprites.soft;
+                } else {
+                    const t3 = (z - 0.84) / 0.16;
+                    radius = (8.5 + t3 * 9.5) * rand(0.85, 1.18);
+                    sprite = sprites.bokeh;
+                }
+
+                const opacity = Math.min(0.98, Math.max(0.28, (0.32 + z * 0.65) * rand(0.82, 1.15)));
+                const baseVy = 16 + Math.pow(z, 1.35) * 105;
+                const vy = baseVy * rand(0.76, 1.28);
+                const vx = vy * rand(0.36, 0.47) + rand(-4, 4);
+
+                return {
+                    z,
+                    x: rand(0, width),
+                    y: rand(0, height),
+                    radius,
+                    opacity,
+                    vy,
+                    vx,
+                    swayAmp: (3 + z * 16) * rand(0.65, 1.4),
+                    swayFreq: rand(0.32, 1.15),
+                    swayPhase: rand(0, Math.PI * 2),
+                    wobbleAmp: (1.2 + z * 6.5) * rand(0.5, 1.45),
+                    wobbleFreq: rand(0.85, 2.1),
+                    wobblePhase: rand(0, Math.PI * 2),
+                    sprite
+                };
+            }
+
+            /**
+             * Refreshes sway phases and slight speed variance whenever a flake respawns.
+             */
+            function refreshMotion(p) {
+                p.swayPhase = rand(0, Math.PI * 2);
+                p.wobblePhase = rand(0, Math.PI * 2);
+                const baseVy = 16 + Math.pow(p.z, 1.35) * 105;
+                p.vy = baseVy * rand(0.76, 1.28);
+                p.vx = p.vy * rand(0.36, 0.47) + rand(-4, 4);
+            }
+
+            /**
+             * Adjusts active particle count to match viewport size and density slider.
+             */
+            function syncParticleCounts() {
+                const areaScale = Math.max(0.65, Math.min(1.35, (width * height) / (1280 * 800)));
+                const target = Math.max(20, Math.round(BASE_PARTICLE_COUNT * settings.densityMultiplier * areaScale));
+
+                if (particles.length < target) {
+                    for (let i = particles.length; i < target; i++) {
+                        particles.push(createParticle());
+                    }
+                    // Sort back-to-front so foreground bokeh softly overlaps distant specks
+                    particles.sort((a, b) => a.z - b.z);
+                } else if (particles.length > target) {
+                    while (particles.length > target) {
+                        particles.splice(Math.floor(Math.random() * particles.length), 1);
+                    }
+                }
+            }
+
+            /**
+             * Resizes the canvas with devicePixelRatio scaling and syncs particle count.
+             */
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                canvas.width = Math.floor(width * dpr);
+                canvas.height = Math.floor(height * dpr);
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                syncParticleCounts();
+            }
+
+            let lastTime = 0;
+            let elapsed = 0;
+
+            /**
+             * Main 60fps animation loop.
+             */
+            function animate(ts) {
+                if (!lastTime) lastTime = ts;
+                const dt = Math.min((ts - lastTime) / 1000, 0.05);
+                lastTime = ts;
+                elapsed += dt;
+
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    const sway = Math.cos(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp;
+                    const wobble = Math.sin(elapsed * p.wobbleFreq + p.wobblePhase) * p.wobbleAmp;
+
+                    p.x += (p.vx * settings.windMultiplier + sway + wobble) * dt;
+                    p.y += (p.vy * settings.speedMultiplier) * dt;
+
+                    const pad = p.radius * 1.4;
+                    if (p.y > height + pad) {
+                        p.y = -pad;
+                        p.x = rand(-pad, width + pad);
+                        refreshMotion(p);
+                    } else if (p.y < -pad) {
+                        p.y = height + pad;
+                        p.x = rand(-pad, width + pad);
+                        refreshMotion(p);
+                    } else if (p.x > width + pad) {
+                        p.x = -pad;
+                        p.y = rand(-pad, height + pad);
+                        refreshMotion(p);
+                    } else if (p.x < -pad) {
+                        p.x = width + pad;
+                        p.y = rand(-pad, height + pad);
+                        refreshMotion(p);
+                    }
+
+                    const drawSize = p.radius * 2;
+                    ctx.globalAlpha = p.opacity;
+                    ctx.drawImage(p.sprite, p.x - p.radius, p.y - p.radius, drawSize, drawSize);
+                }
+
+                ctx.globalAlpha = 1.0;
+                requestAnimationFrame(animate);
+            }
+
+            /**
+             * Builds a 100% self-contained, zero-dependency HTML/CSS/JS snippet
+             * with the user's exact current editor settings baked into CONFIG.
+             */
+            function generateSnowEngineScript(canvasId) {
+                const configObj = {
+                    windSpeed: Number(settings.windMultiplier.toFixed(2)),
+                    density: Number(settings.densityMultiplier.toFixed(2)),
+                    fallSpeed: Number(settings.speedMultiplier.toFixed(2)),
+                    backgroundMode: settings.showCabinBg ? 'winter-cabin' : 'dark-solid'
+                };
+
+                return [
+                    '<script>',
+                    '(function () {',
+                    '  var CONFIG = ' + JSON.stringify(configObj, null, 2).replace(/\n/g, '\n  ') + ';',
+                    '  var BASE_PARTICLE_COUNT = 320;',
+                    '  var canvas = document.getElementById("' + canvasId + '");',
+                    '  if (!canvas) return;',
+                    '  var ctx = canvas.getContext("2d", { alpha: true });',
+                    '  var width = window.innerWidth;',
+                    '  var height = window.innerHeight;',
+                    '  var dpr = Math.min(window.devicePixelRatio || 1, 2);',
+                    '  var particles = [];',
+                    '',
+                    '  function createSprite(type) {',
+                    '    var size = type === "bokeh" ? 128 : (type === "soft" ? 48 : 24);',
+                    '    var off = document.createElement("canvas");',
+                    '    off.width = size;',
+                    '    off.height = size;',
+                    '    var octx = off.getContext("2d");',
+                    '    var half = size / 2;',
+                    '    var grad = octx.createRadialGradient(half, half, 0, half, half, half);',
+                    '    if (type === "crisp") {',
+                    '      grad.addColorStop(0.0, "rgba(255,255,255,1.0)");',
+                    '      grad.addColorStop(0.55, "rgba(255,255,255,0.9)");',
+                    '      grad.addColorStop(0.85, "rgba(235,246,255,0.3)");',
+                    '      grad.addColorStop(1.0, "rgba(255,255,255,0.0)");',
+                    '    } else if (type === "soft") {',
+                    '      grad.addColorStop(0.0, "rgba(255,255,255,1.0)");',
+                    '      grad.addColorStop(0.4, "rgba(255,255,255,0.92)");',
+                    '      grad.addColorStop(0.75, "rgba(240,248,255,0.35)");',
+                    '      grad.addColorStop(1.0, "rgba(255,255,255,0.0)");',
+                    '    } else {',
+                    '      grad.addColorStop(0.0, "rgba(255,255,255,1.0)");',
+                    '      grad.addColorStop(0.28, "rgba(255,255,255,0.95)");',
+                    '      grad.addColorStop(0.52, "rgba(245,250,255,0.55)");',
+                    '      grad.addColorStop(0.78, "rgba(230,242,255,0.18)");',
+                    '      grad.addColorStop(1.0, "rgba(255,255,255,0.0)");',
+                    '    }',
+                    '    octx.fillStyle = grad;',
+                    '    octx.fillRect(0, 0, size, size);',
+                    '    return off;',
+                    '  }',
+                    '',
+                    '  var sprites = {',
+                    '    crisp: createSprite("crisp"),',
+                    '    soft: createSprite("soft"),',
+                    '    bokeh: createSprite("bokeh")',
+                    '  };',
+                    '',
+                    '  function rand(min, max) {',
+                    '    return min + Math.random() * (max - min);',
+                    '  }',
+                    '',
+                    '  function createParticle() {',
+                    '    var z = 0.15 + 0.85 * Math.pow(Math.random(), 2.35);',
+                    '    var radius, sprite;',
+                    '    if (z < 0.48) {',
+                    '      var t1 = (z - 0.15) / 0.33;',
+                    '      radius = (0.75 + t1 * 1.15) * rand(0.82, 1.18);',
+                    '      sprite = sprites.crisp;',
+                    '    } else if (z < 0.84) {',
+                    '      var t2 = (z - 0.48) / 0.36;',
+                    '      radius = (2.0 + t2 * 2.4) * rand(0.82, 1.2);',
+                    '      sprite = sprites.soft;',
+                    '    } else {',
+                    '      var t3 = (z - 0.84) / 0.16;',
+                    '      radius = (8.5 + t3 * 9.5) * rand(0.85, 1.18);',
+                    '      sprite = sprites.bokeh;',
+                    '    }',
+                    '    var opacity = Math.min(0.98, Math.max(0.28, (0.32 + z * 0.65) * rand(0.82, 1.15)));',
+                    '    var baseVy = 16 + Math.pow(z, 1.35) * 105;',
+                    '    var vy = baseVy * rand(0.76, 1.28);',
+                    '    var vx = vy * rand(0.36, 0.47) + rand(-4, 4);',
+                    '    return {',
+                    '      z: z, x: rand(0, width), y: rand(0, height),',
+                    '      radius: radius, opacity: opacity, vy: vy, vx: vx,',
+                    '      swayAmp: (3 + z * 16) * rand(0.65, 1.4),',
+                    '      swayFreq: rand(0.32, 1.15), swayPhase: rand(0, Math.PI * 2),',
+                    '      wobbleAmp: (1.2 + z * 6.5) * rand(0.5, 1.45),',
+                    '      wobbleFreq: rand(0.85, 2.1), wobblePhase: rand(0, Math.PI * 2),',
+                    '      sprite: sprite',
+                    '    };',
+                    '  }',
+                    '',
+                    '  function refreshMotion(p) {',
+                    '    p.swayPhase = rand(0, Math.PI * 2);',
+                    '    p.wobblePhase = rand(0, Math.PI * 2);',
+                    '    var baseVy = 16 + Math.pow(p.z, 1.35) * 105;',
+                    '    p.vy = baseVy * rand(0.76, 1.28);',
+                    '    p.vx = p.vy * rand(0.36, 0.47) + rand(-4, 4);',
+                    '  }',
+                    '',
+                    '  function syncParticles() {',
+                    '    var areaScale = Math.max(0.65, Math.min(1.35, (width * height) / (1280 * 800)));',
+                    '    var target = Math.max(20, Math.round(BASE_PARTICLE_COUNT * CONFIG.density * areaScale));',
+                    '    if (particles.length < target) {',
+                    '      for (var i = particles.length; i < target; i++) particles.push(createParticle());',
+                    '      particles.sort(function (a, b) { return a.z - b.z; });',
+                    '    } else if (particles.length > target) {',
+                    '      while (particles.length > target) {',
+                    '        particles.splice(Math.floor(Math.random() * particles.length), 1);',
+                    '      }',
+                    '    }',
+                    '  }',
+                    '',
+                    '  function resize() {',
+                    '    width = window.innerWidth;',
+                    '    height = window.innerHeight;',
+                    '    dpr = Math.min(window.devicePixelRatio || 1, 2);',
+                    '    canvas.width = Math.floor(width * dpr);',
+                    '    canvas.height = Math.floor(height * dpr);',
+                    '    canvas.style.width = width + "px";',
+                    '    canvas.style.height = height + "px";',
+                    '    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);',
+                    '    syncParticles();',
+                    '  }',
+                    '',
+                    '  var lastTime = 0, elapsed = 0;',
+                    '  function animate(ts) {',
+                    '    if (!lastTime) lastTime = ts;',
+                    '    var dt = Math.min((ts - lastTime) / 1000, 0.05);',
+                    '    lastTime = ts;',
+                    '    elapsed += dt;',
+                    '    ctx.clearRect(0, 0, width, height);',
+                    '    for (var i = 0; i < particles.length; i++) {',
+                    '      var p = particles[i];',
+                    '      var sway = Math.cos(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp;',
+                    '      var wobble = Math.sin(elapsed * p.wobbleFreq + p.wobblePhase) * p.wobbleAmp;',
+                    '      p.x += (p.vx * CONFIG.windSpeed + sway + wobble) * dt;',
+                    '      p.y += (p.vy * CONFIG.fallSpeed) * dt;',
+                    '      var pad = p.radius * 1.4;',
+                    '      if (p.y > height + pad) { p.y = -pad; p.x = rand(-pad, width + pad); refreshMotion(p); }',
+                    '      else if (p.y < -pad) { p.y = height + pad; p.x = rand(-pad, width + pad); refreshMotion(p); }',
+                    '      else if (p.x > width + pad) { p.x = -pad; p.y = rand(-pad, height + pad); refreshMotion(p); }',
+                    '      else if (p.x < -pad) { p.x = width + pad; p.y = rand(-pad, height + pad); refreshMotion(p); }',
+                    '      var drawSize = p.radius * 2;',
+                    '      ctx.globalAlpha = p.opacity;',
+                    '      ctx.drawImage(p.sprite, p.x - p.radius, p.y - p.radius, drawSize, drawSize);',
+                    '    }',
+                    '    ctx.globalAlpha = 1.0;',
+                    '    requestAnimationFrame(animate);',
+                    '  }',
+                    '',
+                    '  resize();',
+                    '  window.addEventListener("resize", resize);',
+                    '  requestAnimationFrame(animate);',
+                    '})();',
+                    '<\/script>'
+                ].join('\n');
+            }
+
+            /**
+             * Generates either a lightweight Transparent Overlay snippet for 3rd-party sites
+             * or a complete Full Standalone HTML Page with the selected background.
+             */
+            function generateEmbedCode(mode) {
+                if (mode === 'overlay') {
+                    return [
+                        '<!-- Winter Parallax Snow Overlay (Paste before </body>) -->',
+                        '<canvas id="winter-snow-overlay" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;"></canvas>',
+                        generateSnowEngineScript('winter-snow-overlay')
+                    ].join('\n');
+                }
+
+                // Standalone full HTML document
+                const svgEl = document.querySelector('.blurred-backdrop');
+                const svgMarkup = svgEl ? svgEl.outerHTML : '';
+                const bgCss = settings.showCabinBg
+                    ? 'background: linear-gradient(180deg, #1c3140 0%, #243b4b 45%, #2c4657 78%, #3c5362 100%);'
+                    : 'background: #0d151c;';
+
+                const backdropHtml = settings.showCabinBg
+                    ? '  <div class="scene-container">\n    ' + svgMarkup + '\n  </div>\n'
+                    : '  <div class="scene-container"></div>\n';
+
+                return [
+                    '<!DOCTYPE html>',
+                    '<html lang="en">',
+                    '<head>',
+                    '  <meta charset="UTF-8">',
+                    '  <meta name="viewport" content="width=device-width, initial-scale=1.0">',
+                    '  <title>Winter Night Parallax Snow</title>',
+                    '  <style>',
+                    '    * { box-sizing: border-box; margin: 0; padding: 0; }',
+                    '    html, body { width: 100%; height: 100%; overflow: hidden; background: #0d151c; }',
+                    '    .scene-container { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: hidden; ' + bgCss + ' }',
+                    '    .blurred-backdrop { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); filter: blur(21px); -webkit-filter: blur(21px); transform: scale(1.04); pointer-events: none; }',
+                    '    #winter-snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 10; }',
+                    '  </style>',
+                    '</head>',
+                    '<body>',
+                    backdropHtml + '  <canvas id="winter-snow-canvas" aria-hidden="true"></canvas>',
+                    generateSnowEngineScript('winter-snow-canvas'),
+                    '</body>',
+                    '</html>'
+                ].join('\n');
+            }
+
+            /**
+             * Wire up minimal glassmorphic UI controls and the Embed Code Modal.
+             */
+            function initControls() {
+                const settingsToggle = document.getElementById('settingsToggle');
+                const quickCodeBtn = document.getElementById('quickCodeBtn');
+                const openEmbedBtn = document.getElementById('openEmbedBtn');
+                const controlPanel = document.getElementById('controlPanel');
+                const sceneContainer = document.getElementById('sceneContainer');
+
+                const windSlider = document.getElementById('windSlider');
+                const densitySlider = document.getElementById('densitySlider');
+                const speedSlider = document.getElementById('speedSlider');
+
+                const windVal = document.getElementById('windVal');
+                const densityVal = document.getElementById('densityVal');
+                const speedVal = document.getElementById('speedVal');
+
+                const bgToggleBtn = document.getElementById('bgToggleBtn');
+                const bgToggleKnob = document.getElementById('bgToggleKnob');
+                const resetBtn = document.getElementById('resetBtn');
+
+                // Embed modal elements
+                const embedModal = document.getElementById('embedModal');
+                const closeEmbedModal = document.getElementById('closeEmbedModal');
+                const modeOverlayBtn = document.getElementById('modeOverlayBtn');
+                const modeStandaloneBtn = document.getElementById('modeStandaloneBtn');
+                const embedModeHint = document.getElementById('embedModeHint');
+                const embedCodeArea = document.getElementById('embedCodeArea');
+                const badgeWind = document.getElementById('badgeWind');
+                const badgeDensity = document.getElementById('badgeDensity');
+                const badgeSpeed = document.getElementById('badgeSpeed');
+                const badgeBg = document.getElementById('badgeBg');
+                const copyCodeBtn = document.getElementById('copyCodeBtn');
+                const copyBtnText = document.getElementById('copyBtnText');
+                const downloadCodeBtn = document.getElementById('downloadCodeBtn');
+
+                let panelOpen = false;
+                let modalOpen = false;
+                let exportMode = 'overlay'; // 'overlay' | 'standalone'
+                let copyResetTimer = null;
+
+                function setPanelState(open) {
+                    panelOpen = open;
+                    controlPanel.classList.toggle('panel-hidden', !panelOpen);
+                    settingsToggle.setAttribute('aria-expanded', String(panelOpen));
+                }
+
+                function refreshEmbedModal() {
+                    // Update baked-in summary badges
+                    badgeWind.textContent = settings.windMultiplier.toFixed(1) + 'x';
+                    badgeDensity.textContent = Math.round(settings.densityMultiplier * 100) + '%';
+                    badgeSpeed.textContent = settings.speedMultiplier.toFixed(1) + 'x';
+
+                    if (exportMode === 'overlay') {
+                        badgeBg.textContent = 'Transparent Overlay';
+                        embedModeHint.textContent = 'Paste right before </body> on any webpage. Clicks pass right through.';
+                        modeOverlayBtn.className = 'rounded-lg bg-sky-400/25 px-3 py-2 text-xs font-medium text-white shadow-sm transition';
+                        modeStandaloneBtn.className = 'rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200';
+                    } else {
+                        badgeBg.textContent = settings.showCabinBg ? 'Blurred Cabin Scene' : 'Solid Dark';
+                        embedModeHint.textContent = 'Complete standalone HTML document with your selected background and snow engine.';
+                        modeStandaloneBtn.className = 'rounded-lg bg-sky-400/25 px-3 py-2 text-xs font-medium text-white shadow-sm transition';
+                        modeOverlayBtn.className = 'rounded-lg px-3 py-2 text-xs font-medium text-slate-400 transition hover:text-slate-200';
+                    }
+
+                    embedCodeArea.value = generateEmbedCode(exportMode);
+                }
+
+                function openModal() {
+                    setPanelState(false);
+                    modalOpen = true;
+                    refreshEmbedModal();
+                    embedModal.classList.remove('modal-hidden');
+                }
+
+                function closeModal() {
+                    modalOpen = false;
+                    embedModal.classList.add('modal-hidden');
+                }
+
+                settingsToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setPanelState(!panelOpen);
+                });
+
+                quickCodeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openModal();
+                });
+
+                openEmbedBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openModal();
+                });
+
+                closeEmbedModal.addEventListener('click', closeModal);
+
+                embedModal.addEventListener('click', (e) => {
+                    if (e.target === embedModal) closeModal();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && modalOpen) closeModal();
+                });
+
+                modeOverlayBtn.addEventListener('click', () => {
+                    exportMode = 'overlay';
+                    refreshEmbedModal();
+                });
+
+                modeStandaloneBtn.addEventListener('click', () => {
+                    exportMode = 'standalone';
+                    refreshEmbedModal();
+                });
+
+                // Copy to clipboard with iframe-safe execCommand fallback
+                copyCodeBtn.addEventListener('click', async () => {
+                    const code = embedCodeArea.value;
+                    let copied = false;
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        try {
+                            await navigator.clipboard.writeText(code);
+                            copied = true;
+                        } catch (_) {
+                            copied = false;
+                        }
+                    }
+
+                    if (!copied) {
+                        embedCodeArea.focus();
+                        embedCodeArea.select();
+                        embedCodeArea.setSelectionRange(0, code.length);
+                        try {
+                            document.execCommand('copy');
+                        } catch (_) {}
+                    }
+
+                    copyBtnText.textContent = 'Copied!';
+                    copyCodeBtn.classList.remove('bg-sky-500', 'hover:bg-sky-400');
+                    copyCodeBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-400');
+
+                    if (copyResetTimer) clearTimeout(copyResetTimer);
+                    copyResetTimer = setTimeout(() => {
+                        copyBtnText.textContent = 'Copy Code';
+                        copyCodeBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400');
+                        copyCodeBtn.classList.add('bg-sky-500', 'hover:bg-sky-400');
+                    }, 1800);
+                });
+
+                // Download generated code as .html file
+                downloadCodeBtn.addEventListener('click', () => {
+                    const code = embedCodeArea.value;
+                    const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = exportMode === 'overlay' ? 'winter-snow-overlay.html' : 'winter-snow-scene.html';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                });
+
+                // Close panel when clicking outside
+                document.addEventListener('click', (e) => {
+                    if (panelOpen && !controlPanel.contains(e.target) && !settingsToggle.contains(e.target)) {
+                        setPanelState(false);
+                    }
+                });
+
+                windSlider.addEventListener('input', () => {
+                    settings.windMultiplier = parseFloat(windSlider.value);
+                    windVal.textContent = settings.windMultiplier.toFixed(1) + 'x';
+                });
+
+                densitySlider.addEventListener('input', () => {
+                    settings.densityMultiplier = parseFloat(densitySlider.value);
+                    densityVal.textContent = Math.round(settings.densityMultiplier * 100) + '%';
+                    syncParticleCounts();
+                });
+
+                speedSlider.addEventListener('input', () => {
+                    settings.speedMultiplier = parseFloat(speedSlider.value);
+                    speedVal.textContent = settings.speedMultiplier.toFixed(1) + 'x';
+                });
+
+                function updateBgToggleUI() {
+                    sceneContainer.classList.toggle('solid-dark', !settings.showCabinBg);
+                    bgToggleBtn.setAttribute('aria-checked', String(settings.showCabinBg));
+                    if (settings.showCabinBg) {
+                        bgToggleBtn.classList.add('bg-sky-400/80');
+                        bgToggleBtn.classList.remove('bg-white/20');
+                        bgToggleKnob.style.transform = 'translateX(18px)';
+                    } else {
+                        bgToggleBtn.classList.remove('bg-sky-400/80');
+                        bgToggleBtn.classList.add('bg-white/20');
+                        bgToggleKnob.style.transform = 'translateX(2px)';
+                    }
+                }
+
+                bgToggleBtn.addEventListener('click', () => {
+                    settings.showCabinBg = !settings.showCabinBg;
+                    updateBgToggleUI();
+                });
+
+                resetBtn.addEventListener('click', () => {
+                    settings.windMultiplier = 1.0;
+                    settings.densityMultiplier = 1.0;
+                    settings.speedMultiplier = 1.0;
+                    settings.showCabinBg = true;
+
+                    windSlider.value = '1.0';
+                    densitySlider.value = '1.0';
+                    speedSlider.value = '1.0';
+
+                    windVal.textContent = '1.0x';
+                    densityVal.textContent = '100%';
+                    speedVal.textContent = '1.0x';
+
+                    updateBgToggleUI();
+                    syncParticleCounts();
+                });
+            }
+
+            // Initialize on window load
+            window.addEventListener('load', () => {
+                resizeCanvas();
+                initControls();
+                requestAnimationFrame(animate);
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        })();
+    </script>
+</body>
+</html>
