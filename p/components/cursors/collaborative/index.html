@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link href='https://fonts.googleapis.com/css?family=Playfair Display SC' rel='stylesheet'>
+<style>
+
+
+
+/* Hide the default cursor across the site */
+html, body, a, button, input, select, textarea {
+  cursor: none !important;
+}
+
+
+
+/* Custom Select box */
+::selection {
+  background-color: #F372A8;
+  color: #000000;
+}
+
+::-moz-selection {
+  background-color: #F372A8;
+  color: #000000;
+}
+
+#bebell-selection-box {
+  position: fixed;
+  z-index: 999998; /* Just below the cursor */
+  pointer-events: none;
+  display: none;
+  background-color: rgba(243, 114, 168, 0.2); /* Translucent pink fill */
+  border: 1.5px solid #F372A8;               /* Solid pink border */
+  border-radius: 2px;
+}
+
+/* Prevents accidental blue/text highlighting while drawing a box */
+body.is-dragging-box {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Select box */
+
+
+
+
+
+#bebell-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 999999;
+  pointer-events: none; /* Ensures clicks pass through to elements underneath */
+  display: flex;
+  align-items: flex-start;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  will-change: transform;
+}
+
+#bebell-cursor.is-visible {
+  opacity: 1;
+}
+
+.cursor-arrow {
+  display: block;
+  /* Offsets the SVG so the exact arrow tip (3, 3) aligns with the mouse hotspot */
+  transform: translate(-3px, -3px);
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.25));
+  transition: transform 0.12s ease;
+}
+
+.cursor-label {
+  margin-top: 18px;
+  margin-left: -4px;
+  padding: 5px 14px;
+  background-color: #F372A8; /* Reference pink */
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  border-radius: 9999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Optional subtle click feedback */
+#bebell-cursor.is-clicking .cursor-arrow {
+  transform: translate(-3px, -3px) scale(0.9);
+}
+
+/* Restore normal behavior on mobile/touch screens */
+@media (hover: none), (pointer: coarse) {
+  html, body, a, button, input, select, textarea {
+    cursor: auto !important;
+  }
+  #bebell-cursor {
+    display: none !important;
+  }
+}
+
+
+
+
+</style>
+</head>
+<body>
+
+
+
+<div id="bebell-cursor" aria-hidden="true">
+  <!-- Outlined curved arrow matching the reference -->
+  <svg class="cursor-arrow" width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path
+      d="M3 3L26 9.5Q15 13.5 14.5 25Z"
+      fill="#111111"
+      stroke="#FFFFFF"
+      stroke-width="2.6"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    />
+  </svg>
+
+  <!-- Pink pill label -->
+  <span class="cursor-label">Bebell</span>
+</div>
+
+
+<div id="bebell-selection-box" aria-hidden="true"></div>
+
+
+<h1>
+Bebell Digital Solutions
+</h1>
+
+
+
+<script>
+(() => {
+  const cursor = document.getElementById("bebell-cursor");
+  if (!cursor) return;
+
+  // Move cursor smoothly with GPU-accelerated transforms
+  document.addEventListener("mousemove", (e) => {
+    cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+    if (!cursor.classList.contains("is-visible")) {
+      cursor.classList.add("is-visible");
+    }
+  });
+
+  // Hide when the pointer leaves the browser window
+  document.addEventListener("mouseleave", () => {
+    cursor.classList.remove("is-visible");
+  });
+
+  document.addEventListener("mouseenter", () => {
+    cursor.classList.add("is-visible");
+  });
+
+  // Click feedback
+  document.addEventListener("mousedown", () => {
+    cursor.classList.add("is-clicking");
+  });
+
+  document.addEventListener("mouseup", () => {
+    cursor.classList.remove("is-clicking");
+  });
+})();
+
+</script>
+
+
+
+
+
+<script>
+(() => {
+  // 1. Custom "Bebell" Cursor
+  const cursor = document.getElementById("bebell-cursor");
+  if (cursor) {
+    document.addEventListener("mousemove", (e) => {
+      cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+      if (!cursor.classList.contains("is-visible")) {
+        cursor.classList.add("is-visible");
+      }
+    });
+
+    document.addEventListener("mouseleave", () => {
+      cursor.classList.remove("is-visible");
+    });
+
+    document.addEventListener("mouseenter", () => {
+      cursor.classList.add("is-visible");
+    });
+
+    document.addEventListener("mousedown", () => {
+      cursor.classList.add("is-clicking");
+    });
+
+    document.addEventListener("mouseup", () => {
+      cursor.classList.remove("is-clicking");
+    });
+  }
+
+  // 2. Pink Drag Selection Box (ignores text so you can highlight normally)
+  const box = document.getElementById("bebell-selection-box");
+  if (box) {
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const textSelector = "p, h1, h2, h3, h4, h5, h6, span, a, li, blockquote, pre, code, label, td, th, input, textarea, select";
+
+    document.addEventListener("mousedown", (e) => {
+      if (e.button !== 0 || e.target.closest(textSelector)) return;
+
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      box.style.left = `${startX}px`;
+      box.style.top = `${startY}px`;
+      box.style.width = "0px";
+      box.style.height = "0px";
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+
+      const currentX = e.clientX;
+      const currentY = e.clientY;
+      const width = Math.abs(currentX - startX);
+      const height = Math.abs(currentY - startY);
+
+      if (width > 4 || height > 4) {
+        document.body.classList.add("is-dragging-box");
+        box.style.display = "block";
+        box.style.left = `${Math.min(startX, currentX)}px`;
+        box.style.top = `${Math.min(startY, currentY)}px`;
+        box.style.width = `${width}px`;
+        box.style.height = `${height}px`;
+      }
+    });
+
+    const stopDragging = () => {
+      if (!isDragging) return;
+      isDragging = false;
+      box.style.display = "none";
+      document.body.classList.remove("is-dragging-box");
+    };
+
+    document.addEventListener("mouseup", stopDragging);
+    window.addEventListener("blur", stopDragging);
+  }
+})();
+
+
+</script>
+
+</body>
+</html>
