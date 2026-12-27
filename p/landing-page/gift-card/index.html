@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Cards — WidCart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       EASY CUSTOMIZATION — UPDATE YOUR STOCK IMAGE URL HERE
+       ========================================================= */
+    :root {
+      --hero-bg-image: url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=2000&q=80');
+      --preview-bg-image: url('https://images.unsplash.com/photo-1512389142860-9c449e58a543?auto=format&fit=crop&w=1600&q=80');
+
+      --bg-dark: #0a0c0d;
+      --surface-white: #ffffff;
+      --border-light: #e2e8f0;
+      --text-primary: #ffffff;
+      --text-secondary: #d4d8dd;
+      --text-muted-dark: #9aa2ac;
+      --text-dark: #111827;
+      --text-muted: #64748b;
+      --accent-yellow: #ffc815;
+      --accent-green: #00c853;
+      --accent-green-dark: #00b84c;
+      --accent-green-soft: #ecfdf5;
+      --faq-bg: #121518;
+      --faq-border: rgba(255, 255, 255, 0.09);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* =========================================================
+       SECTION 1: INTERACTIVE HERO SECTION
+       ========================================================= */
+    .hero-section {
+      position: relative;
+      min-height: 640px;
+      display: flex;
+      align-items: center;
+      padding: 80px 24px 90px;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      isolation: isolate;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: -20px;
+      background-image: var(--hero-bg-image);
+      background-size: cover;
+      background-position: 68% center;
+      filter: blur(4px) saturate(1.1) brightness(0.75);
+      transform: scale(1.04);
+      z-index: -2;
+      transition: transform 0.8s ease;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, #090b0c 0%, rgba(9, 11, 12, 0.96) 36%, rgba(9, 11, 12, 0.55) 68%, rgba(9, 11, 12, 0.35) 100%),
+        linear-gradient(180deg, rgba(9, 11, 12, 0.45) 0%, rgba(9, 11, 12, 0) 28%, rgba(9, 11, 12, 0.15) 75%, #0a0c0d 100%);
+      z-index: -1;
+    }
+
+    .motion-toggle {
+      position: absolute;
+      top: 24px;
+      right: 28px;
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(15, 18, 22, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #e5e7eb;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .motion-toggle:hover {
+      background: rgba(25, 30, 36, 0.85);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: translateY(-1px);
+    }
+
+    .motion-toggle svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .hero-container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(320px, 500px) 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 5vw, 4.1rem);
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -0.035em;
+      margin-bottom: 22px;
+      color: var(--text-primary);
+    }
+
+    .hero-title .highlight {
+      color: var(--accent-yellow);
+      display: block;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-width: 410px;
+      margin-bottom: 30px;
+    }
+
+    .cta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      max-width: 420px;
+      margin-bottom: 22px;
+    }
+
+    .cta-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: none;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      color: #090b0c;
+      text-decoration: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .cta-card:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.05);
+    }
+
+    .cta-card:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .cta-card--gift {
+      background: linear-gradient(135deg, #ffb800 0%, #f59e0b 100%);
+      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.22);
+    }
+
+    .cta-card--self {
+      background: linear-gradient(135deg, #00d15b 0%, #00b84c 100%);
+      box-shadow: 0 10px 28px rgba(0, 200, 83, 0.22);
+    }
+
+    .cta-icon {
+      width: 24px;
+      height: 24px;
+      margin-bottom: 4px;
+    }
+
+    .cta-heading {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .cta-desc {
+      font-size: 0.82rem;
+      font-weight: 500;
+      opacity: 0.82;
+    }
+
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    .trust-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-item svg {
+      width: 15px;
+      height: 15px;
+      color: var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    .redeem-link {
+      display: inline-block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: rgba(255, 255, 255, 0.55);
+      transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    }
+
+    .redeem-link:hover {
+      color: var(--accent-yellow);
+      text-decoration-color: var(--accent-yellow);
+    }
+
+    /* 3D Fanned Card Deck */
+    .deck-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    .card-stage {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      height: 360px;
+      perspective: 1200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-deck {
+      position: relative;
+      width: 340px;
+      height: 214px;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      will-change: transform;
+    }
+
+    .gift-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transform-origin: center 75%;
+      transform-style: preserve-3d;
+      box-shadow:
+        0 22px 45px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+      transition:
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.45s ease,
+        box-shadow 0.45s ease,
+        opacity 0.45s ease;
+      will-change: transform, filter;
+    }
+
+    .gift-card:focus-visible {
+      outline: 2px solid var(--accent-yellow);
+      outline-offset: 4px;
+    }
+
+    .card-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.32) 0%,
+        rgba(255, 255, 255, 0.08) 32%,
+        transparent 68%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      mix-blend-mode: overlay;
+      z-index: 5;
+    }
+
+    .gift-card.is-active .card-glare {
+      opacity: 1;
+    }
+
+    .gift-card:not(.is-active):hover {
+      filter: brightness(1.05) !important;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-brand {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+
+    .card-chip {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.18);
+      backdrop-filter: blur(4px);
+    }
+
+    .card-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .card-amount {
+      font-size: 2.35rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .card-meta {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 6px;
+      opacity: 0.85;
+    }
+
+    .card-emblem {
+      width: 96px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.25));
+    }
+
+    .card-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image: radial-gradient(currentColor 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .deck-hint {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted-dark);
+      letter-spacing: 0.01em;
+    }
+
+    /* =========================================================
+       SECTION 2: INTERACTIVE GIFT CARD BUILDER
+       ========================================================= */
+    .builder-section {
+      padding: 20px 20px 72px;
+      background-color: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    .builder-card {
+      max-width: 1060px;
+      margin: 0 auto;
+      background: var(--surface-white);
+      border-radius: 22px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 0.95fr);
+      gap: 40px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    /* LEFT COLUMN: STICKY PREVIEW */
+    .preview-col {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      position: sticky;
+      top: 28px;
+      align-self: start;
+    }
+
+    .preview-stage {
+      position: relative;
+      border-radius: 16px;
+      padding: 44px 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background-color: #161a1d;
+      isolation: isolate;
+      perspective: 1000px;
+    }
+
+    .preview-stage::before {
+      content: '';
+      position: absolute;
+      inset: -16px;
+      background-image: var(--preview-bg-image);
+      background-size: cover;
+      background-position: center;
+      filter: blur(8px) brightness(0.55) saturate(1.1);
+      z-index: -1;
+    }
+
+    .live-card {
+      width: 100%;
+      max-width: 350px;
+      aspect-ratio: 1.58 / 1;
+      border-radius: 16px;
+      padding: 20px 22px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.16) inset;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform 0.12s ease-out, background 0.35s ease;
+      will-change: transform;
+    }
+
+    .live-card-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: 0.14;
+      background-image: radial-gradient(currentColor 1.2px, transparent 1.2px);
+      background-size: 16px 16px;
+      pointer-events: none;
+    }
+
+    .live-card-top {
+      position: relative;
+      z-index: 2;
+    }
+
+    .live-card-brand {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .live-card-from {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.88;
+      margin-top: 3px;
+      min-height: 1.1em;
+    }
+
+    .live-card-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .live-card-amount {
+      font-size: 2.55rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .live-card-expires {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 6px;
+      opacity: 0.85;
+    }
+
+    .live-card-art {
+      width: 86px;
+      height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.22));
+    }
+
+    .preview-caption {
+      margin-top: 22px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      text-align: center;
+    }
+
+    /* 3-Column Feature Strip */
+    .perk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .perk-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .perk-icon {
+      width: 18px;
+      height: 18px;
+      color: var(--accent-green-dark);
+      margin-bottom: 2px;
+    }
+
+    .perk-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .perk-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Design Info Box */
+    .design-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .design-info-thumb {
+      width: 68px;
+      height: 44px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .design-info-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .design-info-style {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 2px 0 4px;
+    }
+
+    .design-info-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* Live Email Preview Card */
+    .email-preview {
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .email-header {
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .email-subject {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .email-meta {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .email-body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-card {
+      width: 210px;
+      aspect-ratio: 1.58 / 1;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+
+    .mini-card-brand {
+      font-size: 0.6rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .mini-card-from {
+      font-size: 0.55rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .mini-card-amount {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .email-note {
+      width: 100%;
+      max-width: 280px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: none;
+      border: 0px solid #e2e8f0;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      color: #334155;
+      text-align: center;
+      font-style: italic;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .email-cta {
+      display: inline-block;
+      padding: 9px 18px;
+      border-radius: 8px;
+      background: var(--accent-yellow);
+      color: #111827;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* RIGHT COLUMN: CONFIGURATION FORM */
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-light);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn:hover {
+      border-color: #cbd5e1;
+    }
+
+    .mode-btn.is-active {
+      border-color: var(--accent-green-dark);
+      background: var(--accent-green-soft);
+      color: #065f46;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .field-label span {
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .design-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .design-thumb {
+      aspect-ratio: 1.55 / 1;
+      border-radius: 9px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .design-thumb:hover {
+      transform: translateY(-2px);
+    }
+
+    .design-thumb.is-active {
+      border-color: var(--text-dark);
+      box-shadow: 0 0 0 2px #ffffff inset, 0 6px 14px rgba(0, 0, 0, 0.16);
+    }
+
+    .design-caption {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .amount-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .pill-btn {
+      padding: 10px 6px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-light);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .pill-btn.is-active {
+      background: var(--text-dark);
+      border-color: var(--text-dark);
+      color: #ffffff;
+    }
+
+    .custom-amount-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .custom-amount-wrap.is-visible {
+      display: flex;
+    }
+
+    .input-prefix-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .input-prefix-box input {
+      padding-left: 28px;
+    }
+
+    .helper-text {
+      font-size: 0.74rem;
+      color: #b45309;
+    }
+
+    .text-input,
+    .text-area {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-light);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text-dark);
+      background: #ffffff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .text-input:focus,
+    .text-area:focus {
+      outline: none;
+      border-color: var(--text-dark);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .text-area {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .char-counter {
+      text-align: right;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .timing-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .timing-row .pill-btn {
+      padding: 10px 18px;
+    }
+
+    .date-picker-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .date-picker-wrap.is-visible {
+      display: flex;
+    }
+
+    .card-input-row {
+      display: grid;
+      grid-template-columns: 1fr 78px 64px;
+      align-items: center;
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 4px 12px;
+      background: #ffffff;
+    }
+
+    .card-input-row:focus-within {
+      border-color: var(--text-dark);
+      box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .card-input-row input {
+      border: none;
+      outline: none;
+      padding: 8px 6px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      color: var(--text-dark);
+      width: 100%;
+    }
+
+    .checkout-summary {
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .total-amount {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .fine-print {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 10px;
+      border: none;
+      background: #111827;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      background: #1f2937;
+      transform: translateY(-1px);
+    }
+
+    .submit-caption {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* =========================================================
+       SHARED CARD THEMES (HERO + BUILDER)
+       ========================================================= */
+    .theme-emerald {
+      background: radial-gradient(circle at 80% 20%, #34eb7a 0%, #00b84c 52%, #008236 100%);
+      color: #062814;
+    }
+    .theme-gold {
+      background: radial-gradient(circle at 75% 25%, #ffe666 0%, #f5b301 55%, #c77d00 100%);
+      color: #1f1300;
+    }
+    .theme-neon {
+      background: radial-gradient(circle at 80% 25%, #3b1d5e 0%, #14141f 60%, #09090d 100%);
+      color: #ffffff;
+    }
+    .theme-neon .card-amount,
+    .theme-neon .live-card-amount,
+    .theme-neon .mini-card-amount { color: #ffc815; }
+    .theme-neon .card-chip { background: rgba(255, 200, 21, 0.16); color: #ffc815; }
+
+    .theme-midnight {
+      background: radial-gradient(circle at 75% 20%, #24406e 0%, #111c33 58%, #0a101f 100%);
+      color: #ffffff;
+    }
+    .theme-midnight .card-chip { background: rgba(255, 255, 255, 0.14); }
+
+    .theme-frost {
+      background: linear-gradient(135deg, #ffffff 0%, #e7f3ff 58%, #d2e6fa 100%);
+      color: #0f172a;
+    }
+    .theme-frost .card-chip { background: rgba(15, 23, 42, 0.08); }
+
+    .theme-confetti {
+      background: radial-gradient(circle at 85% 20%, #fff0f6 0%, #ffffff 55%, #f1f5f9 100%);
+      color: #111827;
+    }
+    .theme-confetti .card-chip { background: rgba(223, 23, 131, 0.12); color: #be185d; }
+
+    .theme-plush {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 60%, #cbd5e1 100%);
+      color: #0f172a;
+    }
+    .theme-paper {
+      background: linear-gradient(135deg, #fefce8 0%, #dcfce7 55%, #bae6fd 100%);
+      color: #1e293b;
+    }
+    .theme-snow {
+      background: radial-gradient(circle at 75% 20%, #3b82f6 0%, #1d4ed8 55%, #1e3a8a 100%);
+      color: #ffffff;
+    }
+    .theme-riso {
+      background: radial-gradient(circle at 80% 20%, #fff1f2 0%, #ffe4e6 55%, #fecdd3 100%);
+      color: #111827;
+    }
+    .theme-riso .live-card-amount,
+    .theme-riso .mini-card-amount { color: #e11d48; }
+
+    /* =========================================================
+       SECTION 3: "BEFORE YOU BUY" FAQ ACCORDION
+       ========================================================= */
+    .faq-section {
+      padding: 10px 20px 96px;
+      background-color: var(--bg-dark);
+    }
+
+    .faq-container {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .faq-heading {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .faq-item {
+      background: var(--faq-bg);
+      border: 1px solid var(--faq-border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq-item:hover {
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      padding: 18px 22px;
+      background: transparent;
+      border: none;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .faq-chevron {
+      width: 18px;
+      height: 18px;
+      color: #94a3b8;
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .faq-item.is-open .faq-chevron {
+      transform: rotate(180deg);
+      color: #ffffff;
+    }
+
+    .faq-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+
+    .faq-item.is-open .faq-panel {
+      grid-template-rows: 1fr;
+    }
+
+    .faq-content {
+      overflow: hidden;
+    }
+
+    .faq-answer {
+      padding: 0 22px 18px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+
+    /* =========================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================= */
+    @media (max-width: 960px) {
+      .hero-section {
+        padding: 88px 20px 72px;
+      }
+
+      .hero-container {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 54px;
+      }
+
+      .hero-subtitle,
+      .cta-grid {
+        margin-inline: auto;
+      }
+
+      .trust-row {
+        justify-content: center;
+      }
+
+      .card-stage {
+        height: 300px;
+      }
+
+      .card-deck {
+        width: 280px;
+        height: 176px;
+      }
+
+      .card-amount {
+        font-size: 1.9rem;
+      }
+
+      .card-emblem {
+        width: 72px;
+        height: 72px;
+      }
+    }
+
+    @media (max-width: 880px) {
+      .builder-card {
+        grid-template-columns: 1fr;
+        padding: 24px 20px;
+      }
+
+      .preview-col {
+        position: static;
+      }
+
+      .amount-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .cta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-deck {
+        width: 245px;
+        height: 155px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       SECTION 1: INTERACTIVE HERO SECTION
+       ========================================================= -->
+  <section class="hero-section" id="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-overlay" aria-hidden="true"></div>
+
+    <button class="motion-toggle" id="motionToggle" type="button" aria-pressed="false">
+      <svg id="motionIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="4" width="4" height="16"></rect>
+        <rect x="14" y="4" width="4" height="16"></rect>
+      </svg>
+      <span id="motionLabel">Pause motion</span>
+    </button>
+
+    <div class="hero-container">
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Give software.
+          <span class="highlight">Or treat<br />yourself.</span>
+        </h1>
+
+        <p class="hero-subtitle">
+          Store credit in a card that never expires. Pick a design, pick an amount, spend it on any deal.
+        </p>
+
+        <div class="cta-grid">
+          <a href="#build-gift" class="cta-card cta-card--gift" data-jump-mode="gift">
+            <svg class="cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 12 20 22 4 22 4 12"></polyline>
+              <rect x="2" y="7" width="20" height="5"></rect>
+              <line x1="12" y1="22" x2="12" y2="7"></line>
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+            </svg>
+            <span class="cta-heading">Gift</span>
+            <span class="cta-desc">We email it to them</span>
+          </a>
+
+          <a href="#build-gift" class="cta-card cta-card--self" data-jump-mode="self">
+            <svg class="cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l2.6 5.3 5.9.9-4.3 4.2 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.3-4.2 5.9-.9L12 3z"></path>
+            </svg>
+            <span class="cta-heading">Treat yourself</span>
+            <span class="cta-desc">Straight to your credit</span>
+          </a>
+        </div>
+
+        <div class="trust-row">
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Never expires
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            No fees
+          </span>
+          <span class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Spends on any deal
+          </span>
+        </div>
+
+        <a href="#faq" class="redeem-link">Got a gift card? Add it to your credit</a>
+      </div>
+
+      <div class="deck-wrapper">
+        <div class="card-stage" id="cardStage">
+          <div class="card-deck" id="cardDeck" aria-label="Interactive gift card designs"></div>
+        </div>
+        <p class="deck-hint">Move to tilt &middot; click a card to bring it front</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2: INTERACTIVE GIFT CARD BUILDER
+       ========================================================= -->
+  <section class="builder-section" id="build-gift">
+    <div class="builder-card">
+
+      <!-- LEFT COLUMN: STICKY LIVE PREVIEW -->
+      <div class="preview-col">
+        <div class="preview-stage" id="previewStage">
+          <div class="live-card theme-gold" id="liveCard">
+            <div class="live-card-pattern"></div>
+            <div class="live-card-top">
+              <div class="live-card-brand">GIFT CARD</div>
+              <div class="live-card-from" id="liveCardFrom"></div>
+            </div>
+            <div class="live-card-bottom">
+              <div>
+                <div class="live-card-amount" id="liveCardAmount">$100</div>
+                <div class="live-card-expires">Never expires</div>
+              </div>
+              <div class="live-card-art" id="liveCardArt"></div>
+            </div>
+          </div>
+          <p class="preview-caption" id="previewCaption">They see exactly this card in the email.</p>
+        </div>
+
+        <div class="perk-grid">
+          <div class="perk-item">
+            <svg class="perk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            <div class="perk-title" id="perkAmount">$100</div>
+            <div class="perk-sub">of store credit</div>
+          </div>
+          <div class="perk-item">
+            <svg class="perk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>
+            <div class="perk-title">Never expires</div>
+            <div class="perk-sub">No fees</div>
+          </div>
+          <div class="perk-item">
+            <svg class="perk-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            <div class="perk-title">Any deal</div>
+            <div class="perk-sub">Applies at checkout</div>
+          </div>
+        </div>
+
+        <div class="design-info">
+          <div class="design-info-thumb theme-gold" id="infoThumb"></div>
+          <div>
+            <div class="design-info-title" id="infoTitle">Gold Sumo</div>
+            <div class="design-info-style" id="infoStyle">FOIL</div>
+            <div class="design-info-desc" id="infoDesc">Gold foil that catches the light. It works any time of year.</div>
+          </div>
+        </div>
+
+        <!-- Live Email Preview -->
+        <div class="email-preview" id="emailPreviewBox">
+          <div class="email-header">
+            <div class="email-subject" id="emailSubject">A friend sent you $100 of store credit</div>
+            <div class="email-meta" id="emailMeta">Arrives right away &middot; from WidCart</div>
+          </div>
+          <div class="email-body">
+            <div class="mini-card theme-gold" id="miniCard">
+              <div>
+                <div class="mini-card-brand">GIFT CARD</div>
+                <div class="mini-card-from" id="miniCardFrom">From: Your name</div>
+              </div>
+              <div class="mini-card-amount" id="miniCardAmount">$100</div>
+            </div>
+            <div class="email-note is-hidden" id="emailNote"></div>
+            <div class="email-cta" id="emailCta">Add $100 to my credit</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: CONFIGURATION FORM -->
+      <form class="form-col" id="giftForm" novalidate>
+        <div class="mode-toggle">
+          <button type="button" class="mode-btn is-active" data-mode="gift">
+            <span>🎁</span> Gift it
+          </button>
+          <button type="button" class="mode-btn" data-mode="self">
+            <span>✨</span> Treat yourself
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Design</label>
+          <div class="design-grid" id="designGrid"></div>
+          <div class="design-caption" id="designCaption">Gold Sumo &middot; Foil</div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Amount</label>
+          <div class="amount-grid" id="amountGrid">
+            <button type="button" class="pill-btn" data-amount="25">$25</button>
+            <button type="button" class="pill-btn" data-amount="50">$50</button>
+            <button type="button" class="pill-btn is-active" data-amount="100">$100</button>
+            <button type="button" class="pill-btn" data-amount="150">$150</button>
+            <button type="button" class="pill-btn" data-amount="other">Other</button>
+          </div>
+          <div class="custom-amount-wrap" id="customAmountWrap">
+            <label class="field-label" for="customAmountInput">Amount, $10 to $500</label>
+            <div class="input-prefix-box">
+              <span class="input-prefix">$</span>
+              <input type="number" id="customAmountInput" class="text-input" min="10" max="500" step="1" placeholder="250" />
+            </div>
+            <div class="helper-text">Pick an amount from $10 to $500, whole dollars.</div>
+          </div>
+        </div>
+
+        <div class="field-group gift-only">
+          <label class="field-label" for="recipientEmail">Their email</label>
+          <input type="email" id="recipientEmail" class="text-input" placeholder="friend@example.com" />
+        </div>
+
+        <div class="field-group gift-only">
+          <label class="field-label" for="recipientName">Their name <span>(optional)</span></label>
+          <input type="text" id="recipientName" class="text-input" placeholder="Alex" />
+        </div>
+
+        <div class="field-group gift-only">
+          <label class="field-label" for="senderName">From</label>
+          <input type="text" id="senderName" class="text-input" placeholder="Your name" maxlength="32" />
+        </div>
+
+        <div class="field-group gift-only">
+          <label class="field-label" for="giftNote">Note <span>(optional)</span></label>
+          <textarea id="giftNote" class="text-area" maxlength="240" placeholder="Enjoy picking out your next favorite tool!"></textarea>
+          <div class="char-counter"><span id="charCount">0</span>/240</div>
+        </div>
+
+        <div class="field-group gift-only">
+          <label class="field-label">Send it</label>
+          <div class="timing-row">
+            <button type="button" class="pill-btn is-active" data-timing="now">Right away</button>
+            <button type="button" class="pill-btn" data-timing="date">On a date</button>
+          </div>
+          <div class="date-picker-wrap" id="datePickerWrap">
+            <label class="field-label" for="sendDate">Send on</label>
+            <input type="date" id="sendDate" class="text-input" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Card</label>
+          <div class="card-input-row">
+            <input type="text" placeholder="Card number" maxlength="19" />
+            <input type="text" placeholder="MM/YY" maxlength="5" />
+            <input type="text" placeholder="CVC" maxlength="4" />
+          </div>
+        </div>
+
+        <div class="checkout-summary">
+          <div class="total-row">
+            <span>You pay</span>
+            <span class="total-amount" id="totalAmount">$100</span>
+          </div>
+          <p class="fine-print">Face value, no fees. Never expires. Gift cards can't be refunded once they're added to an account.</p>
+          <button type="submit" class="submit-btn" id="submitBtn">Send gift card</button>
+          <p class="submit-caption">Paid by card, not with credit.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: "BEFORE YOU BUY" FAQ ACCORDION
+       ========================================================= -->
+  <section class="faq-section" id="faq">
+    <div class="faq-container">
+      <h2 class="faq-heading">Before you buy</h2>
+      <div class="faq-list" id="faqList">
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Does it expire?</span>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-panel"><div class="faq-content"><p class="faq-answer">No. Gift cards and the store credit they convert into never expire and never carry maintenance fees.</p></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Can I buy one for myself?</span>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-panel"><div class="faq-content"><p class="faq-answer">Yes! Switch the toggle at the top of the builder to "Treat yourself" and the credit goes straight to your account balance.</p></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>What can they spend it on?</span>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-panel"><div class="faq-content"><p class="faq-answer">It applies automatically at checkout toward any software deal, digital product, or membership in the store.</p></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>What if I typed the wrong email?</span>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-panel"><div class="faq-content"><p class="faq-answer">As long as the gift card hasn't been claimed yet, contact support with your order number and we can resend it to the right address.</p></div></div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>Can I get a refund?</span>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="faq-panel"><div class="faq-content"><p class="faq-answer">Unclaimed gift cards can be refunded within 30 days of purchase. Once a gift card has been redeemed into an account, it can't be refunded.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* =========================================================
+       PART 1: HERO 3D FANNED CARD DECK
+       ========================================================= */
+    const HERO_CARDS = [
+      {
+        brand: 'GIFT CREDIT',
+        badge: 'Holiday',
+        amount: '$100',
+        meta: 'Never Expires',
+        theme: 'theme-emerald',
+        icon: `<svg viewBox="0 0 64 64" width="84" height="84" fill="none"><circle cx="32" cy="34" r="24" fill="#ffffff" fill-opacity="0.22"/><path d="M16 32h32v20a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V32z" fill="#ffffff"/><rect x="13" y="24" width="38" height="10" rx="3" fill="#ffe066"/><rect x="29" y="24" width="6" height="32" fill="#e11d48"/><path d="M32 24c-6 0-12-8-6-12s8 12 6 12zm0 0c6 0 12-8 6-12s-8 12-6 12z" stroke="#e11d48" stroke-width="4" stroke-linecap="round"/></svg>`
+      },
+      {
+        brand: 'GIFT CREDIT',
+        badge: 'Classic Gold',
+        amount: '$100',
+        meta: 'Never Expires',
+        theme: 'theme-gold',
+        icon: `<svg viewBox="0 0 64 64" width="84" height="84" fill="none"><circle cx="32" cy="32" r="24" fill="#1f1300" fill-opacity="0.1"/><path d="M32 10l6.4 13 14.3 2.1-10.3 10.1 2.4 14.2L32 42.7 19.2 49.4l2.4-14.2L11.3 25.1 25.6 23 32 10z" fill="#1f1300"/></svg>`
+      },
+      {
+        brand: 'GIFT CREDIT',
+        badge: 'VIP Edition',
+        amount: '$100',
+        meta: 'Never Expires',
+        theme: 'theme-neon',
+        icon: `<svg viewBox="0 0 64 64" width="84" height="84" fill="none"><circle cx="32" cy="32" r="24" fill="#a855f7" fill-opacity="0.18"/><path d="M14 42l4-18 10 9 4-15 4 15 10-9 4 18H14z" stroke="#ffc815" stroke-width="3.5" stroke-linejoin="round" fill="#ffc815" fill-opacity="0.2"/><rect x="14" y="45" width="36" height="5" rx="2.5" fill="#e879f9"/></svg>`
+      },
+      {
+        brand: 'GIFT CREDIT',
+        badge: 'Starlight',
+        amount: '$100',
+        meta: 'Never Expires',
+        theme: 'theme-midnight',
+        icon: `<svg viewBox="0 0 64 64" width="84" height="84" fill="none"><path d="M40 16a18 18 0 1 0 10 30 14 14 0 1 1-10-30z" fill="#ffe066"/><circle cx="44" cy="20" r="3" fill="#ffffff"/><circle cx="51" cy="29" r="2" fill="#93c5fd"/><circle cx="19" cy="18" r="2.2" fill="#ffffff" fill-opacity="0.8"/></svg>`
+      },
+      {
+        brand: 'GIFT CREDIT',
+        badge: 'Winter Frost',
+        amount: '$100',
+        meta: 'Never Expires',
+        theme: 'theme-frost',
+        icon: `<svg viewBox="0 0 64 64" width="84" height="84" fill="none" stroke="#0284c7" stroke-width="3.2" stroke-linecap="round"><line x1="32" y1="10" x2="32" y2="54"/><line x1="13" y1="21" x2="51" y2="43"/><line x1="51" y1="21" x2="13" y2="43"/><polyline points="26 15 32 21 38 15"/><polyline points="26 49 32 43 38 49"/><circle cx="32" cy="32" r="5" fill="#e0f2fe"/></svg>`
+      },
+      {
+        brand: 'GIFT CREDIT',
+        badge: 'Celebration',
+        amount: '$100',
+        meta: 'Never Expires',
+        theme: 'theme-confetti',
+        icon: `<svg viewBox="0 0 64 64" width="84" height="84" fill="none"><path d="M16 48l10-28 18 18-28 10z" fill="#df1783"/><circle cx="44" cy="18" r="4" fill="#ffc815"/><circle cx="50" cy="30" r="3" fill="#00c853"/><rect x="31" y="12" width="6" height="6" rx="1.5" transform="rotate(20 31 12)" fill="#3b82f6"/></svg>`
+      }
+    ];
+
+    const SLOT_STYLES = {
+      '-2': { x: -78, y: 26, z: -110, rot: -23, scale: 0.86, zIndex: 2, brightness: 0.68 },
+      '-1': { x: -44, y: 12, z: -55,  rot: -12, scale: 0.93, zIndex: 4, brightness: 0.82 },
+       '0': { x: 0,   y: 0,  z: 40,   rot: 0,   scale: 1.02, zIndex: 10, brightness: 1.00 },
+       '1': { x: 46,  y: 10, z: -45,  rot: 11,  scale: 0.94, zIndex: 5, brightness: 0.86 },
+       '2': { x: 84,  y: 22, z: -95,  rot: 21,  scale: 0.88, zIndex: 3, brightness: 0.74 },
+       '3': { x: 116, y: 36, z: -145, rot: 30,  scale: 0.82, zIndex: 1, brightness: 0.60 }
+    };
+
+    const AUTO_CYCLE_MS = 3200;
+    const deckEl = document.getElementById('cardDeck');
+    const stageEl = document.getElementById('cardStage');
+    const heroEl = document.getElementById('hero');
+    const motionToggleBtn = document.getElementById('motionToggle');
+    const motionIcon = document.getElementById('motionIcon');
+    const motionLabel = document.getElementById('motionLabel');
+
+    let activeIndex = 0;
+    let isPaused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let cycleTimer = null;
+    let targetTiltX = 0, targetTiltY = 0;
+    let currentTiltX = 0, currentTiltY = 0;
+    let targetGlareX = 50, targetGlareY = 50;
+
+    const cardNodes = HERO_CARDS.map((card, index) => {
+      const el = document.createElement('div');
+      el.className = `gift-card ${card.theme}`;
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('aria-label', `${card.badge} gift card ${card.amount}`);
+
+      el.innerHTML = `
+        <div class="card-pattern"></div>
+        <div class="card-glare"></div>
+        <div class="card-inner">
+          <div class="card-top">
+            <span class="card-brand">${card.brand}</span>
+            <span class="card-chip">${card.badge}</span>
+          </div>
+          <div class="card-bottom">
+            <div>
+              <div class="card-amount">${card.amount}</div>
+              <div class="card-meta">${card.meta}</div>
+            </div>
+            <div class="card-emblem">${card.icon}</div>
+          </div>
+        </div>
+      `;
+
+      const activate = () => {
+        activeIndex = (index === activeIndex) ? (activeIndex + 1) % HERO_CARDS.length : index;
+        renderDeck();
+        if (!isPaused) startAutoCycle();
+      };
+
+      el.addEventListener('click', activate);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
+
+      deckEl.appendChild(el);
+      return el;
+    });
+
+    function renderDeck() {
+      const total = HERO_CARDS.length;
+      cardNodes.forEach((node, index) => {
+        let diff = (index - activeIndex + total) % total;
+        if (diff > 3) diff -= total;
+        const slot = SLOT_STYLES[String(diff)];
+        node.classList.toggle('is-active', diff === 0);
+        node.style.zIndex = slot.zIndex;
+        node.style.filter = `brightness(${slot.brightness})`;
+        node.style.transform = `translate3d(${slot.x}px, ${slot.y}px, ${slot.z}px) rotateZ(${slot.rot}deg) scale(${slot.scale})`;
+      });
+    }
+
+    function startAutoCycle() {
+      stopAutoCycle();
+      if (isPaused) return;
+      cycleTimer = setInterval(() => {
+        activeIndex = (activeIndex + 1) % HERO_CARDS.length;
+        renderDeck();
+      }, AUTO_CYCLE_MS);
+    }
+
+    function stopAutoCycle() {
+      if (cycleTimer) {
+        clearInterval(cycleTimer);
+        cycleTimer = null;
+      }
+    }
+
+    function updateMotionUI() {
+      motionToggleBtn.setAttribute('aria-pressed', String(isPaused));
+      motionLabel.textContent = isPaused ? 'Resume motion' : 'Pause motion';
+      motionIcon.innerHTML = isPaused
+        ? `<polygon points="6 4 20 12 6 20 6 4"></polygon>`
+        : `<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>`;
+
+      if (isPaused) {
+        stopAutoCycle();
+        targetTiltX = 0;
+        targetTiltY = 0;
+      } else {
+        startAutoCycle();
+      }
+    }
+
+    motionToggleBtn.addEventListener('click', () => {
+      isPaused = !isPaused;
+      updateMotionUI();
+    });
+
+    heroEl.addEventListener('pointermove', (e) => {
+      if (isPaused) return;
+      const rect = stageEl.getBoundingClientRect();
+      const relX = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+      const relY = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+      const clampedX = Math.max(-1.2, Math.min(1.2, relX));
+      const clampedY = Math.max(-1.2, Math.min(1.2, relY));
+
+      targetTiltY = clampedX * 14;
+      targetTiltX = -clampedY * 11;
+      targetGlareX = 50 + clampedX * 35;
+      targetGlareY = 50 + clampedY * 35;
+    });
+
+    heroEl.addEventListener('pointerleave', () => {
+      targetTiltX = 0;
+      targetTiltY = 0;
+      targetGlareX = 50;
+      targetGlareY = 50;
+    });
+
+    stageEl.addEventListener('pointerenter', () => stopAutoCycle());
+    stageEl.addEventListener('pointerleave', () => { if (!isPaused) startAutoCycle(); });
+
+    function animateTilt() {
+      currentTiltX += (targetTiltX - currentTiltX) * 0.1;
+      currentTiltY += (targetTiltY - currentTiltY) * 0.1;
+      deckEl.style.setProperty('--tilt-x', `${currentTiltX.toFixed(2)}deg`);
+      deckEl.style.setProperty('--tilt-y', `${currentTiltY.toFixed(2)}deg`);
+      deckEl.style.setProperty('--glare-x', `${targetGlareX.toFixed(1)}%`);
+      deckEl.style.setProperty('--glare-y', `${targetGlareY.toFixed(1)}%`);
+      requestAnimationFrame(animateTilt);
+    }
+
+    renderDeck();
+    updateMotionUI();
+    animateTilt();
+
+    /* =========================================================
+       PART 2: GIFT CARD BUILDER & FAQ ACCORDION
+       ========================================================= */
+    const DESIGNS = [
+      {
+        id: 'gold',
+        name: 'Gold Sumo',
+        style: 'Foil',
+        desc: 'Gold foil that catches the light. It works any time of year.',
+        theme: 'theme-gold',
+        art: `<svg viewBox="0 0 64 64" width="76" height="76" fill="none"><circle cx="32" cy="32" r="24" fill="#1f1300" fill-opacity="0.12"/><path d="M32 10l6.4 13 14.3 2.1-10.3 10.1 2.4 14.2L32 42.7 19.2 49.4l2.4-14.2L11.3 25.1 25.6 23 32 10z" fill="#1f1300"/></svg>`
+      },
+      {
+        id: 'santa',
+        name: 'Santa Sumo',
+        style: 'Illustration',
+        desc: 'Festive holiday cheer, grinning ear to ear.',
+        theme: 'theme-emerald',
+        art: `<svg viewBox="0 0 64 64" width="76" height="76" fill="none"><path d="M16 32h32v20a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V32z" fill="#ffffff"/><rect x="13" y="24" width="38" height="10" rx="3" fill="#ffe066"/><rect x="29" y="24" width="6" height="32" fill="#e11d48"/></svg>`
+      },
+      {
+        id: 'plush',
+        name: 'Plush Santa Sumo',
+        style: 'Plush toy',
+        desc: 'Soft, cozy, and sitting in fresh winter snow.',
+        theme: 'theme-plush',
+        art: `<svg viewBox="0 0 64 64" width="76" height="76" fill="none"><circle cx="32" cy="34" r="18" fill="#e11d48"/><circle cx="32" cy="24" r="11" fill="#fde68a"/><circle cx="28" cy="23" r="2" fill="#111827"/><circle cx="36" cy="23" r="2" fill="#111827"/></svg>`
+      },
+      {
+        id: 'paper',
+        name: 'Paper Hills',
+        style: 'Cut paper',
+        desc: 'Layered cut-paper hills, pines, and a winter sky.',
+        theme: 'theme-paper',
+        art: `<svg viewBox="0 0 64 64" width="76" height="76" fill="none"><path d="M32 10L48 42H16L32 10z" fill="#15803d"/><rect x="29" y="42" width="6" height="10" fill="#78350f"/></svg>`
+      },
+      {
+        id: 'neon',
+        name: 'Treat Yourself',
+        style: 'Neon',
+        desc: 'A neon sign that flickers on. For the gift you give yourself.',
+        theme: 'theme-neon',
+        art: `<svg viewBox="0 0 64 64" width="76" height="76" fill="none"><path d="M14 42l4-18 10 9 4-15 4 15 10-9 4 18H14z" stroke="#ffc815" stroke-width="3.5" stroke-linejoin="round" fill="#ffc815" fill-opacity="0.2"/><rect x="14" y="45" width="36" height="5" rx="2.5" fill="#e879f9"/></svg>`
+      },
+      {
+        id: 'snow',
+        name: 'Snow Day',
+        style: 'Watercolor',
+        desc: 'A watercolor town under fresh snow, with a light in every window.',
+        theme: 'theme-snow',
+        art: `<svg viewBox="0 0 64 64" width="76" height="76" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"><line x1="32" y1="10" x2="32" y2="54"/><line x1="13" y1="21" x2="51" y2="43"/><line x1="51" y1="21" x2="13" y2="43"/><circle cx="32" cy="32" r="5" fill="#93c5fd"/></svg>`
+      },
+      {
+        id: 'riso',
+        name: 'Snowball Fight',
+        style: 'Risograph',
+        desc: 'A two-ink snowball fight, a little off-register on purpose.',
+        theme: 'theme-riso',
+        art: `<svg viewBox="0 0 64 64" width="76" height="76" fill="none"><path d="M16 48l10-28 18 18-28 10z" fill="#e11d48"/><circle cx="44" cy="18" r="5" fill="#10b981"/><circle cx="50" cy="32" r="3.5" fill="#f59e0b"/></svg>`
+      },
+      {
+        id: 'midnight',
+        name: 'Starlight',
+        style: 'Midnight',
+        desc: 'Deep night sky with warm golden stars.',
+        theme: 'theme-midnight',
+        art: `<svg viewBox="0 0 64 64" width="76" height="76" fill="none"><path d="M40 16a18 18 0 1 0 10 30 14 14 0 1 1-10-30z" fill="#ffe066"/><circle cx="44" cy="20" r="3" fill="#ffffff"/></svg>`
+      }
+    ];
+
+    const state = {
+      mode: 'gift',
+      designIndex: 0,
+      amount: 100,
+      from: '',
+      note: '',
+      timing: 'now',
+      dateStr: ''
+    };
+
+    const designGrid = document.getElementById('designGrid');
+    const designCaption = document.getElementById('designCaption');
+    const liveCard = document.getElementById('liveCard');
+    const liveCardFrom = document.getElementById('liveCardFrom');
+    const liveCardAmount = document.getElementById('liveCardAmount');
+    const liveCardArt = document.getElementById('liveCardArt');
+    const previewCaption = document.getElementById('previewCaption');
+    const perkAmount = document.getElementById('perkAmount');
+    const infoThumb = document.getElementById('infoThumb');
+    const infoTitle = document.getElementById('infoTitle');
+    const infoStyle = document.getElementById('infoStyle');
+    const infoDesc = document.getElementById('infoDesc');
+
+    const emailPreviewBox = document.getElementById('emailPreviewBox');
+    const emailSubject = document.getElementById('emailSubject');
+    const emailMeta = document.getElementById('emailMeta');
+    const miniCard = document.getElementById('miniCard');
+    const miniCardFrom = document.getElementById('miniCardFrom');
+    const miniCardAmount = document.getElementById('miniCardAmount');
+    const emailNote = document.getElementById('emailNote');
+    const emailCta = document.getElementById('emailCta');
+
+    const customAmountWrap = document.getElementById('customAmountWrap');
+    const customAmountInput = document.getElementById('customAmountInput');
+    const senderNameInput = document.getElementById('senderName');
+    const giftNoteInput = document.getElementById('giftNote');
+    const charCount = document.getElementById('charCount');
+    const datePickerWrap = document.getElementById('datePickerWrap');
+    const sendDateInput = document.getElementById('sendDate');
+    const totalAmount = document.getElementById('totalAmount');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const tomorrow = new Date(Date.now() + 86400000);
+    sendDateInput.value = tomorrow.toISOString().split('T')[0];
+    state.dateStr = formatShortDate(sendDateInput.value);
+
+    function formatShortDate(iso) {
+      if (!iso) return 'your chosen date';
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function setBuilderMode(mode) {
+      state.mode = mode;
+      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === mode));
+      document.querySelectorAll('.gift-only').forEach((el) => el.classList.toggle('is-hidden', mode === 'self'));
+      emailPreviewBox.classList.toggle('is-hidden', mode === 'self');
+      syncUI();
+    }
+
+    // Hero CTA buttons automatically set builder mode when clicked
+    document.querySelectorAll('[data-jump-mode]').forEach((link) => {
+      link.addEventListener('click', () => setBuilderMode(link.dataset.jumpMode));
+    });
+
+    // Design thumbnails
+    DESIGNS.forEach((d, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `design-thumb ${d.theme} ${idx === 0 ? 'is-active' : ''}`;
+      btn.setAttribute('aria-label', d.name);
+      btn.innerHTML = `<div style="transform:scale(0.42)">${d.art}</div>`;
+      btn.addEventListener('click', () => {
+        state.designIndex = idx;
+        document.querySelectorAll('.design-thumb').forEach((el, i) => el.classList.toggle('is-active', i === idx));
+        syncUI();
+      });
+      designGrid.appendChild(btn);
+    });
+
+    // Mode toggle buttons
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setBuilderMode(btn.dataset.mode));
+    });
+
+    // Amount pills
+    document.querySelectorAll('#amountGrid .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#amountGrid .pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        if (btn.dataset.amount === 'other') {
+          customAmountWrap.classList.add('is-visible');
+          customAmountInput.focus();
+          const val = parseInt(customAmountInput.value, 10);
+          if (val >= 10 && val <= 500) state.amount = val;
+        } else {
+          customAmountWrap.classList.remove('is-visible');
+          state.amount = parseInt(btn.dataset.amount, 10);
+        }
+        syncUI();
+      });
+    });
+
+    customAmountInput.addEventListener('input', () => {
+      const val = parseInt(customAmountInput.value, 10);
+      if (!isNaN(val) && val >= 10 && val <= 500) {
+        state.amount = val;
+        syncUI();
+      }
+    });
+
+    senderNameInput.addEventListener('input', () => {
+      state.from = senderNameInput.value.trim();
+      syncUI();
+    });
+
+    giftNoteInput.addEventListener('input', () => {
+      charCount.textContent = giftNoteInput.value.length;
+      state.note = giftNoteInput.value.trim();
+      syncUI();
+    });
+
+    document.querySelectorAll('.timing-row .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.timing = btn.dataset.timing;
+        document.querySelectorAll('.timing-row .pill-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+        datePickerWrap.classList.toggle('is-visible', state.timing === 'date');
+        syncUI();
+      });
+    });
+
+    sendDateInput.addEventListener('change', () => {
+      state.dateStr = formatShortDate(sendDateInput.value);
+      syncUI();
+    });
+
+    function syncUI() {
+      const d = DESIGNS[state.designIndex];
+      const formattedAmt = `$${state.amount}`;
+      const displayFrom = state.from || 'A friend';
+
+      liveCard.className = `live-card ${d.theme}`;
+      miniCard.className = `mini-card ${d.theme}`;
+      infoThumb.className = `design-info-thumb ${d.theme}`;
+      infoThumb.innerHTML = `<div style="transform:scale(0.36)">${d.art}</div>`;
+      liveCardArt.innerHTML = d.art;
+
+      designCaption.textContent = `${d.name} · ${d.style}`;
+      infoTitle.textContent = d.name;
+      infoStyle.textContent = d.style;
+      infoDesc.textContent = d.desc;
+
+      liveCardAmount.textContent = formattedAmt;
+      miniCardAmount.textContent = formattedAmt;
+      perkAmount.textContent = formattedAmt;
+      totalAmount.textContent = formattedAmt;
+
+      if (state.mode === 'self') {
+        liveCardFrom.textContent = 'For your account';
+        miniCardFrom.textContent = 'For your account';
+      } else {
+        liveCardFrom.textContent = state.from ? `From: ${state.from}` : '';
+        miniCardFrom.textContent = state.from ? `From: ${state.from}` : 'From: Your name';
+      }
+
+      emailSubject.textContent = `${displayFrom} sent you ${formattedAmt} of store credit`;
+      emailCta.textContent = `Add ${formattedAmt} to my credit`;
+
+      if (state.note) {
+        emailNote.textContent = `“${state.note}”`;
+        emailNote.classList.remove('is-hidden');
+      } else {
+        emailNote.textContent = '';
+        emailNote.classList.add('is-hidden');
+      }
+
+      if (state.mode === 'self') {
+        previewCaption.textContent = 'Added straight to your store credit.';
+        submitBtn.textContent = `Add ${formattedAmt} to my credit`;
+      } else if (state.timing === 'date') {
+        previewCaption.textContent = `They get exactly this card on ${state.dateStr}.`;
+        emailMeta.textContent = `Arrives ${state.dateStr} · from WidCart`;
+        submitBtn.textContent = 'Schedule gift card';
+      } else {
+        previewCaption.textContent = 'They see exactly this card in the email.';
+        emailMeta.textContent = 'Arrives right away · from WidCart';
+        submitBtn.textContent = 'Send gift card';
+      }
+    }
+
+    // 3D tilt on builder preview stage
+    const previewStage = document.getElementById('previewStage');
+    previewStage.addEventListener('pointermove', (e) => {
+      if (isPaused) return;
+      const rect = previewStage.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      liveCard.style.setProperty('--ry', `${(x * 16).toFixed(2)}deg`);
+      liveCard.style.setProperty('--rx', `${(-y * 14).toFixed(2)}deg`);
+    });
+
+    previewStage.addEventListener('pointerleave', () => {
+      liveCard.style.setProperty('--ry', '0deg');
+      liveCard.style.setProperty('--rx', '0deg');
+    });
+
+    document.getElementById('giftForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      alert(`Demo checkout ready for ${state.mode === 'self' ? 'yourself' : 'gift'}: $${state.amount} (${DESIGNS[state.designIndex].name})`);
+    });
+
+    document.querySelectorAll('.faq-trigger').forEach((trigger) => {
+      trigger.addEventListener('click', () => {
+        const item = trigger.closest('.faq-item');
+        const isOpen = item.classList.toggle('is-open');
+        trigger.setAttribute('aria-expanded', String(isOpen));
+      });
+    });
+
+    syncUI();
+  </script>
+</body>
+</html>
