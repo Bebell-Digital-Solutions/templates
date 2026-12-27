@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ManyPixels — Web Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f4f6f9;
+      --bg-card: #ffffff;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --blue: #0099ff;
+      --blue-hover: #0082d9;
+      --border-light: #e5e7eb;
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-sm: 0 4px 20px rgba(17, 24, 39, 0.04);
+      --shadow-md: 0 12px 32px rgba(17, 24, 39, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      overflow-x: hidden;
+      padding-top: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* Utility */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    .card-shell {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      max-width: 1200px;
+      margin: 0 auto 28px;
+      padding: 64px 56px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 14px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    h1, h2, h3 {
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: var(--text-main);
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    /* Floating Navbar (not full-width) */
+    .navbar-wrap {
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      padding: 0 20px;
+      margin-bottom: 18px;
+    }
+
+    .navbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 28px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 16px;
+      border: 1px solid rgba(229, 231, 235, 0.75);
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: #111827;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #374151;
+    }
+
+    .nav-links a:hover {
+      color: var(--blue);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 12px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1.5px solid transparent;
+    }
+
+    .btn-ghost {
+      color: var(--text-main);
+      padding: 12px 12px;
+    }
+
+    .btn-outline {
+      border-color: var(--border-light);
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--text-main);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* Hero Section */
+    .hero-shell {
+      padding: 64px 0 56px;
+      overflow: hidden;
+    }
+
+    .hero-header {
+      padding: 0 56px;
+      max-width: 720px;
+      margin-bottom: 48px;
+    }
+
+    .hero-header h1 {
+      font-size: clamp(36px, 5vw, 64px);
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .hero-header p {
+      font-size: 16.5px;
+      color: var(--text-muted);
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    /* Hero Infinite Marquee */
+    .marquee-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 20px;
+      width: max-content;
+      animation: marquee-left 36s linear infinite;
+    }
+
+    .marquee-track.row-2 {
+      animation-duration: 42s;
+      margin-left: -140px;
+    }
+
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee-left {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .showcase-card {
+      width: 320px;
+      height: 225px;
+      border-radius: 16px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      background: #e5e7eb;
+      transition: transform 0.3s ease;
+    }
+
+    .showcase-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .showcase-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* Section 2: Digital Storefront */
+    .split-section {
+      padding: 72px 0;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: 64px;
+      align-items: center;
+    }
+
+    .split-text h2 {
+      font-size: clamp(30px, 4vw, 50px);
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .split-text p {
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .storefront-visual {
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      background: #e5e7eb;
+      aspect-ratio: 4 / 3;
+    }
+
+    .storefront-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    /* Section 3: Built for Modern Teams */
+    .features-section {
+      padding: 64px 0 88px;
+      text-align: center;
+    }
+
+    .features-section h2 {
+      font-size: clamp(30px, 4vw, 50px);
+      font-weight: 800;
+      margin-bottom: 56px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 44px 36px;
+      text-align: left;
+    }
+
+    .feature-item {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      box-shadow: ;
+    }
+
+    .feature-item h3 {
+      font-size: 27px;
+      font-weight: 700;
+    }
+
+    .feature-item p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+
+
+
+
+
+
+
+
+    /* Section 4: Stats + Bento Grid */
+    .stats-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .stats-header h2 {
+      font-size: clamp(28px, 3.8vw, 50px);
+      font-weight: 800;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      padding-bottom: 64px;
+      margin-bottom: 64px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .stat-num {
+      font-size: clamp(40px, 5vw, 72px);
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+
+    .stat-desc {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      max-width: 240px;
+    }
+
+    .bento-header {
+      margin-bottom: 36px;
+    }
+
+    .bento-header h2 {
+      font-size: clamp(28px, 3.8vw, 50px);
+      font-weight: 800;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      border-radius: 20px;
+      padding: 26px 26px 0;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .bento-card.span-2 {
+      grid-column: span 2;
+    }
+
+    .bento-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: inherit;
+    }
+
+    .bento-card p {
+      font-size: 13.5px;
+      opacity: 0.88;
+      max-width: 360px;
+    }
+
+    .bc-dark { background: #18181b; color: #fff; }
+    .bc-charcoal { background: #27272a; color: #fff; }
+    .bc-yellow { background: #facc15; color: #111827; }
+    .bc-coral { background: #fb7185; color: #fff; }
+    .bc-blue { background: #60a5fa; color: #fff; }
+    .bc-green { background: #064e3b; color: #fff; }
+
+    .bento-img-wrap {
+      margin-top: 22px;
+      height: 165px;
+      border-radius: 12px 12px 0 0;
+      overflow: hidden;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.14);
+      transition: transform 0.35s ease;
+    }
+
+    .bento-card:hover .bento-img-wrap {
+      transform: translateY(-4px) scale(1.02);
+    }
+
+    .bento-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    /* Section 5: How We Work (Scroll-Linked Timeline) */
+    .timeline-section {
+      padding: 88px 0;
+    }
+
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .timeline-sticky {
+      position: sticky;
+      top: 120px;
+    }
+
+    .timeline-sticky h2 {
+      font-size: clamp(32px, 4.2vw, 50px);
+      font-weight: 800;
+    }
+
+    .timeline-steps {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 64px;
+      padding-left: 64px;
+    }
+
+.timeline-line-bg {
+  position: absolute;
+  left: 26px;
+  top: 26px;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 0px; /* Set dynamically via JS */
+  background: #e5e7eb;
+}
+
+.timeline-line-fill {
+  position: absolute;
+  left: 26px;
+  top: 26px;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 0px; /* Set dynamically via JS */
+  background: var(--blue);
+  transition: height 0.1s linear;
+}
+
+
+    .timeline-step {
+      position: relative;
+    }
+
+    .step-badge {
+      position: absolute;
+      left: -64px;
+      top: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #e5e7eb;
+      color: #9ca3af;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 2;
+    }
+
+    .timeline-step.active .step-badge {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+      box-shadow: 0 0 0 6px rgba(0, 153, 255, 0.15);
+      transform: scale(1.06);
+    }
+
+    .timeline-step h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .timeline-step p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    /* Section 6: Customer Stories Carousel */
+    .carousel-section {
+      padding: 48px 0 88px;
+      overflow: hidden;
+    }
+
+    .carousel-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    .carousel-header h2 {
+      font-size: clamp(30px, 4vw, 50px);
+      font-weight: 800;
+    }
+
+    .carousel-controls {
+      display: flex;
+      gap: 12px;
+    }
+
+    .carousel-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-light);
+      background: #fff;
+      color: var(--text-main);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .carousel-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      transform: scale(1.05);
+    }
+
+    .carousel-viewport {
+      overflow: visible;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 24px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .testimonial-card {
+      flex: 0 0 740px;
+      background: #fff;
+      border-radius: 24px;
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 28px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(229, 231, 235, 0.6);
+    }
+
+    .tc-content {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .tc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .tc-brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .tc-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 99px;
+    }
+
+    .tc-quote {
+      font-size: 16.5px;
+      color: #1f2937;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .tc-author strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .tc-author span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tc-portrait {
+      border-radius: 18px;
+      height: 270px;
+      overflow: hidden;
+      background: #e5e7eb;
+    }
+
+    .tc-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    /* Section 7: FAQ Accordion */
+    .faq-section {
+      padding: 40px 0 80px;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .faq-grid h2 {
+      font-size: clamp(30px, 4vw, 50px);
+      font-weight: 800;
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .faq-item {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid rgba(229, 231, 235, 0.7);
+      overflow: hidden;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .faq-item:hover {
+      box-shadow: var(--shadow-sm);
+    }
+
+    .faq-trigger {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 22px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .faq-icon {
+      font-size: 22px;
+      color: var(--blue);
+      font-weight: 400;
+      transition: transform 0.3s ease;
+    }
+
+    .faq-item.open .faq-icon {
+      transform: rotate(45deg);
+    }
+
+    .faq-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .faq-body-inner {
+      padding: 0 26px 22px;
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* Section 8: Pink CTA Banner */
+    .cta-banner {
+      max-width: 1180px;
+      margin: 0 auto 48px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #ff5e8e 0%, #ff78a5 100%);
+      padding: 76px 32px;
+      text-align: center;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-banner h2 {
+      color: #fff;
+      font-size: clamp(30px, 4vw, 44px);
+      font-weight: 800;
+      max-width: 480px;
+      margin: 0 auto 28px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cta-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-yellow {
+      background: #fde047;
+      color: #111827;
+    }
+
+    .btn-yellow:hover {
+      background: #facc15;
+      transform: translateY(-2px);
+    }
+
+    .btn-white-outline {
+      border-color: rgba(255, 255, 255, 0.7);
+      color: #fff;
+      background: transparent;
+    }
+
+    .btn-white-outline:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .floating-avatar {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .floating-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .av-1 { top: 22%; left: 12%; animation-delay: 0s; }
+    .av-2 { bottom: 20%; left: 17%; animation-delay: 1.2s; }
+    .av-3 { top: 20%; right: 13%; animation-delay: 0.6s; }
+    .av-4 { bottom: 22%; right: 18%; animation-delay: 1.8s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    /* Section 9: Footer */
+    .footer-shell {
+      padding: 56px;
+      margin-bottom: 40px;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: 1.4fr repeat(4, 1fr);
+      gap: 32px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .footer-col h4 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+      color: #4b5563;
+    }
+
+    .footer-col ul a:hover {
+      color: var(--blue);
+    }
+
+    .footer-bottom {
+      padding-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: #9ca3af;
+    }
+
+    .footer-legal {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-socials {
+      display: flex;
+      gap: 16px;
+      font-weight: 700;
+      color: #374151;
+    }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    /* Floating Chat Bubble */
+    .chat-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      box-shadow: 0 8px 24px rgba(0, 153, 255, 0.4);
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99;
+      transition: transform 0.2s ease;
+    }
+
+    .chat-fab:hover {
+      transform: scale(1.08);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .split-grid, .timeline-layout, .faq-grid { grid-template-columns: 1fr; }
+      .features-grid, .stats-grid { grid-template-columns: 1fr 1fr; }
+      .bento-grid { grid-template-columns: 1fr 1fr; }
+      .bento-card.span-2 { grid-column: span 2; }
+      .testimonial-card { flex: 0 0 88vw; grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .card-shell { padding: 40px 24px; margin-left: 16px; margin-right: 16px; }
+      .hero-header { padding: 0 24px; }
+      .floating-avatar { display: none; }
+    }
+  </style>
+  
+  
+</head>
+<body>
+
+
+
+
+
+
+  <!-- Floating Navbar -->
+  <div class="navbar-wrap">
+    <nav class="navbar">
+      <a href="#" class="logo">manypixels</a>
+      <div class="nav-links">
+        <a href="#">Solution ⌄</a>
+        <a href="#">Our work</a>
+        <a href="#">Pricing</a>
+        <a href="#">Customers ⌄</a>
+        <a href="#">Resources ⌄</a>
+      </div>
+      <div class="nav-actions">
+        <a href="#" class="btn btn-ghost">Log In</a>
+        
+        <a href="#" class="btn btn-outline">Get Started</a>
+        
+        
+        <a href="#" class="btn btn-primary">Book a Call</a>
+        
+      </div>
+    </nav>
+  </div>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- Hero Section with Infinite Marquee -->
+  <section class="card-shell hero-shell">
+    <div class="hero-header">
+      <div class="eyebrow">Web Design</div>
+      <h1>Design-driven websites built for impact</h1>
+      <p>From marketing websites to landing pages, we design modern, high-performing web experiences tailored to your brand and built to evolve.</p>
+    </div>
+
+    <div class="marquee-wrapper">
+      <!-- Row 1 (duplicated for seamless infinite loop) -->
+      <div class="marquee-track">
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-1/640/450" alt="Web design showcase 1" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-2/640/450" alt="Web design showcase 2" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-3/640/450" alt="Web design showcase 3" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-4/640/450" alt="Web design showcase 4" loading="lazy"></div>
+        <!-- Duplicate set -->
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-1/640/450" alt="Web design showcase 1" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-2/640/450" alt="Web design showcase 2" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-3/640/450" alt="Web design showcase 3" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-4/640/450" alt="Web design showcase 4" loading="lazy"></div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="marquee-track row-2">
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-5/640/450" alt="Web design showcase 5" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-6/640/450" alt="Web design showcase 6" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-7/640/450" alt="Web design showcase 7" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-8/640/450" alt="Web design showcase 8" loading="lazy"></div>
+        <!-- Duplicate set -->
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-5/640/450" alt="Web design showcase 5" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-6/640/450" alt="Web design showcase 6" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-7/640/450" alt="Web design showcase 7" loading="lazy"></div>
+        <div class="showcase-card"><img src="https://picsum.photos/seed/mp-hero-8/640/450" alt="Web design showcase 8" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- Section 2: Digital Storefront -->
+  <section class="container split-section">
+    <div class="split-grid">
+      <div class="split-text">
+        <div class="eyebrow">Your Digital Storefront</div>
+        <h2>Make your first impression count, on every screen</h2>
+        <p>For most brands, your website is the first place people experience who you are. We design modern, responsive websites that look sharp on every device and clearly communicate your value from the first click.</p>
+      </div>
+      <div class="storefront-visual">
+        <img src="https://picsum.photos/seed/mp-storefront/900/675" alt="Digital storefront preview" loading="lazy">
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- Section 3: Built for Modern Teams -->
+  <section class="container features-section">
+    <div class="eyebrow">Built for Modern Teams</div>
+    <h2>Designed to do more<br>than look good</h2>
+    <div class="features-grid">
+      <div class="feature-item">
+        <div class="feature-icon">⚡</div>
+        <h3>Get started in 24h</h3>
+        <p>Get onboarded fast and receive your first update within 1–2 business days.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🏆</div>
+        <h3>Battle-tested designers</h3>
+        <p>Carefully vetted designers delivering consistent, high-quality creative work.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🎯</div>
+        <h3>Fully managed solution</h3>
+        <p>A dedicated team manages your requests from brief to final delivery.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🎛️</div>
+        <h3>All-in-one dashboard</h3>
+        <p>Submit requests, track progress, and manage feedback, all in one place.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🛡️</div>
+        <h3>Complete ownership</h3>
+        <p>Every design is 100% yours, with full commercial rights included.</p>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🎨</div>
+        <h3>Multi-tools ready</h3>
+        <p>We design in the tools your team already uses, from Figma to Adobe and beyond.</p>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- Section 4: Stats & Bento Grid -->
+  <section class="card-shell">
+    <div class="stats-header">
+      <div class="eyebrow">Results That Speak</div>
+      <h2>A trusted creative partner<br>for growing brands</h2>
+    </div>
+    <div class="stats-grid">
+      <div>
+        <div class="stat-num">19k+</div>
+        <div class="stat-desc">Web pages designed and optimized since 2018</div>
+      </div>
+      <div>
+        <div class="stat-num">1,200+</div>
+        <div class="stat-desc">Businesses that launched or refreshed their site with us</div>
+      </div>
+      <div>
+        <div class="stat-num">4.8/5</div>
+        <div class="stat-desc">Average rating across web design projects</div>
+      </div>
+    </div>
+
+    <div class="bento-header">
+      <div class="eyebrow">End-to-End Web Design</div>
+      <h2>Conversion-focused websites,<br>built from the ground up</h2>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card bc-dark span-2">
+        <div>
+          <h3>Website design</h3>
+          <p>Clean, fully custom websites designed to build trust, drive action, and align with your brand's visual identity.</p>
+        </div>
+        <div class="bento-img-wrap">
+          <img src="https://picsum.photos/seed/mp-bento-1/760/340" alt="Website design example" loading="lazy">
+        </div>
+      </div>
+
+      <div class="bento-card bc-charcoal">
+        <div>
+          <h3>Landing pages</h3>
+          <p>Conversion-focused pages built to capture attention and turn visitors into leads.</p>
+        </div>
+        <div class="bento-img-wrap">
+          <img src="https://picsum.photos/seed/mp-bento-2/440/340" alt="Landing page example" loading="lazy">
+        </div>
+      </div>
+
+      <div class="bento-card bc-yellow">
+        <div>
+          <h3>Website graphics</h3>
+          <p>Custom visuals and UI elements that add clarity and personality to your website.</p>
+        </div>
+        <div class="bento-img-wrap">
+          <img src="https://picsum.photos/seed/mp-bento-3/440/340" alt="Website graphics example" loading="lazy">
+        </div>
+      </div>
+
+      <div class="bento-card bc-coral">
+        <div>
+          <h3>E-commerce storefronts</h3>
+          <p>Clean, intuitive storefront designs optimized to drive online sales.</p>
+        </div>
+        <div class="bento-img-wrap">
+          <img src="https://picsum.photos/seed/mp-bento-4/440/340" alt="E-commerce example" loading="lazy">
+        </div>
+      </div>
+
+      <div class="bento-card bc-blue">
+        <div>
+          <h3>Web apps &amp; dashboard</h3>
+          <p>Thoughtfully designed interfaces that prioritize usability and clarity.</p>
+        </div>
+        <div class="bento-img-wrap">
+          <img src="https://picsum.photos/seed/mp-bento-5/440/340" alt="Web app dashboard example" loading="lazy">
+        </div>
+      </div>
+
+      <div class="bento-card bc-green span-2">
+        <div>
+          <h3>Design systems &amp; UI Kits</h3>
+          <p>Scalable design systems and reusable components that keep products consistent and teams aligned.</p>
+        </div>
+        <div class="bento-img-wrap">
+          <img src="https://picsum.photos/seed/mp-bento-6/760/340" alt="Design system example" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- Section 5: How We Work (Scroll-Linked Timeline) -->
+  <section class="container timeline-section" id="how-we-work">
+    <div class="timeline-layout">
+      <div class="timeline-sticky">
+        <div class="eyebrow">How We Work</div>
+        <h2>Design made easy,<br>from brief to delivery 🚚</h2>
+      </div>
+
+      <div class="timeline-steps" id="timelineSteps">
+        <div class="timeline-line-bg"></div>
+        <div class="timeline-line-fill" id="timelineFill"></div>
+
+        <div class="timeline-step active">
+          <div class="step-badge">01</div>
+          <h3>Get matched with a designer</h3>
+          <p>Choose your plan and subscribe. We'll assign you a multi-skilled design team tailored to your needs, with a dedicated project manager keeping everything on track.</p>
+        </div>
+
+        <div class="timeline-step">
+          <div class="step-badge">02</div>
+          <h3>Submit your brief</h3>
+          <p>Upload your brand assets and create a brand profile, then submit your first request. Share your brief and design references. Your team will get started right away, with updates as soon as the next business day.</p>
+        </div>
+
+        <div class="timeline-step">
+          <div class="step-badge">03</div>
+          <h3>Provide feedback</h3>
+          <p>Review your designs and leave comments directly on the artwork through our reviewing tool. Chat with your designer, request revisions, and refine until everything feels right.</p>
+        </div>
+
+        <div class="timeline-step">
+          <div class="step-badge">04</div>
+          <h3>Receive your files</h3>
+          <p>Download your final designs in your preferred formats (Adobe, Canva, Figma), including source files and full commercial rights. Everything is delivered through the platform, ready to use.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- Section 6: Customer Stories Carousel -->
+  <section class="carousel-section">
+    <div class="container">
+      <div class="carousel-header">
+        <div>
+          <div class="eyebrow">Customer Stories</div>
+          <h2>What it's like to work<br>with ManyPixels 👇</h2>
+        </div>
+        <div class="carousel-controls">
+          <button class="carousel-btn" id="prevBtn" aria-label="Previous testimonial">‹</button>
+          <button class="carousel-btn" id="nextBtn" aria-label="Next testimonial">›</button>
+        </div>
+      </div>
+
+      <div class="carousel-viewport">
+        <div class="carousel-track" id="carouselTrack">
+          <article class="testimonial-card">
+            <div class="tc-content">
+              <div class="tc-top">
+                <div class="tc-brand">CITI HABITATS</div>
+                <span class="tc-pill" style="background: #fef9c3; color: #854d0e;">Real Estate Agency</span>
+              </div>
+              <p class="tc-quote">"Working with our designer involves very little back-and-forth. They usually get it right on the first or second pass, with fewer revisions than expected."</p>
+              <div class="tc-author">
+                <strong>Sean Mackenzie</strong>
+                <span>Team Lead, Citi Habitats</span>
+              </div>
+            </div>
+            <div class="tc-portrait">
+              <img src="https://i.pravatar.cc/400?img=11" alt="Sean Mackenzie" loading="lazy">
+            </div>
+          </article>
+
+          <article class="testimonial-card">
+            <div class="tc-content">
+              <div class="tc-top">
+                <div class="tc-brand">M</div>
+                <span class="tc-pill" style="background: #fce7f3; color: #9d174d;">Marketing Agency</span>
+              </div>
+              <p class="tc-quote">"I'm genuinely excited about the quality of the service. With every new project, I know I'll get what I want and, often with just one round of revisions."</p>
+              <div class="tc-author">
+                <strong>Jeanette Knutti</strong>
+                <span>CEO, Music Marketing</span>
+              </div>
+            </div>
+            <div class="tc-portrait">
+              <img src="https://i.pravatar.cc/400?img=5" alt="Jeanette Knutti" loading="lazy">
+            </div>
+          </article>
+
+          <article class="testimonial-card">
+            <div class="tc-content">
+              <div class="tc-top">
+                <div class="tc-brand" style="font-size: 16px;">Reach and Make MILLIONS</div>
+                <span class="tc-pill" style="background: #ede9fe; color: #5b21b6;">Online Business</span>
+              </div>
+              <p class="tc-quote">"Working with the same designer has been a game changer. She understands my vision so well. I can give minimal direction and still get it right the first time."</p>
+              <div class="tc-author">
+                <strong>Katya Sarmiento</strong>
+                <span>Owner, Reach and Make Millions</span>
+              </div>
+            </div>
+            <div class="tc-portrait">
+              <img src="https://i.pravatar.cc/400?img=9" alt="Katya Sarmiento" loading="lazy">
+            </div>
+          </article>
+
+          <article class="testimonial-card">
+            <div class="tc-content">
+              <div class="tc-top">
+                <div class="tc-brand">Chango</div>
+                <span class="tc-pill" style="background: #e0f2fe; color: #075985;">Fintech Start-up</span>
+              </div>
+              <p class="tc-quote">"Just look at the quality of work they deliver. I'm very picky about design and how we represent ourselves as a brand, and they've been a perfect fit."</p>
+              <div class="tc-author">
+                <strong>Alfred Junco</strong>
+                <span>CEO, Chango</span>
+              </div>
+            </div>
+            <div class="tc-portrait">
+              <img src="https://i.pravatar.cc/400?img=12" alt="Alfred Junco" loading="lazy">
+            </div>
+          </article>
+
+          <article class="testimonial-card">
+            <div class="tc-content">
+              <div class="tc-top">
+                <div class="tc-brand">CODELATION</div>
+                <span class="tc-pill" style="background: #dcfce7; color: #166534;">Software Development Agency</span>
+              </div>
+              <p class="tc-quote">"Where ManyPixels really excels is the ability to quickly send something through the portal and know we'll get a first draft back within 24–48 hours."</p>
+              <div class="tc-author">
+                <strong>Josh Christy</strong>
+                <span>CEO, Codelation</span>
+              </div>
+            </div>
+            <div class="tc-portrait">
+              <img src="https://i.pravatar.cc/400?img=14" alt="Josh Christy" loading="lazy">
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- Section 7: FAQ -->
+  <section class="container faq-section">
+    <div class="faq-grid">
+      <div>
+        <div class="eyebrow">F.A.Q</div>
+        <h2>Common<br>questions</h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-trigger">What's the turnaround time?<span class="faq-icon">+</span></button>
+          <div class="faq-body"><div class="faq-body-inner">Most web design requests receive their first update within 1–2 business days, depending on the complexity of the page and your plan.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-trigger">Do you design for desktop and mobile?<span class="faq-icon">+</span></button>
+          <div class="faq-body"><div class="faq-body-inner">Yes! Every website and landing page we design is fully responsive, with dedicated layouts for desktop, tablet, and mobile screens.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-trigger">Can you design for WordPress, Webflow, etc?<span class="faq-icon">+</span></button>
+          <div class="faq-body"><div class="faq-body-inner">Absolutely. We deliver clean, developer-ready Figma files structured with auto-layout and components so they can be built seamlessly in Webflow, WordPress, Framer, or custom code.</div></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-trigger">Do you do UX research, wireframing, or coding?<span class="faq-icon">+</span></button>
+          <div class="faq-body"><div class="faq-body-inner">We cover wireframing, UI/UX design, prototyping, and design systems. We focus exclusively on design so your engineering team or no-code builder can ship faster.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <!-- Section 8: CTA Banner -->
+  <div class="container">
+    <section class="cta-banner">
+      <div class="floating-avatar av-1"><img src="https://i.pravatar.cc/150?img=32" alt="Team member 1"></div>
+      <div class="floating-avatar av-2"><img src="https://i.pravatar.cc/150?img=53" alt="Team member 2"></div>
+      <div class="floating-avatar av-3"><img src="https://i.pravatar.cc/150?img=47" alt="Team member 3"></div>
+      <div class="floating-avatar av-4"><img src="https://i.pravatar.cc/150?img=68" alt="Team member 4"></div>
+      <h2>A full creative team at your fingertips</h2>
+      <div class="cta-buttons">
+        <a href="#" class="btn btn-yellow">Book a Call</a>
+        <a href="#" class="btn btn-white-outline">Get Started</a>
+      </div>
+    </section>
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  <!-- Section 9: Footer -->
+  <footer class="card-shell footer-shell">
+    <div class="footer-top">
+      <div>
+        <a href="#" class="logo">manypixels</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Wall of Love</a></li>
+          <li><a href="#">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Service</h4>
+        <ul>
+          <li><a href="#">Our Work</a></li>
+          <li><a href="#">Pricing</a></li>
+          <li><a href="#">Help Center</a></li>
+          <li><a href="#">Scope of Service</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="#">Free Illustrations</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Case Studies</a></li>
+          <li><a href="#">Affiliates</a></li>
+          <li><a href="#">Compare Hub</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Email Us</h4>
+        <ul>
+          <li><a href="mailto:info@manypixels.co">info@manypixels.co</a></li>
+        </ul>
+        <h4 style="margin-top: 20px;">Address</h4>
+        <ul>
+          <li>ManyPixels Pte Ltd<br>160 Robinson Road<br>Singapore 068914</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-legal">
+        <span>© 2025 ManyPixels</span>
+        <a href="#">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-socials">
+        <a href="#">f</a>
+        <a href="#">in</a>
+        <a href="#">ig</a>
+        <a href="#">p</a>
+      </div>
+    </div>
+  </footer>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <button class="chat-fab" aria-label="Open chat">💬</button>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+  <script>
+    // 1. Scroll-Linked Vertical Timeline ("How We Work")
+const timelineContainer = document.getElementById('timelineSteps');
+const timelineBg = document.querySelector('.timeline-line-bg');
+const timelineFill = document.getElementById('timelineFill');
+const timelineSteps = document.querySelectorAll('.timeline-step');
+
+function updateTimeline() {
+  const firstBadge = timelineSteps[0].querySelector('.step-badge');
+  const lastBadge = timelineSteps[timelineSteps.length - 1].querySelector('.step-badge');
+
+  const firstRect = firstBadge.getBoundingClientRect();
+  const lastRect = lastBadge.getBoundingClientRect();
+
+  // Exact center-to-center distance between first and last badge
+  const startCenterY = firstRect.top + firstRect.height / 2;
+  const endCenterY = lastRect.top + lastRect.height / 2;
+  const maxLineHeight = endCenterY - startCenterY;
+
+  // Lock the gray background line to stop at the last badge
+  timelineBg.style.height = `${maxLineHeight}px`;
+
+  // Calculate how far past the first badge the trigger point has scrolled
+  const triggerPoint = window.innerHeight * 0.55;
+  const currentFill = Math.max(0, Math.min(maxLineHeight, triggerPoint - startCenterY));
+
+  timelineFill.style.height = `${currentFill}px`;
+
+  // Activate step badges as the blue line reaches their center
+  timelineSteps.forEach((step, index) => {
+    const badgeRect = step.querySelector('.step-badge').getBoundingClientRect();
+    const badgeCenter = badgeRect.top + badgeRect.height / 2;
+
+    if (badgeCenter <= triggerPoint || index === 0) {
+      step.classList.add('active');
+    } else {
+      step.classList.remove('active');
+    }
+  });
+}
+
+window.addEventListener('scroll', updateTimeline, { passive: true });
+window.addEventListener('resize', updateTimeline);
+updateTimeline();
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+    // 2. Customer Stories Carousel
+    const track = document.getElementById('carouselTrack');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const cards = document.querySelectorAll('.testimonial-card');
+    let currentIndex = 0;
+
+    function updateCarousel() {
+      const cardWidth = cards[0].offsetWidth + 24;
+      track.style.transform = `translateX(-${currentIndex * cardWidth}px)`;
+    }
+
+    nextBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % cards.length;
+      updateCarousel();
+    });
+
+    prevBtn.addEventListener('click', () => {
+      currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+      updateCarousel();
+    });
+
+    window.addEventListener('resize', updateCarousel);
+
+    // 3. FAQ Accordion
+    document.querySelectorAll('.faq-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const body = item.querySelector('.faq-body');
+        const isOpen = item.classList.contains('open');
+
+        document.querySelectorAll('.faq-item.open').forEach(openItem => {
+          openItem.classList.remove('open');
+          openItem.querySelector('.faq-body').style.maxHeight = null;
+        });
+
+        if (!isOpen) {
+          item.classList.add('open');
+          body.style.maxHeight = body.scrollHeight + 'px';
+        }
+      });
+    });
+  </script>
+  
+  
+  
+  
+</body>
+</html>
