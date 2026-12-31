@@ -1,0 +1,382 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blog Post Title — Your Site</title>
+  <meta name="description" content="Short description of the post for SEO.">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/assets/images/favicon.ico">
+
+  <!-- Tailwind (CDN for prototyping — replace with a built build in production) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Rubik', 'system-ui', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body class="bg-white text-gray-800 antialiased font-sans">
+
+  <!-- ============================================================
+       HEADER / NAVIGATION
+       ============================================================ -->
+  <header class="fixed top-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-b border-gray-200">
+    <nav class="mx-auto max-w-6xl px-4 h-16 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="/" class="flex-shrink-0">
+        <img src="/assets/images/logo.png" alt="Site logo" class="h-8 w-auto">
+      </a>
+
+      <!-- Mobile toggle -->
+      <button id="menuToggle" class="md:hidden text-gray-600 hover:text-gray-900" aria-label="Toggle menu">
+        <i class="fa-solid fa-bars text-xl"></i>
+      </button>
+
+      <!-- Desktop nav -->
+      <ul id="navMenu" class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <li><a href="/" class="text-gray-600 hover:text-gray-900">Home</a></li>
+        <li class="relative group">
+          <button class="inline-flex items-center gap-1 text-gray-600 hover:text-gray-900">
+            Post <i class="fa-solid fa-chevron-down text-[10px]"></i>
+          </button>
+          <div class="absolute left-0 mt-2 hidden group-hover:block w-48 bg-white border border-gray-200 rounded-lg shadow-lg py-1">
+            <a href="/single.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Left Sidebar</a>
+            <a href="/single-sidebar-right.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">Right Sidebar</a>
+          </div>
+        </li>
+        <li><a href="/category.html" class="text-gray-600 hover:text-gray-900">Category</a></li>
+        <li><a href="/about.html" class="text-gray-600 hover:text-gray-900">About</a></li>
+        <li><a href="/contact.html" class="text-gray-600 hover:text-gray-900">Contact</a></li>
+        <li>
+          <a href="#" class="bg-amber-400 hover:bg-amber-300 text-gray-900 px-4 py-2 rounded-md font-medium">
+            Subscribe
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- ============================================================
+       MAIN CONTENT — 2-COLUMN LAYOUT (POST + SIDEBAR)
+       ============================================================ -->
+  <main class="mx-auto max-w-6xl px-4 pt-24 pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+      <!-- ==========================================================
+           BLOG POST (main column, 2/3 width on desktop)
+           ========================================================== -->
+      <article class="lg:col-span-2">
+
+        <!-- Category chips -->
+        <div class="flex flex-wrap gap-2 mb-4">
+          <a href="#" class="text-xs font-medium uppercase tracking-wide bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full">Bootstrap</a>
+          <a href="#" class="text-xs font-medium uppercase tracking-wide bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded-full">Tutorial</a>
+        </div>
+
+        <!-- Post title -->
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 leading-tight mb-4">
+          Tree of Codes
+        </h1>
+
+        <!-- Post meta -->
+        <div class="flex flex-wrap items-center gap-3 text-sm text-gray-500 mb-6">
+          <img src="https://www.gravatar.com/avatar/e56154546cf4be74e393c62d1ae9f9d4?s=64&d=mm&r=x"
+               alt="Author avatar" class="w-8 h-8 rounded-full object-cover">
+          <span>By <a href="#" class="font-medium text-gray-700 hover:underline">Sal</a></span>
+          <span class="text-gray-300">•</span>
+          <time datetime="2018-01-12">Jan 12, 2018</time>
+          <span class="text-gray-300">•</span>
+          <span>5 min read</span>
+        </div>
+
+        <!-- Featured image -->
+        <figure class="mb-8">
+          <img src="/assets/images/3.jpg" alt="Featured image"
+               class="w-full rounded-xl object-cover aspect-video">
+          <figcaption class="mt-2 text-xs text-gray-500 text-center">
+            Optional caption / credit line.
+          </figcaption>
+        </figure>
+
+        <!-- ========================================================
+             POST BODY — Tailwind Typography (prose)
+             ======================================================== -->
+        <div class="prose prose-lg max-w-none prose-gray prose-a:text-blue-600 hover:prose-a:underline prose-blockquote:border-l-4 prose-blockquote:border-gray-300 prose-blockquote:italic prose-blockquote:text-gray-600 prose-img:rounded-lg">
+
+          <p>
+            The first mass-produced book to deviate from a rectilinear format, at least in the United States,
+            is thought to be this 1863 edition of Red Riding Hood, cut into the shape of the protagonist herself
+            with the troublesome wolf curled at her feet. Produced by the Boston-based publisher Louis Prang,
+            this is the first in their “Doll Series”.
+          </p>
+
+          <h2>Section heading</h2>
+
+          <p>
+            As for this particular rendition of Charles Perrault’s classic tale, the text and design is by
+            Lydia Very (1823–1901), sister of Transcendentalist poet Jones Very. The gruesome ending of the
+            original is avoided here, the gore giving way to the less bloody aims of the morality tale.
+          </p>
+
+          <blockquote>
+            <p>
+              It would seem the claim could also extend to die cut books in general, as we can’t find anything
+              sooner, but do let us know in the comments if you have further light to shed on this!
+            </p>
+          </blockquote>
+
+          <p>
+            An 1868 Prang catalogue would later claim that such “books in the shape of a regular paper Doll…
+            originated with us”.
+          </p>
+
+          <h3>Subheading</h3>
+
+          <ul>
+            <li>First bullet point</li>
+            <li>Second bullet point</li>
+            <li>Third bullet point</li>
+          </ul>
+
+          <p>
+            The die cut has also been employed in the non-juvenile sphere as well, a recent example being
+            Jonathan Safran Foer’s ambitious <em>Tree of Codes</em>.
+          </p>
+        </div>
+        <!-- End post body -->
+
+        <!-- ========================================================
+             TAGS (below post)
+             ======================================================== -->
+        <div class="mt-10 pt-6 border-t border-gray-200">
+          <span class="text-sm font-semibold text-gray-700 mr-2">Tags:</span>
+          <a href="#" class="inline-block text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded-full mr-1">bootstrap</a>
+          <a href="#" class="inline-block text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded-full mr-1">tutorial</a>
+          <a href="#" class="inline-block text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 px-2.5 py-1 rounded-full mr-1">design</a>
+        </div>
+
+        <!-- ========================================================
+             AUTHOR BOX
+             ======================================================== -->
+        <aside class="mt-8 flex flex-col sm:flex-row items-start gap-4 p-5 bg-gray-50 rounded-xl">
+          <img src="https://www.gravatar.com/avatar/e56154546cf4be74e393c62d1ae9f9d4?s=120&d=mm&r=x"
+               alt="Author avatar" class="w-16 h-16 rounded-full object-cover flex-shrink-0">
+          <div>
+            <div class="flex items-center gap-3 mb-1">
+              <a href="#" class="font-semibold text-gray-900 hover:underline">Sal</a>
+              <a href="https://twitter.com/wowthemesnet" target="_blank"
+                 class="text-xs bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-full">
+                Follow
+              </a>
+            </div>
+            <p class="text-sm text-gray-600">
+              Author of Affiliates, a template available for WordPress, HTML, Ghost and Jekyll.
+            </p>
+          </div>
+        </aside>
+
+        <!-- ========================================================
+             PREV / NEXT POST NAVIGATION
+             ======================================================== -->
+        <nav class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <a href="/single.html"
+             class="group block p-4 border border-gray-200 rounded-xl hover:border-gray-300 hover:bg-gray-50 transition">
+            <span class="text-xs uppercase tracking-wide text-gray-500">← Previous</span>
+            <p class="mt-1 font-medium text-gray-900 group-hover:text-blue-600">Red Riding Hood</p>
+          </a>
+          <a href="/single-right-sidebar.html"
+             class="group block p-4 border border-gray-200 rounded-xl hover:border-gray-300 hover:bg-gray-50 transition text-left sm:text-right">
+            <span class="text-xs uppercase tracking-wide text-gray-500">Next →</span>
+            <p class="mt-1 font-medium text-gray-900 group-hover:text-blue-600">We all wait for summer</p>
+          </a>
+        </nav>
+
+        <!-- ========================================================
+             COMMENTS — Disqus (same embedded snippet as original)
+             ======================================================== -->
+        <section class="mt-12 pt-8 border-t border-gray-200">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Comments</h2>
+          <div id="comments">
+            <section class="disqus">
+              <div id="disqus_thread"></div>
+              <script type="text/javascript">
+                var disqus_shortname = 'demowebsite';
+                var disqus_developer = 0;
+                (function() {
+                  var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
+                  dsq.src = window.location.protocol + '//' + disqus_shortname + '.disqus.com/embed.js';
+                  (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
+                })();
+              </script>
+              <noscript>
+                Please enable JavaScript to view the <a href="http://disqus.com/?ref_noscript">comments powered by Disqus.</a>
+              </noscript>
+            </section>
+          </div>
+        </section>
+
+      </article>
+
+      <!-- ==========================================================
+           SIDEBAR (1/3 width on desktop)
+           ========================================================== -->
+      <aside class="lg:col-span-1 space-y-10">
+
+        <!-- Widget: Newsletter -->
+        <section>
+          <h5 class="text-lg font-semibold text-gray-900 mb-3">
+            <span class="inline-block border-b-2 border-gray-300 pb-1">Newsletter</span>
+          </h5>
+          <p class="text-sm text-gray-600 mb-3">
+            Sign up to get our weekly free guide to selling digital downloads.
+          </p>
+          <form action="#" method="post" class="space-y-2">
+            <input type="email" name="EMAIL" required placeholder="E-mail address"
+                   class="w-full border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 rounded-md">
+              Subscribe
+            </button>
+          </form>
+        </section>
+
+        <!-- Widget: Useful links -->
+        <section>
+          <h5 class="text-lg font-semibold text-gray-900 mb-3">
+            <span class="inline-block border-b-2 border-gray-300 pb-1">Useful</span>
+          </h5>
+          <ul class="space-y-1 text-sm">
+            <li><a href="#" class="text-blue-600 hover:underline">Digital Ocean</a></li>
+            <li><a href="#" class="text-blue-600 hover:underline">Cloudways</a></li>
+            <li><a href="#" class="text-blue-600 hover:underline">Page Speed Test</a></li>
+            <li><a href="#" class="text-blue-600 hover:underline">Elementor Page Builder</a></li>
+          </ul>
+        </section>
+
+        <!-- Widget: Recommended -->
+        <section>
+          <h5 class="text-lg font-semibold text-gray-900 mb-3">
+            <span class="inline-block border-b-2 border-gray-300 pb-1">Recommended</span>
+          </h5>
+          <a href="#" class="block">
+            <img src="https://placehold.co/300x250/e5e7eb/6b7280?text=Sponsored"
+                 alt="Recommended resource" class="w-full rounded-lg">
+          </a>
+        </section>
+
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ============================================================
+       CALL-TO-ACTION BANNER
+       ============================================================ -->
+  <section class="bg-gray-100 py-12">
+    <div class="mx-auto max-w-6xl px-4 flex flex-col md:flex-row items-center justify-between gap-8">
+      <div class="text-center md:text-left">
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">
+          Final call to action — make them push that button!
+        </h3>
+        <p class="text-gray-600">
+          We offer a <span class="font-semibold">30 Day Money Back Guarantee</span>, so joining is Risk-Free!
+        </p>
+        <a href="#" class="inline-block mt-4 bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2.5 rounded-md">
+          Join us yesterday
+        </a>
+      </div>
+      <div class="text-center md:text-right">
+        <h5 class="font-bold text-gray-800 mb-2">Connect with Us</h5>
+        <div class="flex justify-center md:justify-end gap-4 text-xl text-gray-600">
+          <a href="#" class="hover:text-blue-600"><i class="fa-brands fa-facebook"></i></a>
+          <a href="#" class="hover:text-sky-500"><i class="fa-brands fa-twitter"></i></a>
+          <a href="#" class="hover:text-red-500"><i class="fa-brands fa-google"></i></a>
+          <a href="#" class="hover:text-red-600"><i class="fa-brands fa-pinterest"></i></a>
+          <a href="#" class="hover:text-gray-900"><i class="fa-brands fa-github"></i></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="border-t border-gray-200 bg-white">
+    <div class="mx-auto max-w-6xl px-4 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+
+      <!-- Brand -->
+      <div>
+        <a href="/">
+          <img src="/assets/images/logo-footer.png" alt="Footer logo" class="h-8 w-auto">
+        </a>
+      </div>
+
+      <!-- Resources -->
+      <div>
+        <h5 class="font-bold text-gray-900 mb-3">Resources</h5>
+        <ul class="space-y-1 text-sm">
+          <li><a href="#" class="text-gray-600 hover:text-gray-900">Digital Ocean</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-gray-900">Cloudways</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-gray-900">Page Speed Test</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-gray-900">Elementor</a></li>
+        </ul>
+      </div>
+
+      <!-- Author -->
+      <div>
+        <h5 class="font-bold text-gray-900 mb-3">Author</h5>
+        <ul class="space-y-1 text-sm">
+          <li><a href="#" class="text-gray-600 hover:text-gray-900">About Us</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-gray-900">Affiliates</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-gray-900">License</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-gray-900">Blog</a></li>
+        </ul>
+      </div>
+
+      <!-- Download -->
+      <div>
+        <h5 class="font-bold text-gray-900 mb-3">Download</h5>
+        <p class="text-sm text-gray-600 mb-2">
+          Download the template and use it for your next project.
+        </p>
+        <a href="#" class="text-blue-600 hover:underline text-sm font-medium">Download now →</a>
+      </div>
+
+    </div>
+
+    <!-- Copyright -->
+    <div class="border-t border-gray-200 py-4">
+      <div class="mx-auto max-w-6xl px-4 flex flex-col sm:flex-row justify-between text-xs text-gray-500 gap-2">
+        <p>Copyright © 2018 Affiliates Template</p>
+        <p>
+          <a href="#" class="text-blue-600 hover:underline">"Affiliates Template"</a> — Design &amp; Code by WowThemes
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       SCRIPTS
+       ============================================================ -->
+  <script>
+    // Mobile menu toggle
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      document.getElementById('navMenu').classList.toggle('hidden');
+    });
+  </script>
+
+</body>
+</html>
